@@ -3,6 +3,31 @@
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
+$mysqlSslOptions = static function (?string $host): array {
+    if (! extension_loaded('pdo_mysql')) {
+        return [];
+    }
+
+    $sslCa = env('MYSQL_ATTR_SSL_CA');
+    $isTiDbCloud = is_string($host) && str_ends_with(strtolower($host), '.tidbcloud.com');
+
+    if (($sslCa === null || $sslCa === '') && $isTiDbCloud && file_exists('/etc/ssl/certs/ca-certificates.crt')) {
+        $sslCa = '/etc/ssl/certs/ca-certificates.crt';
+    }
+
+    if ($sslCa === null || $sslCa === '') {
+        return [];
+    }
+
+    return [
+        Mysql::ATTR_SSL_CA => $sslCa,
+        Mysql::ATTR_SSL_VERIFY_SERVER_CERT => filter_var(
+            env('MYSQL_ATTR_SSL_VERIFY_SERVER_CERT', true),
+            FILTER_VALIDATE_BOOL
+        ),
+    ];
+};
+
 return [
 
     /*
@@ -59,9 +84,7 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            'options' => $mysqlSslOptions(env('DB_HOST', '127.0.0.1')),
         ],
 
         'central' => [
@@ -80,9 +103,7 @@ return [
             'strict' => true,
             'engine' => null,
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            'options' => $mysqlSslOptions(env('CENTRAL_DB_HOST', env('DB_HOST', '127.0.0.1'))),
         ],
 
         'central_admin' => [
@@ -99,9 +120,7 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            'options' => $mysqlSslOptions(env('CLINIC_PROVISIONING_DB_HOST', env('DB_HOST', '127.0.0.1'))),
         ],
 
         'mariadb' => [
@@ -119,9 +138,7 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            'options' => $mysqlSslOptions(env('DB_HOST', '127.0.0.1')),
         ],
 
         'pgsql' => [

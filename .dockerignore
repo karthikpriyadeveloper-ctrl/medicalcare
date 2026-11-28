@@ -1,0 +1,45 @@
+# Version control & editor metadata
+.git
+.gitignore
+.gitattributes
+.editorconfig
+.claude
+.cursor
+.vscode
+.idea
+
+# Local environment secrets (NEVER bake into Docker image)
+.env
+.env.*
+!.env.example
+auth.json
+
+# Dependencies & build artifacts (rebuilt cleanly inside Docker)
+vendor
+node_modules
+public/build
+public/hot
+public/storage
+
+# Runtime logs, caches, and private instance data
+storage/logs/*.log
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing/*
+storage/app/clinics
+storage/app/backups
+storage/app/nginx-sites
+storage/app/private/*
+!/storage/app/private/.gitignore
+bootstrap/cache/*.php
+
+# Tests & local documentation
+tests
+phpunit.xml
+.phpunit.result.cache
+README.md
+AGENTS.md
+CLAUDE.md
+Dockerfile
+.dockerignore

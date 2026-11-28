@@ -1,0 +1,18 @@
+{
+  "name": "Medicare Family Clinic & Pharmacy",
+  "short_name": "Medicare Clinic",
+  "description": "Local Family Clinic Appointments, Walk-In Queue, Patient History, Ordered Tablet Prescriptions & Pharmacy",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f9fc",
+  "theme_color": "#0b63ce",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/images/clinic-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

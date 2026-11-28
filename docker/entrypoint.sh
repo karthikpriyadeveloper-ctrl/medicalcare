@@ -28,8 +28,14 @@ if [ ! -L /var/www/html/public/storage ] && [ ! -e /var/www/html/public/storage 
     php /var/www/html/artisan storage:link --no-interaction || true
 fi
 
-# Discover packages and warm caches (does NOT run database migrations or seeders)
+# Discover packages
 php /var/www/html/artisan package:discover --ansi --no-interaction || true
+
+# Run pending database migrations safely (errors surface directly in Render logs)
+echo "Running pending Laravel database migrations..."
+php /var/www/html/artisan migrate --force --no-interaction
+
+# Warm Laravel caches for production
 php /var/www/html/artisan config:cache --no-interaction || true
 php /var/www/html/artisan route:cache --no-interaction || true
 php /var/www/html/artisan view:cache --no-interaction || true

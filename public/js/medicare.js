@@ -1,6 +1,5 @@
 (() => {
     const DOWNLOAD_PATH_REGEX = /\/(export|attachment|report|prescription)(\?|$)/i;
-    let navOverlayTimer = null;
     let safetyResetTimer = null;
 
     const getTopProgress = () => document.getElementById('mc-top-progress');
@@ -9,10 +8,6 @@
     const getOverlaySubtitle = () => document.getElementById('mc-loading-subtitle');
 
     const clearTimers = () => {
-        if (navOverlayTimer) {
-            clearTimeout(navOverlayTimer);
-            navOverlayTimer = null;
-        }
         if (safetyResetTimer) {
             clearTimeout(safetyResetTimer);
             safetyResetTimer = null;
@@ -25,6 +20,13 @@
             progress.classList.add('is-active');
             progress.setAttribute('aria-hidden', 'false');
         }
+
+        if (safetyResetTimer) {
+            clearTimeout(safetyResetTimer);
+        }
+        safetyResetTimer = setTimeout(() => {
+            resetAll();
+        }, 30000);
     };
 
     const showOverlay = (title = 'Processing request...', subtitle = 'Please wait while Medicare Clinic completes this action.') => {
@@ -43,13 +45,6 @@
             overlay.classList.add('is-visible');
             overlay.setAttribute('aria-hidden', 'false');
         }
-
-        if (safetyResetTimer) {
-            clearTimeout(safetyResetTimer);
-        }
-        safetyResetTimer = setTimeout(() => {
-            resetAll();
-        }, 30000);
     };
 
     const hideOverlay = () => {
@@ -319,9 +314,6 @@
             const method = resolveEffectiveMethod(form);
             if (method === 'GET') {
                 showProgress();
-                navOverlayTimer = setTimeout(() => {
-                    showOverlay(labels.overlayTitle, labels.overlaySubtitle);
-                }, 450);
             } else {
                 showOverlay(labels.overlayTitle, labels.overlaySubtitle);
             }
@@ -378,9 +370,6 @@
             }
 
             showProgress();
-            navOverlayTimer = setTimeout(() => {
-                showOverlay('Loading page...', 'Fetching latest clinic data...');
-            }, 500);
         });
 
         // Reset loading states on back/forward cache restore or page exit

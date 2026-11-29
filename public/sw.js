@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medicare-clinic-v2';
+const CACHE_NAME = 'medicare-clinic-v3';
 const STATIC_ASSETS = [
     '/css/medicare.css',
     '/js/medicare.js',

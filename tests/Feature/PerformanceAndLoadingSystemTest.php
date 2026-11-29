@@ -27,7 +27,7 @@ class PerformanceAndLoadingSystemTest extends TestCase
             ->assertSee('id="mc-top-progress"', false)
             ->assertSee('id="mc-loading-overlay"', false)
             ->assertSee('medicare.css?v=2', false)
-            ->assertSee('medicare.js?v=2', false);
+            ->assertSee('medicare.js?v=3', false);
 
         // Panel layout (Reception & Nurse)
         $this->actingAs($admin)->get(route('reception.dashboard'))

@@ -8,7 +8,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/clinic-app-icon.svg') }}">
+    <link rel="icon" href="{{ ! empty($clinicSettings['clinic_logo']) ? $clinicSettings['clinic_logo'] : asset('images/clinic-app-icon.svg') }}">
     <title>@yield('title', 'Admin Console - Medicare Clinic')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,9 +25,9 @@
         <!-- Admin Sidebar (Dependency-Based Setup & Operations Order) -->
         <aside class="col-lg-2 col-md-3 mc-sidebar mc-sidebar-admin p-3 d-none d-md-flex flex-column">
             <a href="{{ route('admin.dashboard') }}" class="d-flex align-items-center gap-2 text-white text-decoration-none mb-4 px-2 pt-1">
-                <span class="mc-brand-icon" style="width: 36px; height: 36px;"><i class="bi bi-hospital"></i></span>
+                <x-clinic-logo :size="38" />
                 <div>
-                    <div class="fw-bold lh-1">Medicare</div>
+                    <div class="fw-bold lh-1">{{ Str::limit($clinicSettings['clinic_name'] ?? 'Medicare', 16, '') }}</div>
                     <small class="text-info">Admin Portal</small>
                 </div>
             </a>
@@ -155,7 +155,10 @@
 <!-- Mobile Offcanvas Sidebar (Synced Dependency Order) -->
 <div class="offcanvas offcanvas-start mc-sidebar-admin text-white" tabindex="-1" id="adminMobileNav">
     <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
-        <h5 class="offcanvas-title text-white"><i class="bi bi-hospital me-2 text-info"></i>Medicare Admin</h5>
+        <h5 class="offcanvas-title text-white d-flex align-items-center gap-2">
+            <x-clinic-logo :size="30" />
+            <span>{{ Str::limit($clinicSettings['clinic_name'] ?? 'Medicare Admin', 20, '') }}</span>
+        </h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
     </div>
     <div class="offcanvas-body mc-sidebar mc-sidebar-admin">

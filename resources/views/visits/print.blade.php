@@ -46,10 +46,15 @@
     <div class="rx-sheet shadow-sm">
         <!-- Clinic Header -->
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 border-bottom pb-3 mb-3">
-            <div>
-                <h3 class="fw-bold text-primary mb-1">{{ $clinicSettings['clinic_name'] ?? 'Medicare Family Clinic' }}</h3>
-                <div class="small text-muted">{{ $clinicSettings['clinic_address'] ?? '120 Healthcare Avenue, Indiranagar, Bengaluru' }}</div>
-                <div class="small text-muted">{{ $clinicSettings['clinic_phone'] ?? '+91 80 4123 8900' }} &bull; {{ $clinicSettings['clinic_hours'] ?? 'Mon - Sat: 08:00 AM - 09:00 PM' }}</div>
+            <div class="d-flex align-items-start gap-3">
+                @if(! empty($clinicSettings['clinic_logo']))
+                    <img src="{{ $clinicSettings['clinic_logo'] }}" alt="{{ $clinicSettings['clinic_name'] ?? 'Clinic' }} Logo" style="width: 56px; height: 56px; object-fit: contain;" class="rounded-3 border p-1 bg-white">
+                @endif
+                <div>
+                    <h3 class="fw-bold text-primary mb-1">{{ $clinicSettings['clinic_name'] ?? 'Medicare Family Clinic' }}</h3>
+                    <div class="small text-muted">{{ $clinicSettings['clinic_address'] ?? '120 Healthcare Avenue, Indiranagar, Bengaluru' }}</div>
+                    <div class="small text-muted">{{ $clinicSettings['clinic_phone'] ?? '+91 80 4123 8900' }} &bull; {{ $clinicSettings['clinic_hours'] ?? 'Mon - Sat: 08:00 AM - 09:00 PM' }}</div>
+                </div>
             </div>
             <div class="text-md-end small">
                 @if($visit->doctor)

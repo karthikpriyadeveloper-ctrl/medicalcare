@@ -9,8 +9,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/clinic-app-icon.svg') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/clinic-app-icon.svg') }}">
+    <link rel="icon" href="{{ ! empty($clinicSettings['clinic_logo']) ? $clinicSettings['clinic_logo'] : asset('images/clinic-app-icon.svg') }}">
+    <link rel="apple-touch-icon" href="{{ ! empty($clinicSettings['clinic_logo']) ? $clinicSettings['clinic_logo'] : asset('images/clinic-app-icon.svg') }}">
     <title>@yield('title', ($clinicSettings['clinic_name'] ?? 'Medicare Clinic & Pharmacy'))</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,7 +42,7 @@
     <nav class="navbar navbar-expand-lg sticky-top mc-navbar py-2">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{{ route('home') }}">
-                <span class="mc-brand-icon"><i class="bi bi-hospital"></i></span>
+                <x-clinic-logo :size="40" />
                 <span class="fs-5 text-dark">{{ $clinicSettings['clinic_name'] ?? 'Medicare Clinic' }}</span>
             </a>
 
@@ -139,7 +139,7 @@
             <div class="row g-4">
                 <div class="col-lg-4 col-md-6">
                     <div class="d-flex align-items-center gap-2 mb-3">
-                        <span class="mc-brand-icon"><i class="bi bi-hospital"></i></span>
+                        <x-clinic-logo :size="40" />
                         <span class="fs-5 fw-bold text-white">{{ $clinicSettings['clinic_name'] ?? 'Medicare Clinic & Pharmacy' }}</span>
                     </div>
                     <p class="small text-secondary-emphasis opacity-75">

@@ -29,10 +29,15 @@
 
     <div class="invoice-sheet shadow-sm">
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 border-bottom pb-4 mb-4">
-            <div>
-                <h3 class="fw-bold text-primary mb-1">{{ $clinicSettings['clinic_name'] ?? 'Medicare Clinic & Pharmacy' }}</h3>
-                <div class="small text-muted">{{ $clinicSettings['clinic_address'] ?? '120 Healthcare Avenue, Indiranagar, Bengaluru' }}</div>
-                <div class="small text-muted">{{ $clinicSettings['clinic_phone'] ?? '+91 80 4123 8900' }} &bull; {{ $clinicSettings['clinic_email'] ?? 'care@medicareclinic.com' }}</div>
+            <div class="d-flex align-items-start gap-3">
+                @if(! empty($clinicSettings['clinic_logo']))
+                    <img src="{{ $clinicSettings['clinic_logo'] }}" alt="{{ $clinicSettings['clinic_name'] ?? 'Clinic' }} Logo" style="width: 56px; height: 56px; object-fit: contain;" class="rounded-3 border p-1 bg-white">
+                @endif
+                <div>
+                    <h3 class="fw-bold text-primary mb-1">{{ $clinicSettings['clinic_name'] ?? 'Medicare Clinic & Pharmacy' }}</h3>
+                    <div class="small text-muted">{{ $clinicSettings['clinic_address'] ?? '120 Healthcare Avenue, Indiranagar, Bengaluru' }}</div>
+                    <div class="small text-muted">{{ $clinicSettings['clinic_phone'] ?? '+91 80 4123 8900' }} &bull; {{ $clinicSettings['clinic_email'] ?? 'care@medicareclinic.com' }}</div>
+                </div>
             </div>
             <div class="text-md-end">
                 <div class="text-uppercase small fw-bold text-muted">Tax Invoice</div>

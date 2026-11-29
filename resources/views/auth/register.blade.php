@@ -8,7 +8,7 @@
         <div class="col-md-8 col-lg-6">
             <div class="mc-card p-4 p-md-5">
                 <div class="text-center mb-4">
-                    <span class="mc-brand-icon mx-auto mb-3"><i class="bi bi-person-plus"></i></span>
+                    <x-clinic-logo :size="52" fallback-icon="bi-person-plus" class="mx-auto mb-3" />
                     <h3 class="mb-1">Create Patient Account</h3>
                     <p class="small text-muted mb-0">Book doctor appointments faster and track pharmacy orders seamlessly.</p>
                 </div>

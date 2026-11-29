@@ -8,7 +8,7 @@
         <div class="col-md-6 col-lg-5">
             <div class="mc-card p-4 p-md-5">
                 <div class="text-center mb-4">
-                    <span class="mc-brand-icon mx-auto mb-3"><i class="bi bi-hospital"></i></span>
+                    <x-clinic-logo :size="52" class="mx-auto mb-3" />
                     <h3 class="mb-1">Welcome Back</h3>
                     <p class="small text-muted mb-0">Sign in to manage your appointments, orders, and health profile.</p>
                 </div>

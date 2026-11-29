@@ -23,7 +23,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/clinic-app-icon.svg') }}">
+    <link rel="icon" href="{{ ! empty($clinicSettings['clinic_logo']) ? $clinicSettings['clinic_logo'] : asset('images/clinic-app-icon.svg') }}">
     <title>@yield('title', ($clinicSettings['clinic_name'] ?? 'Medicare Family Clinic'))</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,7 +40,7 @@
         <!-- Role-Aware Sidebar -->
         <aside class="col-lg-2 col-md-3 mc-sidebar mc-sidebar-admin p-3 d-none d-md-flex flex-column">
             <a href="{{ $panelMeta['home'] }}" class="d-flex align-items-center gap-2 text-white text-decoration-none mb-4 px-2 pt-1">
-                <span class="mc-brand-icon" style="width: 38px; height: 38px;"><i class="bi {{ $panelMeta['icon'] }}"></i></span>
+                <x-clinic-logo :size="38" :fallback-icon="$panelMeta['icon']" />
                 <div>
                     <div class="fw-bold lh-1">{{ Str::limit($clinicSettings['clinic_name'] ?? 'Medicare Clinic', 16, '') }}</div>
                     <small class="text-info fw-semibold">{{ $panelMeta['title'] }}</small>

@@ -41,8 +41,8 @@ class BillingController extends Controller
         $invoices = $query->latest('issue_date')->latest('id')->paginate(15)->withQueryString();
 
         $totalInvoiced = (float) ClinicInvoice::query()->where('status', '!=', 'void')->sum('total_amount');
-        $totalPaid = (float) ClinicInvoice::query()->sum('paid_amount');
-        $totalRefunded = (float) ClinicInvoice::query()->sum('refunded_amount');
+        $totalPaid = (float) ClinicInvoice::query()->where('status', '!=', 'void')->sum('paid_amount');
+        $totalRefunded = (float) ClinicInvoice::query()->where('status', '!=', 'void')->sum('refunded_amount');
         $totalBalance = (float) ClinicInvoice::query()->whereIn('status', ['unpaid', 'partial'])->sum('balance_due');
 
         $stats = [
@@ -52,7 +52,7 @@ class BillingController extends Controller
             'total_refunded' => $totalRefunded,
         ];
 
-        $patients = Patient::query()->where('is_active', true)->orderBy('name')->limit(100)->get();
+        $patients = Patient::query()->where('is_active', true)->orderBy('name')->limit(500)->get();
         $defaultTaxRate = (float) ClinicSetting::getValue('tax_rate', 5);
 
         return view('billing.dashboard', compact('invoices', 'stats', 'patients', 'defaultTaxRate'));

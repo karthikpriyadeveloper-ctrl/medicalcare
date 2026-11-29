@@ -5,6 +5,12 @@
 
 @section('content')
 <div class="mc-card p-4" style="max-width: 920px;">
+    @if($categories->isEmpty())
+        <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <div><i class="bi bi-exclamation-triangle me-2"></i><strong>Prerequisite Missing:</strong> At least one Product Category is required before creating a Store Product.</div>
+            <a href="{{ route('admin.categories.index') }}" class="btn btn-sm btn-warning">Create Category First</a>
+        </div>
+    @endif
     <form action="{{ $product->exists ? route('admin.products.update', $product) : route('admin.products.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
         @if($product->exists) @method('PUT') @endif

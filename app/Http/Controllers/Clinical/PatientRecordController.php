@@ -56,7 +56,7 @@ class PatientRecordController extends Controller
         $validated = $this->validatePatient($request);
 
         $patient = Patient::query()->create(array_merge($validated, [
-            'is_active' => $request->boolean('is_active', true),
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
         ]));
 
         return redirect()
@@ -113,7 +113,7 @@ class PatientRecordController extends Controller
         $validated = $this->validatePatient($request);
 
         $patient->update(array_merge($validated, [
-            'is_active' => $request->boolean('is_active', true),
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : $patient->is_active,
         ]));
 
         return redirect()
@@ -124,6 +124,16 @@ class PatientRecordController extends Controller
     public function destroy(Patient $patient): RedirectResponse
     {
         Gate::authorize('update', $patient);
+
+        $hasClinicalOrBillingRecords = $patient->vitalRecords()->exists()
+            || $patient->medicalRecords()->exists()
+            || $patient->doctorOrders()->exists()
+            || $patient->labOrders()->exists()
+            || $patient->clinicInvoices()->exists();
+
+        if ($hasClinicalOrBillingRecords) {
+            return back()->with('error', "Cannot delete patient {$patient->name} because clinical records, orders, or invoices exist. Deactivate the patient profile instead.");
+        }
 
         $name = $patient->name;
         $patient->delete();
@@ -149,6 +159,15 @@ class PatientRecordController extends Controller
             'blood_glucose' => ['nullable', 'numeric', 'min:20', 'max:800'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
+
+        $vitalInputs = array_filter(
+            array_diff_key($validated, ['patient_visit_id' => true]),
+            static fn ($value): bool => $value !== null && $value !== ''
+        );
+
+        if ($vitalInputs === []) {
+            return back()->with('error', 'Enter at least one vital sign measurement before saving.');
+        }
 
         $visit = ! empty($validated['patient_visit_id'])
             ? $patient->visits()->find($validated['patient_visit_id'])

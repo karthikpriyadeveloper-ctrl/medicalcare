@@ -87,13 +87,27 @@ class PharmacyController extends Controller
         }
 
         $medicines = $query->orderBy('name')->paginate(15)->withQueryString();
-        $suppliers = Supplier::query()->where('is_active', true)->orderBy('name')->get();
+        $assignedSupplierIds = $medicines->pluck('supplier_id')->filter()->unique()->all();
+
+        $suppliers = Supplier::query()
+            ->where(function ($supplierQuery) use ($assignedSupplierIds): void {
+                $supplierQuery->where('is_active', true);
+                if ($assignedSupplierIds !== []) {
+                    $supplierQuery->orWhereIn('id', $assignedSupplierIds);
+                }
+            })
+            ->orderBy('name')
+            ->get();
 
         return view('pharmacy.inventory', compact('medicines', 'suppliers'));
     }
 
     public function storeMedicine(Request $request): RedirectResponse
     {
+        $request->merge([
+            'sku' => strtoupper(trim((string) $request->input('sku'))),
+        ]);
+
         $validated = $request->validate([
             'sku' => ['required', 'string', 'max:40', 'unique:pharmacy_medicines,sku'],
             'name' => ['required', 'string', 'max:160'],
@@ -110,13 +124,13 @@ class PharmacyController extends Controller
             'unit_price' => ['required', 'numeric', 'min:0'],
             'reorder_level' => ['required', 'integer', 'min:0', 'max:10000'],
             'requires_prescription' => ['nullable', 'boolean'],
-            'initial_batch_number' => ['nullable', 'string', 'max:60'],
-            'initial_quantity' => ['nullable', 'integer', 'min:1', 'max:100000'],
-            'initial_expiry_date' => ['nullable', 'date', 'after_or_equal:today'],
+            'initial_batch_number' => ['nullable', 'required_with:initial_quantity,initial_expiry_date', 'string', 'max:60'],
+            'initial_quantity' => ['nullable', 'required_with:initial_batch_number,initial_expiry_date', 'integer', 'min:1', 'max:100000'],
+            'initial_expiry_date' => ['nullable', 'required_with:initial_batch_number,initial_quantity', 'date', 'after_or_equal:today'],
         ]);
 
         $medicine = PharmacyMedicine::query()->create([
-            'sku' => strtoupper(trim($validated['sku'])),
+            'sku' => $validated['sku'],
             'name' => $validated['name'],
             'brand' => $validated['brand'] ?? null,
             'generic_name' => $validated['generic_name'] ?? null,
@@ -131,7 +145,7 @@ class PharmacyController extends Controller
             'unit_price' => $validated['unit_price'],
             'reorder_level' => $validated['reorder_level'],
             'requires_prescription' => $request->boolean('requires_prescription'),
-            'is_active' => true,
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
         ]);
 
         if (! empty($validated['initial_batch_number']) && ! empty($validated['initial_quantity']) && ! empty($validated['initial_expiry_date'])) {
@@ -154,6 +168,10 @@ class PharmacyController extends Controller
 
     public function updateMedicine(Request $request, PharmacyMedicine $medicine): RedirectResponse
     {
+        $request->merge([
+            'sku' => strtoupper(trim((string) $request->input('sku'))),
+        ]);
+
         $validated = $request->validate([
             'sku' => ['required', 'string', 'max:40', Rule::unique('pharmacy_medicines', 'sku')->ignore($medicine->id)],
             'name' => ['required', 'string', 'max:160'],
@@ -172,22 +190,26 @@ class PharmacyController extends Controller
         ]);
 
         $medicine->update([
-            'sku' => strtoupper(trim($validated['sku'])),
+            'sku' => $validated['sku'],
             'name' => $validated['name'],
-            'brand' => $validated['brand'] ?? null,
-            'generic_name' => $validated['generic_name'] ?? null,
+            'brand' => array_key_exists('brand', $validated) ? $validated['brand'] : $medicine->brand,
+            'generic_name' => array_key_exists('generic_name', $validated) ? $validated['generic_name'] : $medicine->generic_name,
             'category' => $validated['category'],
-            'strength' => $validated['strength'] ?? null,
-            'default_dosage' => $validated['default_dosage'] ?? null,
-            'default_timing' => $validated['default_timing'] ?? null,
-            'default_duration' => $validated['default_duration'] ?? null,
-            'manufacturer' => $validated['manufacturer'] ?? null,
-            'supplier_id' => $validated['supplier_id'] ?? null,
-            'purchase_price' => (float) ($validated['purchase_price'] ?? 0),
+            'strength' => array_key_exists('strength', $validated) ? $validated['strength'] : $medicine->strength,
+            'default_dosage' => array_key_exists('default_dosage', $validated) ? $validated['default_dosage'] : $medicine->default_dosage,
+            'default_timing' => array_key_exists('default_timing', $validated) ? $validated['default_timing'] : $medicine->default_timing,
+            'default_duration' => array_key_exists('default_duration', $validated) ? $validated['default_duration'] : $medicine->default_duration,
+            'manufacturer' => array_key_exists('manufacturer', $validated) ? $validated['manufacturer'] : $medicine->manufacturer,
+            'supplier_id' => array_key_exists('supplier_id', $validated) ? $validated['supplier_id'] : $medicine->supplier_id,
+            'purchase_price' => (float) ($validated['purchase_price'] ?? $medicine->purchase_price),
             'unit_price' => $validated['unit_price'],
             'reorder_level' => $validated['reorder_level'],
-            'requires_prescription' => $request->boolean('requires_prescription'),
-            'is_active' => $request->boolean('is_active', true),
+            'requires_prescription' => $request->has('requires_prescription')
+                ? $request->boolean('requires_prescription')
+                : $medicine->requires_prescription,
+            'is_active' => $request->has('is_active')
+                ? $request->boolean('is_active')
+                : $medicine->is_active,
         ]);
 
         return back()->with('success', "Medicine {$medicine->name} updated successfully.");
@@ -195,6 +217,10 @@ class PharmacyController extends Controller
 
     public function destroyMedicine(PharmacyMedicine $medicine): RedirectResponse
     {
+        if ($medicine->dispensations()->exists()) {
+            return back()->with('error', "Cannot delete {$medicine->name} because dispensing history exists. Deactivate it instead to preserve clinical records.");
+        }
+
         $name = $medicine->name;
         $medicine->delete();
 
@@ -203,9 +229,18 @@ class PharmacyController extends Controller
 
     public function storeBatch(Request $request, PharmacyMedicine $medicine): RedirectResponse
     {
+        $request->merge([
+            'batch_number' => strtoupper(trim((string) $request->input('batch_number'))),
+        ]);
+
         $validated = $request->validate([
             'supplier_id' => ['nullable', 'integer', 'exists:suppliers,id'],
-            'batch_number' => ['required', 'string', 'max:60'],
+            'batch_number' => [
+                'required',
+                'string',
+                'max:60',
+                Rule::unique('pharmacy_batches', 'batch_number')->where('pharmacy_medicine_id', $medicine->id),
+            ],
             'supplier_name' => ['nullable', 'string', 'max:120'],
             'expiry_date' => ['required', 'date', 'after_or_equal:today'],
             'quantity_received' => ['required', 'integer', 'min:1', 'max:100000'],
@@ -215,6 +250,10 @@ class PharmacyController extends Controller
 
         if (! empty($validated['supplier_id']) && empty($validated['supplier_name'])) {
             $validated['supplier_name'] = Supplier::query()->find($validated['supplier_id'])?->name;
+        }
+
+        if (! array_key_exists('cost_price', $validated) || $validated['cost_price'] === null) {
+            $validated['cost_price'] = (float) $medicine->purchase_price;
         }
 
         $batch = $this->inventoryService->addBatch($medicine, $validated, $request->user());
@@ -232,9 +271,11 @@ class PharmacyController extends Controller
 
     public function dispensePrescription(Request $request, VisitPrescription $visitPrescription): RedirectResponse
     {
+        $remaining = max(1, $visitPrescription->quantity - $visitPrescription->dispensed_quantity);
+
         $validated = $request->validate([
             'pharmacy_medicine_id' => ['required', 'integer', 'exists:pharmacy_medicines,id'],
-            'quantity' => ['required', 'integer', 'min:1', 'max:1000'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:'.$remaining],
             'notes' => ['nullable', 'string', 'max:255'],
         ]);
 

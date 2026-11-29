@@ -157,6 +157,17 @@
                         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                     </div>
                 @endif
+                @if($errors->any())
+                    <div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+                        <div class="fw-semibold mb-1"><i class="bi bi-exclamation-octagon-fill me-2"></i>Please fix the following validation errors:</div>
+                        <ul class="mb-0 small ps-3">
+                            @foreach($errors->all() as $validationError)
+                                <li>{{ $validationError }}</li>
+                            @endforeach
+                        </ul>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                @endif
 
                 @yield('content')
             </main>
@@ -203,6 +214,11 @@
         @endcan
         <a href="{{ route('notifications.index') }}" class="{{ request()->routeIs('notifications.*') ? 'active' : '' }}">
             <i class="bi bi-bell-fill"></i><span>Alerts</span>
+        </a>
+    @endif
+    @if($authUser?->isAdmin() || $authUser?->isSuperAdmin())
+        <a href="{{ route('admin.dashboard') }}">
+            <i class="bi bi-speedometer2"></i><span>Admin</span>
         </a>
     @endif
 </nav>

@@ -62,7 +62,7 @@ class DoctorOrderController extends Controller
             'completed_today' => DoctorOrder::query()->where('status', 'completed')->whereDate('completed_at', now()->toDateString())->count(),
         ];
 
-        $patients = Patient::query()->where('is_active', true)->orderBy('name')->limit(100)->get();
+        $patients = Patient::query()->where('is_active', true)->orderBy('name')->limit(500)->get();
         $assignableStaff = User::query()
             ->whereIn('role', [UserRole::Nurse->value, UserRole::LabTechnician->value, UserRole::Doctor->value])
             ->where('is_active', true)

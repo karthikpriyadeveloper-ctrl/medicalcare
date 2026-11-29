@@ -25,6 +25,12 @@
 @can('doctor_orders.create')
 <div class="mc-card p-4 mb-4">
     <h5 class="fw-bold mb-3"><i class="bi bi-file-medical text-primary me-2"></i>Issue New Doctor Order</h5>
+    @if($patients->isEmpty())
+        <div class="alert alert-warning small d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <span><i class="bi bi-exclamation-triangle me-2"></i><strong>Prerequisite Missing:</strong> Register at least one Patient before issuing Doctor Orders.</span>
+            <a href="{{ route('clinic.patients.create') }}" class="btn btn-sm btn-warning">Register Patient</a>
+        </div>
+    @endif
     <form method="POST" action="{{ route('clinic.orders.store') }}" class="row g-2">
         @csrf
         <div class="col-md-3">
@@ -32,7 +38,7 @@
             <select name="patient_id" class="form-select form-select-sm" required>
                 <option value="">Select Patient</option>
                 @foreach($patients as $patient)
-                    <option value="{{ $patient->id }}">{{ $patient->name }} ({{ $patient->patient_code }})</option>
+                    <option value="{{ $patient->id }}" @selected((string) old('patient_id') === (string) $patient->id)>{{ $patient->name }} ({{ $patient->patient_code }})</option>
                 @endforeach
             </select>
         </div>
@@ -40,7 +46,7 @@
             <label class="form-label small fw-semibold mb-1">Order Type *</label>
             <select name="order_type" class="form-select form-select-sm" required>
                 @foreach($orderTypes as $key => $label)
-                    <option value="{{ $key }}">{{ $label }}</option>
+                    <option value="{{ $key }}" @selected(old('order_type') === $key)>{{ $label }}</option>
                 @endforeach
             </select>
         </div>
@@ -48,7 +54,7 @@
             <label class="form-label small fw-semibold mb-1">Priority *</label>
             <select name="priority" class="form-select form-select-sm" required>
                 @foreach($priorities as $key => $label)
-                    <option value="{{ $key }}">{{ $label }}</option>
+                    <option value="{{ $key }}" @selected(old('priority') === $key)>{{ $label }}</option>
                 @endforeach
             </select>
         </div>
@@ -57,20 +63,20 @@
             <select name="assigned_to" class="form-select form-select-sm">
                 <option value="">Auto-Notify Team</option>
                 @foreach($assignableStaff as $staff)
-                    <option value="{{ $staff->id }}">{{ $staff->name }}</option>
+                    <option value="{{ $staff->id }}" @selected((string) old('assigned_to') === (string) $staff->id)>{{ $staff->name }}</option>
                 @endforeach
             </select>
         </div>
         <div class="col-md-3">
             <label class="form-label small fw-semibold mb-1">Order Title *</label>
-            <input type="text" name="title" class="form-control form-control-sm" placeholder="e.g. Paracetamol 1g IM Injection" required>
+            <input type="text" name="title" value="{{ old('title') }}" class="form-control form-control-sm" placeholder="e.g. Paracetamol 1g IM Injection" required>
         </div>
         <div class="col-md-9">
             <label class="form-label small fw-semibold mb-1">Clinical Instructions *</label>
-            <input type="text" name="instructions" class="form-control form-control-sm" placeholder="Dosage, route, monitoring notes..." required>
+            <input type="text" name="instructions" value="{{ old('instructions') }}" class="form-control form-control-sm" placeholder="Dosage, route, monitoring notes..." required>
         </div>
         <div class="col-md-3 d-flex align-items-end">
-            <button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-send me-1"></i> Issue Order</button>
+            <button type="submit" class="btn btn-primary btn-sm w-100" @disabled($patients->isEmpty())><i class="bi bi-send me-1"></i> Issue Order</button>
         </div>
     </form>
 </div>

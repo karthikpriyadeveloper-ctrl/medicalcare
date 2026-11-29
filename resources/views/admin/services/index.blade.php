@@ -35,7 +35,7 @@
                             <div class="small text-muted">{{ Str::limit($service->short_description, 60) }}</div>
                         </td>
                         <td>{{ $service->department ?? '-' }}</td>
-                        <td>{{ $service->price ? '₹' . number_format((float) $service->price, 2) : '-' }}</td>
+                        <td>{{ $service->price !== null ? '₹' . number_format((float) $service->price, 2) : '-' }}</td>
                         <td>{{ $service->duration ?? '-' }}</td>
                         <td>
                             <span class="badge {{ $service->is_active ? 'bg-success-subtle text-success-emphasis' : 'bg-secondary-subtle text-secondary-emphasis' }}">

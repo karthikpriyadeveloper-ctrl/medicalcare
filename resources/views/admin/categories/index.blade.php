@@ -20,7 +20,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($categories as $category)
+                        @forelse($categories as $category)
                             <tr>
                                 <td colspan="3">
                                     <form action="{{ route('admin.categories.update', $category) }}" method="POST" class="row g-2 align-items-center">
@@ -36,6 +36,7 @@
                                             <input type="number" name="sort_order" min="0" value="{{ $category->sort_order }}" class="form-control form-control-sm" title="Sort Order">
                                         </div>
                                         <div class="col-md-3 d-flex align-items-center gap-2">
+                                            <input type="hidden" name="is_active" value="0">
                                             <input type="checkbox" name="is_active" value="1" class="form-check-input" title="Active" @checked($category->is_active)>
                                             <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
                                             <span class="badge bg-light text-dark border">{{ $category->products_count }} items</span>
@@ -58,7 +59,9 @@
                                     </form>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr><td colspan="5" class="text-center text-muted py-4">No product categories created yet. Add your first category on the right before creating Store Products.</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -81,13 +84,14 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label small fw-semibold">Sort Order</label>
-                    <input type="number" name="sort_order" value="0" class="form-control">
+                    <input type="number" name="sort_order" min="0" value="{{ old('sort_order', 0) }}" class="form-control">
                 </div>
                 <div class="mb-3">
                     <label class="form-label small fw-semibold">Description</label>
-                    <textarea name="description" rows="3" class="form-control"></textarea>
+                    <textarea name="description" rows="3" class="form-control">{{ old('description') }}</textarea>
                 </div>
                 <div class="form-check mb-3">
+                    <input type="hidden" name="is_active" value="0">
                     <input class="form-check-input" type="checkbox" name="is_active" value="1" id="catActive" checked>
                     <label class="form-check-label small" for="catActive">Active</label>
                 </div>

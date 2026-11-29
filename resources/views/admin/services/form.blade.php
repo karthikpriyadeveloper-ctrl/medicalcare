@@ -17,19 +17,37 @@
             </div>
             <div class="col-md-4">
                 <label class="form-label fw-semibold">Bootstrap Icon Class</label>
-                <input type="text" name="icon" value="{{ old('icon', $service->icon) }}" class="form-control" placeholder="bi-heart-pulse">
+                <input type="text" name="icon" value="{{ old('icon', $service->icon) }}" class="form-control @error('icon') is-invalid @enderror" placeholder="bi-heart-pulse">
+                @error('icon') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <div class="col-md-4">
-                <label class="form-label fw-semibold">Department</label>
-                <input type="text" name="department" value="{{ old('department', $service->department) }}" class="form-control">
+                <label class="form-label fw-semibold">Department / Specialization</label>
+                <input type="text" name="department" list="serviceDepartmentSuggestions" value="{{ old('department', $service->department) }}" class="form-control @error('department') is-invalid @enderror" placeholder="e.g. General Medicine">
+                <datalist id="serviceDepartmentSuggestions">
+                    @foreach($departments as $dept)
+                        <option value="{{ $dept->name }}">
+                        @if($dept->specialization && $dept->specialization !== $dept->name)
+                            <option value="{{ $dept->specialization }}">
+                        @endif
+                    @endforeach
+                    @foreach($specializations as $spec)
+                        <option value="{{ $spec->name }}">
+                    @endforeach
+                </datalist>
+                @error('department') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                @if($departments->isEmpty() && $specializations->isEmpty())
+                    <div class="form-text">No departments added yet. <a href="{{ route('admin.departments.index') }}">Add Departments</a> for consistent matching.</div>
+                @endif
             </div>
             <div class="col-md-4">
                 <label class="form-label fw-semibold">Price (₹)</label>
-                <input type="number" step="0.01" name="price" value="{{ old('price', $service->price) }}" class="form-control">
+                <input type="number" step="0.01" min="0" name="price" value="{{ old('price', $service->price) }}" class="form-control @error('price') is-invalid @enderror">
+                @error('price') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <div class="col-md-4">
                 <label class="form-label fw-semibold">Duration</label>
-                <input type="text" name="duration" value="{{ old('duration', $service->duration) }}" class="form-control" placeholder="45 mins">
+                <input type="text" name="duration" value="{{ old('duration', $service->duration) }}" class="form-control @error('duration') is-invalid @enderror" placeholder="45 mins">
+                @error('duration') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <div class="col-12">
                 <label class="form-label fw-semibold">Short Description <span class="text-danger">*</span></label>
@@ -54,10 +72,12 @@
             </div>
             <div class="col-12 d-flex gap-4">
                 <div class="form-check">
+                    <input type="hidden" name="is_featured" value="0">
                     <input class="form-check-input" type="checkbox" name="is_featured" value="1" id="srvFeatured" @checked(old('is_featured', $service->is_featured))>
                     <label class="form-check-label fw-semibold" for="srvFeatured">Featured</label>
                 </div>
                 <div class="form-check">
+                    <input type="hidden" name="is_active" value="0">
                     <input class="form-check-input" type="checkbox" name="is_active" value="1" id="srvActive" @checked(old('is_active', $service->is_active ?? true))>
                     <label class="form-check-label fw-semibold" for="srvActive">Active</label>
                 </div>

@@ -30,6 +30,12 @@
             <a href="{{ route('reports.index') }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-graph-up me-1"></i> Financial Reports</a>
         @endcan
     </div>
+    @if($patients->isEmpty())
+        <div class="alert alert-warning small d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <span><i class="bi bi-exclamation-triangle me-2"></i><strong>Prerequisite Missing:</strong> Register at least one Patient before generating clinic invoices.</span>
+            <a href="{{ route('clinic.patients.create') }}" class="btn btn-sm btn-warning">Register Patient</a>
+        </div>
+    @endif
     <form method="POST" action="{{ route('billing.invoices.store') }}" class="row g-2">
         @csrf
         <div class="col-md-4">
@@ -37,21 +43,21 @@
             <select name="patient_id" class="form-select form-select-sm" required>
                 <option value="">Select Patient</option>
                 @foreach($patients as $patient)
-                    <option value="{{ $patient->id }}">{{ $patient->name }} ({{ $patient->patient_code }})</option>
+                    <option value="{{ $patient->id }}" @selected((string) old('patient_id') === (string) $patient->id)>{{ $patient->name }} ({{ $patient->patient_code }})</option>
                 @endforeach
             </select>
         </div>
         <div class="col-md-2">
             <label class="form-label small fw-semibold mb-1">Discount (₹)</label>
-            <input type="number" step="0.01" name="discount_amount" value="0" class="form-control form-control-sm">
+            <input type="number" step="0.01" min="0" name="discount_amount" value="{{ old('discount_amount', 0) }}" class="form-control form-control-sm">
         </div>
         <div class="col-md-2">
             <label class="form-label small fw-semibold mb-1">Tax Rate (%)</label>
-            <input type="number" step="0.01" name="tax_rate" value="{{ $defaultTaxRate }}" class="form-control form-control-sm">
+            <input type="number" step="0.01" min="0" max="50" name="tax_rate" value="{{ old('tax_rate', $defaultTaxRate) }}" class="form-control form-control-sm">
         </div>
         <div class="col-md-4">
             <label class="form-label small fw-semibold mb-1">Notes</label>
-            <input type="text" name="notes" class="form-control form-control-sm" placeholder="Billing notes...">
+            <input type="text" name="notes" value="{{ old('notes') }}" class="form-control form-control-sm" placeholder="Billing notes...">
         </div>
 
         <div class="col-md-2">
@@ -63,16 +69,16 @@
             </select>
         </div>
         <div class="col-md-5">
-            <input type="text" name="items[0][description]" class="form-control form-control-sm" placeholder="Line item description *" required>
+            <input type="text" name="items[0][description]" value="{{ old('items.0.description') }}" class="form-control form-control-sm" placeholder="Line item description *" required>
         </div>
         <div class="col-md-1">
-            <input type="number" name="items[0][quantity]" value="1" min="1" class="form-control form-control-sm" required>
+            <input type="number" name="items[0][quantity]" value="{{ old('items.0.quantity', 1) }}" min="1" class="form-control form-control-sm" required>
         </div>
         <div class="col-md-2">
-            <input type="number" step="0.01" name="items[0][unit_price]" class="form-control form-control-sm" placeholder="Unit ₹ *" required>
+            <input type="number" step="0.01" min="0" name="items[0][unit_price]" value="{{ old('items.0.unit_price') }}" class="form-control form-control-sm" placeholder="Unit ₹ *" required>
         </div>
         <div class="col-md-2">
-            <button type="submit" class="btn btn-primary btn-sm w-100">Issue Invoice</button>
+            <button type="submit" class="btn btn-primary btn-sm w-100" @disabled($patients->isEmpty())>Issue Invoice</button>
         </div>
     </form>
 </div>

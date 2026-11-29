@@ -67,6 +67,15 @@
             <h5 class="mb-1"><i class="bi bi-person-plus-fill text-primary me-2"></i>1. Walk-In Patient + Weight &amp; BP</h5>
             <p class="small text-muted mb-3">Book walk-in patient, enter Weight &amp; BP, and send straight to Doctor.</p>
 
+            @if($doctors->isEmpty())
+                <div class="alert alert-warning small d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <span><i class="bi bi-exclamation-triangle me-2"></i>No active doctors exist yet. Add at least one Doctor before sending walk-ins.</span>
+                    @if(auth()->user()?->isAdmin() || auth()->user()?->isSuperAdmin())
+                        <a href="{{ route('admin.doctors.create') }}" class="btn btn-sm btn-warning">Add Doctor</a>
+                    @endif
+                </div>
+            @endif
+
             <form action="{{ route('nurse.walkin') }}" method="POST">
                 @csrf
                 <input type="hidden" name="visit_date" value="{{ $selectedDate }}">
@@ -96,6 +105,7 @@
                     <div class="col-4">
                         <label class="form-label small fw-semibold mb-1">Doctor <span class="text-danger">*</span></label>
                         <select name="doctor_id" class="form-select" required>
+                            <option value="">-- Select Doctor --</option>
                             @foreach($doctors as $doc)
                                 <option value="{{ $doc->id }}" @selected(old('doctor_id', $doctors->first()?->id) == $doc->id)>{{ $doc->name }}</option>
                             @endforeach
@@ -141,7 +151,7 @@
                     <input type="text" name="chief_complaint" value="{{ old('chief_complaint') }}" class="form-control form-control-sm" placeholder="Symptoms: Fever, Cold, BP checkup...">
                 </div>
 
-                <button type="submit" class="btn mc-btn-primary w-100 py-2 mt-2">
+                <button type="submit" class="btn mc-btn-primary w-100 py-2 mt-2" @disabled($doctors->isEmpty())>
                     <i class="bi bi-send-fill me-2"></i>Save Vitals &amp; Send to Doctor
                 </button>
             </form>

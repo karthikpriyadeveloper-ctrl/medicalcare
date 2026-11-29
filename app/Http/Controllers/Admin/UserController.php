@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Department;
-use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -90,7 +89,7 @@ class UserController extends Controller
                 'department_id' => $validated['department_id'] ?? null,
                 'role' => $roleEnum,
                 'password' => Hash::make($validated['password']),
-                'is_active' => $request->boolean('is_active', true),
+                'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
                 'email_verified_at' => now(),
             ]);
 
@@ -106,10 +105,20 @@ class UserController extends Controller
     {
         Gate::authorize('update', $user);
 
+        $departments = Department::query()
+            ->where(function ($query) use ($user): void {
+                $query->where('is_active', true);
+                if ($user->department_id !== null) {
+                    $query->orWhere('id', $user->department_id);
+                }
+            })
+            ->orderBy('name')
+            ->get();
+
         return view('admin.users.form', [
             'user' => $user,
             'assignableRoles' => UserRole::clinicStaffRoles(),
-            'departments' => Department::query()->where('is_active', true)->orderBy('name')->get(),
+            'departments' => $departments,
         ]);
     }
 
@@ -139,6 +148,10 @@ class UserController extends Controller
 
         if ($user->id === $request->user()?->id && ! $request->boolean('is_active')) {
             return back()->with('error', 'You cannot deactivate your own active administrator account.');
+        }
+
+        if ($user->id === $request->user()?->id && $validated['role'] !== $user->role->value) {
+            return back()->with('error', 'You cannot change your own administrator role.');
         }
 
         DB::transaction(function () use ($request, $user, $validated): void {

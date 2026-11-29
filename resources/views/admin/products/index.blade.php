@@ -33,10 +33,22 @@
                 @endif
             </div>
         </form>
-        <a href="{{ route('admin.products.create') }}" class="btn mc-btn-primary btn-sm">
-            <i class="bi bi-plus-lg me-1"></i> Add Product
-        </a>
+        <div class="d-flex gap-2">
+            <a href="{{ route('admin.categories.index') }}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-tags me-1"></i> Manage Categories
+            </a>
+            <a href="{{ route('admin.products.create') }}" class="btn mc-btn-primary btn-sm">
+                <i class="bi bi-plus-lg me-1"></i> Add Product
+            </a>
+        </div>
     </div>
+
+    @if($categories->isEmpty())
+        <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <span class="small"><i class="bi bi-exclamation-triangle me-2"></i>No product categories exist yet. Create at least one Category before adding Store Products.</span>
+            <a href="{{ route('admin.categories.index') }}" class="btn btn-sm btn-warning">Create Category</a>
+        </div>
+    @endif
 
     <div class="table-responsive">
         <table class="table align-middle">

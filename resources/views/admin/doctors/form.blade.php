@@ -5,6 +5,13 @@
 
 @section('content')
 <div class="mc-card p-4" style="max-width: 960px;">
+    @if($departments->isEmpty())
+        <div class="alert alert-info small d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <span><i class="bi bi-info-circle me-2"></i>No departments created yet. Department assignment is optional, or you can create Departments first.</span>
+            <a href="{{ route('admin.departments.index') }}" class="btn btn-sm btn-outline-primary">Create Department</a>
+        </div>
+    @endif
+
     <form action="{{ $doctor->exists ? route('admin.doctors.update', $doctor) : route('admin.doctors.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
         @if($doctor->exists) @method('PUT') @endif
@@ -22,26 +29,35 @@
             </div>
             <div class="col-md-4">
                 <label class="form-label fw-semibold">Department</label>
-                <select name="department_id" class="form-select">
-                    <option value="">Select Department</option>
+                <select name="department_id" class="form-select @error('department_id') is-invalid @enderror">
+                    <option value="">Select Department (Optional)</option>
                     @foreach($departments as $dept)
-                        <option value="{{ $dept->id }}" @selected((string) old('department_id', $doctor->department_id) === (string) $dept->id)>{{ $dept->name }}</option>
+                        <option value="{{ $dept->id }}" @selected((string) old('department_id', $doctor->department_id) === (string) $dept->id)>
+                            {{ $dept->name }}@unless($dept->is_active) (Inactive)@endunless
+                        </option>
                     @endforeach
                 </select>
+                @error('department_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <div class="col-md-4">
                 <label class="form-label fw-semibold">Specialization <span class="text-danger">*</span></label>
                 <input type="text" name="specialization" list="specializationSuggestions" value="{{ old('specialization', $doctor->specialization) }}" class="form-control @error('specialization') is-invalid @enderror" required>
                 <datalist id="specializationSuggestions">
+                    @foreach($specializations ?? [] as $spec)
+                        <option value="{{ $spec->name }}">
+                    @endforeach
                     @foreach($departments as $dept)
                         <option value="{{ $dept->specialization ?: $dept->name }}">
                     @endforeach
                 </datalist>
                 @error('specialization') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                @if(($specializations ?? collect())->isEmpty())
+                    <div class="form-text"><a href="{{ route('admin.specializations.index') }}">Manage Specializations</a></div>
+                @endif
             </div>
             <div class="col-md-4">
                 <label class="form-label fw-semibold">Experience (Years) <span class="text-danger">*</span></label>
-                <input type="number" name="experience_years" min="0" value="{{ old('experience_years', $doctor->experience_years ?? 5) }}" class="form-control @error('experience_years') is-invalid @enderror" required>
+                <input type="number" name="experience_years" min="0" max="80" value="{{ old('experience_years', $doctor->experience_years ?? 5) }}" class="form-control @error('experience_years') is-invalid @enderror" required>
                 @error('experience_years') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <div class="col-md-6">
@@ -51,20 +67,51 @@
             </div>
             <div class="col-md-6">
                 <label class="form-label fw-semibold">Monthly Salary (₹)</label>
-                <input type="number" step="0.01" name="salary" min="0" value="{{ old('salary', $doctor->salary) }}" class="form-control" placeholder="Optional staff salary">
+                <input type="number" step="0.01" name="salary" min="0" value="{{ old('salary', $doctor->salary) }}" class="form-control @error('salary') is-invalid @enderror" placeholder="Optional staff salary">
+                @error('salary') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <div class="col-md-6">
                 <label class="form-label fw-semibold">Phone</label>
-                <input type="text" name="phone" value="{{ old('phone', $doctor->phone) }}" class="form-control">
+                <input type="text" name="phone" value="{{ old('phone', $doctor->phone) }}" class="form-control @error('phone') is-invalid @enderror">
+                @error('phone') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <div class="col-md-6">
                 <label class="form-label fw-semibold">Email</label>
-                <input type="email" name="email" value="{{ old('email', $doctor->email) }}" class="form-control">
+                <input type="email" name="email" value="{{ old('email', $doctor->email) }}" class="form-control @error('email') is-invalid @enderror">
+                @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
+
+            <div class="col-12">
+                <div class="border rounded-3 p-3 bg-light">
+                    <div class="fw-semibold small mb-2"><i class="bi bi-person-lock me-1"></i>Doctor Portal Login Account (Optional)</div>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <label class="form-label small mb-1">Link Existing Doctor User Account</label>
+                            <select name="user_id" class="form-select form-select-sm @error('user_id') is-invalid @enderror">
+                                <option value="">-- None / Create Below --</option>
+                                @foreach($doctorUsers ?? [] as $docUser)
+                                    <option value="{{ $docUser->id }}" @selected((string) old('user_id', $doctor->user_id) === (string) $docUser->id)>
+                                        {{ $docUser->name }} ({{ $docUser->email }})
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('user_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        @if(! $doctor->user_id)
+                            <div class="col-md-6">
+                                <label class="form-label small mb-1">Or Create New Login Password (requires Email above)</label>
+                                <input type="password" name="login_password" class="form-control form-control-sm @error('login_password') is-invalid @enderror" minlength="8" placeholder="Min 8 chars (optional)">
+                                @error('login_password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                        @endif
+                    </div>
+                </div>
             </div>
 
             <div class="col-md-6">
                 <label class="form-label fw-semibold">Display Available Time <span class="text-danger">*</span></label>
-                <input type="text" name="available_time" value="{{ old('available_time', $doctor->available_time) }}" class="form-control" placeholder="09:00 AM - 05:00 PM" required>
+                <input type="text" name="available_time" value="{{ old('available_time', $doctor->available_time) }}" class="form-control @error('available_time') is-invalid @enderror" placeholder="09:00 AM - 05:00 PM" required>
+                @error('available_time') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <div class="col-md-6">
                 <label class="form-label fw-semibold">Profile Image</label>
@@ -81,14 +128,17 @@
             <div class="col-md-4">
                 <label class="form-label fw-semibold">Slot Window Start <span class="text-danger">*</span></label>
                 <input type="time" name="schedule_start" value="{{ old('schedule_start', $scheduleStart) }}" class="form-control @error('schedule_start') is-invalid @enderror" required>
+                @error('schedule_start') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <div class="col-md-4">
                 <label class="form-label fw-semibold">Slot Window End <span class="text-danger">*</span></label>
                 <input type="time" name="schedule_end" value="{{ old('schedule_end', $scheduleEnd) }}" class="form-control @error('schedule_end') is-invalid @enderror" required>
+                @error('schedule_end') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <div class="col-md-4">
                 <label class="form-label fw-semibold">Slot Duration (mins) <span class="text-danger">*</span></label>
-                <input type="number" name="slot_duration_minutes" min="10" max="120" value="{{ old('slot_duration_minutes', $slotDuration) }}" class="form-control" required>
+                <input type="number" name="slot_duration_minutes" min="10" max="120" value="{{ old('slot_duration_minutes', $slotDuration) }}" class="form-control @error('slot_duration_minutes') is-invalid @enderror" required>
+                @error('slot_duration_minutes') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
             <div class="col-12">
@@ -107,15 +157,18 @@
 
             <div class="col-12">
                 <label class="form-label fw-semibold">Description / Bio</label>
-                <textarea name="description" rows="4" class="form-control">{{ old('description', $doctor->description) }}</textarea>
+                <textarea name="description" rows="4" class="form-control @error('description') is-invalid @enderror">{{ old('description', $doctor->description) }}</textarea>
+                @error('description') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
             <div class="col-12 d-flex gap-4">
                 <div class="form-check">
+                    <input type="hidden" name="is_featured" value="0">
                     <input class="form-check-input" type="checkbox" name="is_featured" value="1" id="docFeatured" @checked(old('is_featured', $doctor->is_featured))>
                     <label class="form-check-label fw-semibold" for="docFeatured">Featured on Homepage</label>
                 </div>
                 <div class="form-check">
+                    <input type="hidden" name="is_active" value="0">
                     <input class="form-check-input" type="checkbox" name="is_active" value="1" id="docActive" @checked(old('is_active', $doctor->is_active ?? true))>
                     <label class="form-check-label fw-semibold" for="docActive">Active</label>
                 </div>

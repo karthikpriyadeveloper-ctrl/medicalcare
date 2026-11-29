@@ -20,9 +20,14 @@
                             <div class="col-md-4"><input type="email" name="email" value="{{ $supplier->email }}" class="form-control form-control-sm" placeholder="Email"></div>
                             <div class="col-md-4"><input type="text" name="gst_number" value="{{ $supplier->gst_number }}" class="form-control form-control-sm" placeholder="GST / Tax ID"></div>
                             <div class="col-md-4"><input type="text" name="address" value="{{ $supplier->address }}" class="form-control form-control-sm" placeholder="Address"></div>
+                            <div class="col-12"><input type="text" name="notes" value="{{ $supplier->notes }}" class="form-control form-control-sm" placeholder="Notes (Optional)"></div>
                         </div>
                         <div class="d-flex justify-content-between align-items-center small">
-                            <label><input type="checkbox" name="is_active" value="1" @checked($supplier->is_active)> Active ({{ $supplier->medicines_count }} medicines)</label>
+                            <label class="mb-0">
+                                <input type="hidden" name="is_active" value="0">
+                                <input type="checkbox" name="is_active" value="1" @checked($supplier->is_active)>
+                                Active ({{ $supplier->medicines_count }} medicines · {{ $supplier->batches_count }} batches)
+                            </label>
                             <div class="d-flex gap-2">
                                 <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
                                 <button type="submit" form="delete-supplier-{{ $supplier->id }}" class="btn btn-sm btn-outline-danger">Delete</button>

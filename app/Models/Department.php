@@ -48,4 +48,19 @@ class Department extends Model
     {
         return $this->hasMany(ClinicRoom::class);
     }
+
+    public function nurses(): HasMany
+    {
+        return $this->hasMany(Nurse::class);
+    }
+
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class);
+    }
+
+    public function specializations(): HasMany
+    {
+        return $this->hasMany(Specialization::class);
+    }
 }

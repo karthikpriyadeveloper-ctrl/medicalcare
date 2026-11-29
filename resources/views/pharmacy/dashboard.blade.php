@@ -29,6 +29,12 @@
                 <h5 class="fw-bold mb-0"><i class="bi bi-prescription2 text-primary me-2"></i>Pending Prescription Dispensing Queue</h5>
                 <a href="{{ route('pharmacy.inventory') }}" class="btn btn-sm btn-outline-primary">Manage Inventory &amp; Batches</a>
             </div>
+            @if($medicines->isEmpty())
+                <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <span class="small"><i class="bi bi-exclamation-triangle me-2"></i>No active medicines in pharmacy inventory yet. Add medicines and stock batches before dispensing prescriptions.</span>
+                    <a href="{{ route('pharmacy.inventory') }}" class="btn btn-sm btn-warning">Add Medicines</a>
+                </div>
+            @endif
             <div class="table-responsive">
                 <table class="table table-sm align-middle mb-0">
                     <thead class="table-light">
@@ -41,7 +47,11 @@
                     </thead>
                     <tbody>
                         @forelse($pendingPrescriptions as $rx)
-                            @php($remaining = max(0, (int) $rx->quantity - (int) $rx->dispensed_quantity))
+                            @php
+                                $remaining = max(0, (int) $rx->quantity - (int) $rx->dispensed_quantity);
+                                $rxNameLower = strtolower((string) $rx->medicine_name);
+                                $matchedMed = $medicines->first(fn ($m) => strtolower($m->name) === $rxNameLower || str_contains($rxNameLower, strtolower($m->name)));
+                            @endphp
                             <tr class="small">
                                 <td>
                                     <div class="fw-semibold">{{ $rx->visit?->patient_name ?? 'Patient' }}</div>
@@ -52,18 +62,23 @@
                                     <div class="text-muted">{{ $rx->dosage }} · {{ $rx->timing }} · {{ $rx->duration }}</div>
                                 </td>
                                 <td><span class="badge bg-warning-subtle text-warning-emphasis">{{ $remaining }} / {{ $rx->quantity }}</span></td>
-                                <td class="text-end" style="min-width: 280px;">
+                                <td class="text-end" style="min-width: 290px;">
                                     @can('prescriptions.dispense')
-                                        <form method="POST" action="{{ route('pharmacy.prescriptions.dispense', $rx) }}" class="d-flex gap-1 justify-content-end">
-                                            @csrf
-                                            <select name="pharmacy_medicine_id" class="form-select form-select-sm" style="max-width: 170px;" required>
-                                                @foreach($medicines as $med)
-                                                    <option value="{{ $med->id }}">{{ $med->name }} ({{ $med->availableStock() }})</option>
-                                                @endforeach
-                                            </select>
-                                            <input type="number" name="quantity" value="{{ $remaining }}" min="1" max="{{ $remaining }}" class="form-control form-control-sm" style="width: 65px;" required>
-                                            <button type="submit" class="btn btn-sm btn-success">Dispense</button>
-                                        </form>
+                                        @if($medicines->isEmpty())
+                                            <a href="{{ route('pharmacy.inventory') }}" class="btn btn-sm btn-outline-warning py-0">Add Inventory First</a>
+                                        @else
+                                            <form method="POST" action="{{ route('pharmacy.prescriptions.dispense', $rx) }}" class="d-flex gap-1 justify-content-end">
+                                                @csrf
+                                                <select name="pharmacy_medicine_id" class="form-select form-select-sm" style="max-width: 185px;" required>
+                                                    <option value="">-- Select Medicine --</option>
+                                                    @foreach($medicines as $med)
+                                                        <option value="{{ $med->id }}" @selected($matchedMed && $matchedMed->id === $med->id)>{{ $med->name }} ({{ $med->availableStock() }})</option>
+                                                    @endforeach
+                                                </select>
+                                                <input type="number" name="quantity" value="{{ $remaining }}" min="1" max="{{ $remaining }}" class="form-control form-control-sm" style="width: 65px;" required>
+                                                <button type="submit" class="btn btn-sm btn-success">Dispense</button>
+                                            </form>
+                                        @endif
                                     @endcan
                                 </td>
                             </tr>

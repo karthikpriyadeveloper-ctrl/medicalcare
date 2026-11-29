@@ -30,7 +30,7 @@ class CategoryController extends Controller
         Category::query()->create(array_merge($validated, [
             'slug' => $this->uniqueSlug($validated['name']),
             'sort_order' => $validated['sort_order'] ?? 0,
-            'is_active' => $request->boolean('is_active', true),
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
         ]));
 
         return back()->with('success', 'Category created successfully.');
@@ -47,7 +47,7 @@ class CategoryController extends Controller
 
         $category->update([
             'name' => $validated['name'],
-            'icon' => $validated['icon'] ?? $category->icon,
+            'icon' => array_key_exists('icon', $validated) ? $validated['icon'] : $category->icon,
             'description' => array_key_exists('description', $validated) ? $validated['description'] : $category->description,
             'slug' => $category->name !== $validated['name'] ? $this->uniqueSlug($validated['name'], $category->id) : $category->slug,
             'sort_order' => array_key_exists('sort_order', $validated) && $validated['sort_order'] !== null
@@ -77,7 +77,7 @@ class CategoryController extends Controller
         $i = 1;
 
         while (Category::query()->where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
-            $slug = $base . '-' . $i++;
+            $slug = $base.'-'.$i++;
         }
 
         return $slug;

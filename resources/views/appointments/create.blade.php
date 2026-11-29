@@ -17,6 +17,15 @@
                     <h4 class="mb-1">Appointment Booking Form</h4>
                     <p class="small text-muted mb-4">All booked slots are locked in real time to prevent double-booking.</p>
 
+                    @if($doctors->isEmpty())
+                        <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                            <span><i class="bi bi-exclamation-triangle me-2"></i>No active doctors are available for booking yet. Please check back soon or contact the clinic desk.</span>
+                            @if(auth()->user()?->isAdmin() || auth()->user()?->isSuperAdmin())
+                                <a href="{{ route('admin.doctors.create') }}" class="btn btn-sm btn-warning">Add Doctor in Admin</a>
+                            @endif
+                        </div>
+                    @endif
+
                     <form action="{{ route('appointments.store') }}" method="POST" id="appointment_booking_form">
                         @csrf
                         <div class="row g-3">

@@ -70,9 +70,14 @@
                         <select name="department_id" class="form-select">
                             <option value="">None / General</option>
                             @foreach($departments as $dept)
-                                <option value="{{ $dept->id }}" @selected((string) old('department_id', $user->department_id) === (string) $dept->id)>{{ $dept->name }}</option>
+                                <option value="{{ $dept->id }}" @selected((string) old('department_id', $user->department_id) === (string) $dept->id)>
+                                    {{ $dept->name }}@unless($dept->is_active) (Inactive)@endunless
+                                </option>
                             @endforeach
                         </select>
+                        @if($departments->isEmpty())
+                            <div class="form-text">No departments configured yet (optional). <a href="{{ route('admin.departments.index') }}">Create a Department</a>.</div>
+                        @endif
                     </div>
 
                     <div class="col-md-4">
@@ -82,7 +87,7 @@
 
                     <div class="col-md-4">
                         <label class="form-label fw-semibold">Experience (Years)</label>
-                        <input type="number" min="0" name="experience_years" value="{{ old('experience_years', $user->experience_years) }}" class="form-control">
+                        <input type="number" min="0" max="80" name="experience_years" value="{{ old('experience_years', $user->experience_years) }}" class="form-control">
                     </div>
 
                     <div class="col-md-4">
@@ -102,6 +107,7 @@
 
                     <div class="col-12">
                         <div class="form-check form-switch">
+                            <input type="hidden" name="is_active" value="0">
                             <input class="form-check-input" type="checkbox" id="is_active" name="is_active" value="1" @checked(old('is_active', $user->is_active ?? true))>
                             <label class="form-check-label fw-semibold" for="is_active">Account Active (Can Log In)</label>
                         </div>

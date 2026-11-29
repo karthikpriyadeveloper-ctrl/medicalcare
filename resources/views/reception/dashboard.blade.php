@@ -26,43 +26,52 @@
                 <h5 class="fw-bold mb-0"><i class="bi bi-person-plus text-primary me-2"></i>Quick Walk-In Token</h5>
                 <a href="{{ route('clinic.patients.create') }}" class="btn btn-sm btn-outline-primary">Full Registration</a>
             </div>
+            @if($doctors->isEmpty())
+                <div class="alert alert-warning small d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <span><i class="bi bi-exclamation-triangle me-2"></i>No active doctors configured yet. Add a Doctor before issuing walk-in tokens.</span>
+                    @if(auth()->user()?->isAdmin() || auth()->user()?->isSuperAdmin())
+                        <a href="{{ route('admin.doctors.create') }}" class="btn btn-sm btn-warning">Add Doctor</a>
+                    @endif
+                </div>
+            @endif
             <form method="POST" action="{{ route('reception.walkin') }}" class="row g-2">
                 @csrf
                 <div class="col-md-6">
                     <label class="form-label small fw-semibold mb-1">Patient Name *</label>
-                    <input type="text" name="patient_name" class="form-control form-control-sm" required>
+                    <input type="text" name="patient_name" value="{{ old('patient_name') }}" class="form-control form-control-sm" required>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label small fw-semibold mb-1">Phone *</label>
-                    <input type="text" name="patient_phone" class="form-control form-control-sm" required>
+                    <input type="text" name="patient_phone" value="{{ old('patient_phone') }}" class="form-control form-control-sm" required>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label small fw-semibold mb-1">Age</label>
-                    <input type="number" name="patient_age" class="form-control form-control-sm">
+                    <input type="number" name="patient_age" min="0" max="120" value="{{ old('patient_age') }}" class="form-control form-control-sm">
                 </div>
                 <div class="col-md-4">
                     <label class="form-label small fw-semibold mb-1">Gender</label>
                     <select name="patient_gender" class="form-select form-select-sm">
                         <option value="">Select</option>
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
-                        <option value="Other">Other</option>
+                        <option value="Male" @selected(old('patient_gender') === 'Male')>Male</option>
+                        <option value="Female" @selected(old('patient_gender') === 'Female')>Female</option>
+                        <option value="Other" @selected(old('patient_gender') === 'Other')>Other</option>
                     </select>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label small fw-semibold mb-1">Doctor *</label>
                     <select name="doctor_id" class="form-select form-select-sm" required>
+                        <option value="">-- Select Doctor --</option>
                         @foreach($doctors as $doc)
-                            <option value="{{ $doc->id }}">{{ $doc->name }}</option>
+                            <option value="{{ $doc->id }}" @selected((string) old('doctor_id', $doctors->first()?->id) === (string) $doc->id)>{{ $doc->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="col-12">
                     <label class="form-label small fw-semibold mb-1">Reason / Complaint</label>
-                    <input type="text" name="chief_complaint" class="form-control form-control-sm" placeholder="Fever, routine checkup...">
+                    <input type="text" name="chief_complaint" value="{{ old('chief_complaint') }}" class="form-control form-control-sm" placeholder="Fever, routine checkup...">
                 </div>
                 <div class="col-12 mt-2">
-                    <button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-ticket-detailed me-1"></i> Issue Token &amp; Send to Queue</button>
+                    <button type="submit" class="btn btn-primary btn-sm w-100" @disabled($doctors->isEmpty())><i class="bi bi-ticket-detailed me-1"></i> Issue Token &amp; Send to Queue</button>
                 </div>
             </form>
         </div>

@@ -102,7 +102,7 @@
                 <h6 class="fw-bold mb-3"><i class="bi bi-cash-coin text-success me-2"></i>Collect Payment</h6>
                 <form method="POST" action="{{ route('billing.invoices.payments.store', $invoice) }}" class="d-flex flex-column gap-2">
                     @csrf
-                    <input type="number" step="0.01" name="amount" value="{{ $invoice->balance_due }}" max="{{ $invoice->balance_due }}" class="form-control form-control-sm" required>
+                    <input type="number" step="0.01" min="0.01" name="amount" value="{{ $invoice->balance_due }}" max="{{ $invoice->balance_due }}" class="form-control form-control-sm" required>
                     <select name="payment_method" class="form-select form-select-sm" required>
                         @foreach(\App\Models\ClinicInvoice::PAYMENT_METHODS as $key => $label)
                             <option value="{{ $key }}">{{ $label }}</option>
@@ -122,7 +122,7 @@
                 <h6 class="fw-bold text-danger mb-3"><i class="bi bi-arrow-counterclockwise me-2"></i>Issue Refund</h6>
                 <form method="POST" action="{{ route('billing.invoices.refunds.store', $invoice) }}" class="d-flex flex-column gap-2">
                     @csrf
-                    <input type="number" step="0.01" name="amount" value="{{ $invoice->netCollected() }}" max="{{ $invoice->netCollected() }}" class="form-control form-control-sm" required>
+                    <input type="number" step="0.01" min="0.01" name="amount" value="{{ $invoice->netCollected() }}" max="{{ $invoice->netCollected() }}" class="form-control form-control-sm" required>
                     <select name="payment_method" class="form-select form-select-sm" required>
                         @foreach(\App\Models\ClinicInvoice::PAYMENT_METHODS as $key => $label)
                             <option value="{{ $key }}">{{ $label }}</option>

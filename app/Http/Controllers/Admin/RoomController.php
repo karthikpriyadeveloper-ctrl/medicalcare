@@ -9,6 +9,7 @@ use App\Models\Department;
 use App\Models\Patient;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -17,8 +18,29 @@ class RoomController extends Controller
     public function index(): View
     {
         $rooms = ClinicRoom::query()->with(['department', 'beds.patient'])->orderBy('room_number')->paginate(12);
-        $departments = Department::query()->where('is_active', true)->orderBy('name')->get();
-        $patients = Patient::query()->where('is_active', true)->orderBy('name')->limit(100)->get();
+
+        $assignedDeptIds = $rooms->pluck('department_id')->filter()->unique()->all();
+        $departments = Department::query()
+            ->where(function ($query) use ($assignedDeptIds): void {
+                $query->where('is_active', true);
+                if ($assignedDeptIds !== []) {
+                    $query->orWhereIn('id', $assignedDeptIds);
+                }
+            })
+            ->orderBy('name')
+            ->get();
+
+        $assignedPatientIds = $rooms->flatMap(fn (ClinicRoom $room) => $room->beds->pluck('patient_id'))->filter()->unique()->all();
+        $patients = Patient::query()
+            ->where(function ($query) use ($assignedPatientIds): void {
+                $query->where('is_active', true);
+                if ($assignedPatientIds !== []) {
+                    $query->orWhereIn('id', $assignedPatientIds);
+                }
+            })
+            ->orderBy('name')
+            ->limit(500)
+            ->get();
 
         $stats = [
             'total_rooms' => ClinicRoom::query()->count(),
@@ -32,8 +54,12 @@ class RoomController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $request->merge([
+            'room_number' => strtoupper(trim((string) $request->input('room_number'))),
+        ]);
+
         $validated = $request->validate([
-            'room_number' => ['required', 'string', 'max:30', 'unique:clinic_rooms,room_number'],
+            'room_number' => ['required', 'string', 'max:24', 'unique:clinic_rooms,room_number'],
             'name' => ['required', 'string', 'max:120'],
             'room_type' => ['required', 'string', Rule::in(array_keys(ClinicRoom::ROOM_TYPES))],
             'department_id' => ['nullable', 'integer', 'exists:departments,id'],
@@ -44,29 +70,36 @@ class RoomController extends Controller
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $room = ClinicRoom::query()->create(array_merge($validated, [
-            'room_number' => strtoupper(trim($validated['room_number'])),
-            'is_active' => true,
-        ]));
+        $room = DB::transaction(function () use ($request, $validated): ClinicRoom {
+            $room = ClinicRoom::query()->create(array_merge($validated, [
+                'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
+            ]));
 
-        // Automatically create initial beds matching bed_capacity when requested
-        if ($request->boolean('auto_create_beds', true) && $room->bed_capacity > 0) {
-            for ($i = 1; $i <= $room->bed_capacity; $i++) {
-                ClinicBed::query()->create([
-                    'clinic_room_id' => $room->id,
-                    'bed_number' => $room->room_number.'-B'.$i,
-                    'status' => 'available',
-                ]);
+            // Automatically create initial beds matching bed_capacity when requested
+            if ($request->boolean('auto_create_beds', true) && $room->bed_capacity > 0) {
+                for ($i = 1; $i <= $room->bed_capacity; $i++) {
+                    ClinicBed::query()->create([
+                        'clinic_room_id' => $room->id,
+                        'bed_number' => substr($room->room_number.'-B'.$i, 0, 30),
+                        'status' => 'available',
+                    ]);
+                }
             }
-        }
+
+            return $room;
+        });
 
         return back()->with('success', "Room {$room->room_number} ({$room->name}) added.");
     }
 
     public function update(Request $request, ClinicRoom $room): RedirectResponse
     {
+        $request->merge([
+            'room_number' => strtoupper(trim((string) $request->input('room_number'))),
+        ]);
+
         $validated = $request->validate([
-            'room_number' => ['required', 'string', 'max:30', Rule::unique('clinic_rooms', 'room_number')->ignore($room->id)],
+            'room_number' => ['required', 'string', 'max:24', Rule::unique('clinic_rooms', 'room_number')->ignore($room->id)],
             'name' => ['required', 'string', 'max:120'],
             'room_type' => ['required', 'string', Rule::in(array_keys(ClinicRoom::ROOM_TYPES))],
             'department_id' => ['nullable', 'integer', 'exists:departments,id'],
@@ -78,8 +111,7 @@ class RoomController extends Controller
         ]);
 
         $room->update(array_merge($validated, [
-            'room_number' => strtoupper(trim($validated['room_number'])),
-            'is_active' => $request->boolean('is_active', true),
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : $room->is_active,
         ]));
 
         return back()->with('success', "Room {$room->room_number} updated.");
@@ -95,15 +127,24 @@ class RoomController extends Controller
 
     public function storeBed(Request $request, ClinicRoom $room): RedirectResponse
     {
+        $request->merge([
+            'bed_number' => strtoupper(trim((string) $request->input('bed_number'))),
+        ]);
+
         $validated = $request->validate([
-            'bed_number' => ['required', 'string', 'max:30'],
+            'bed_number' => [
+                'required',
+                'string',
+                'max:30',
+                Rule::unique('clinic_beds', 'bed_number')->where('clinic_room_id', $room->id),
+            ],
             'status' => ['required', 'string', Rule::in(array_keys(ClinicBed::STATUSES))],
             'notes' => ['nullable', 'string', 'max:255'],
         ]);
 
         ClinicBed::query()->create([
             'clinic_room_id' => $room->id,
-            'bed_number' => strtoupper(trim($validated['bed_number'])),
+            'bed_number' => $validated['bed_number'],
             'status' => $validated['status'],
             'notes' => $validated['notes'] ?? null,
         ]);
@@ -119,10 +160,17 @@ class RoomController extends Controller
             'notes' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $isOccupied = $validated['status'] === 'occupied';
+        $patientId = $validated['patient_id'] ?? null;
+        $status = $validated['status'];
+
+        if ($patientId !== null && $status === 'available') {
+            $status = 'occupied';
+        }
+
+        $isOccupied = $status === 'occupied';
         $bed->update([
-            'status' => $validated['status'],
-            'patient_id' => $isOccupied ? ($validated['patient_id'] ?? $bed->patient_id) : null,
+            'status' => $status,
+            'patient_id' => $isOccupied ? $patientId : null,
             'admitted_at' => $isOccupied ? ($bed->admitted_at ?? now()) : null,
             'notes' => $validated['notes'] ?? $bed->notes,
         ]);
@@ -132,6 +180,10 @@ class RoomController extends Controller
 
     public function destroyBed(ClinicBed $bed): RedirectResponse
     {
+        if ($bed->status === 'occupied' && $bed->patient_id !== null) {
+            return back()->with('error', "Cannot remove Bed {$bed->bed_number} while a patient is assigned. Discharge or mark it available first.");
+        }
+
         $number = $bed->bed_number;
         $bed->delete();
 

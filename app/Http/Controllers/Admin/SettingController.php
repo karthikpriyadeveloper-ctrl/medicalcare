@@ -11,6 +11,17 @@ use Illuminate\View\View;
 
 class SettingController extends Controller
 {
+    /**
+     * @var list<string>
+     */
+    private const SHARED_IDENTITY_KEYS = [
+        'clinic_name',
+        'clinic_phone',
+        'clinic_email',
+        'clinic_address',
+        'tax_rate',
+    ];
+
     public function index(): View
     {
         $settings = WebsiteSetting::query()->orderBy('group')->orderBy('id')->get()->groupBy('group');
@@ -28,16 +39,42 @@ class SettingController extends Controller
             'clinic_settings.*' => ['nullable', 'string', 'max:2000'],
         ]);
 
+        $explicitlyChangedWebsiteKeys = [];
+
         foreach ($validated['settings'] ?? [] as $key => $value) {
-            WebsiteSetting::query()->where('key', $key)->update(['value' => $value]);
+            $setting = WebsiteSetting::query()->where('key', $key)->first();
+            if (! $setting) {
+                continue;
+            }
+
+            $originalValue = $setting->value;
+            if ((string) ($originalValue ?? '') !== (string) ($value ?? '')) {
+                $setting->update(['value' => $value]);
+                $explicitlyChangedWebsiteKeys[$key] = true;
+            }
         }
 
         foreach ($validated['clinic_settings'] ?? [] as $key => $value) {
-            ClinicSetting::query()->where('key', $key)->update(['value' => $value]);
+            $clinicSetting = ClinicSetting::query()->where('key', $key)->first();
+            if (! $clinicSetting) {
+                continue;
+            }
 
-            // Keep overlapping website identity keys synchronized
-            if (in_array($key, ['clinic_name', 'clinic_phone', 'clinic_email', 'clinic_address', 'tax_rate'], true)) {
-                WebsiteSetting::query()->where('key', $key)->update(['value' => $value]);
+            $clinicValueChanged = (string) ($clinicSetting->value ?? '') !== (string) ($value ?? '');
+            if ($clinicValueChanged) {
+                $clinicSetting->update(['value' => $value]);
+            }
+
+            // Sync overlapping website identity keys only when the clinic setting changed and the website copy was not independently edited
+            if (
+                $clinicValueChanged
+                && in_array($key, self::SHARED_IDENTITY_KEYS, true)
+                && ! isset($explicitlyChangedWebsiteKeys[$key])
+            ) {
+                $websiteSetting = WebsiteSetting::query()->where('key', $key)->first();
+                if ($websiteSetting) {
+                    $websiteSetting->update(['value' => $value]);
+                }
             }
         }
 

@@ -40,7 +40,7 @@ class SupplierController extends Controller
         ]);
 
         Supplier::query()->create(array_merge($validated, [
-            'is_active' => $request->boolean('is_active', true),
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
         ]));
 
         return back()->with('success', 'Supplier added successfully.');
@@ -59,7 +59,7 @@ class SupplierController extends Controller
         ]);
 
         $supplier->update(array_merge($validated, [
-            'is_active' => $request->boolean('is_active', true),
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : false,
         ]));
 
         return back()->with('success', "Supplier {$supplier->name} updated.");

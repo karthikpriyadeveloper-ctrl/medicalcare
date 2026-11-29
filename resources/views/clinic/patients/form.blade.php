@@ -83,6 +83,17 @@
                 <label class="form-label fw-semibold">Residential Address</label>
                 <textarea name="address" rows="2" class="form-control">{{ old('address', $patient->address) }}</textarea>
             </div>
+            <div class="col-12">
+                <label class="form-label fw-semibold">Clinical Notes</label>
+                <textarea name="notes" rows="2" class="form-control" placeholder="General remarks or administrative notes...">{{ old('notes', $patient->notes) }}</textarea>
+            </div>
+            <div class="col-12">
+                <div class="form-check form-switch">
+                    <input type="hidden" name="is_active" value="0">
+                    <input class="form-check-input" type="checkbox" id="patientActive" name="is_active" value="1" @checked(old('is_active', $patient->is_active ?? true))>
+                    <label class="form-check-label fw-semibold" for="patientActive">Active Patient Profile</label>
+                </div>
+            </div>
         </div>
 
         <div class="mt-4 d-flex justify-content-end gap-2">

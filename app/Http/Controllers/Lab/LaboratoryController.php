@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Lab;
 
 use App\Http\Controllers\Controller;
 use App\Models\LabOrder;
+use App\Models\LabOrderItem;
 use App\Models\LabTest;
 use App\Models\Patient;
 use App\Services\AuditLogger;
@@ -54,7 +55,7 @@ class LaboratoryController extends Controller
             'completed_today' => LabOrder::query()->where('status', 'completed')->whereDate('completed_at', now()->toDateString())->count(),
         ];
 
-        $patients = Patient::query()->where('is_active', true)->orderBy('name')->limit(100)->get();
+        $patients = Patient::query()->where('is_active', true)->orderBy('name')->limit(500)->get();
         $labTests = LabTest::query()->where('is_active', true)->orderBy('name')->get();
 
         return view('lab.dashboard', compact('orders', 'stats', 'patients', 'labTests'));
@@ -69,6 +70,10 @@ class LaboratoryController extends Controller
 
     public function storeTest(Request $request): RedirectResponse
     {
+        $request->merge([
+            'code' => strtoupper(trim((string) $request->input('code'))),
+        ]);
+
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:30', 'unique:lab_tests,code'],
             'name' => ['required', 'string', 'max:160'],
@@ -81,8 +86,7 @@ class LaboratoryController extends Controller
         ]);
 
         LabTest::query()->create(array_merge($validated, [
-            'code' => strtoupper(trim($validated['code'])),
-            'is_active' => true,
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
         ]));
 
         return redirect()->route('lab.catalog')->with('success', 'Lab test added to diagnostic catalog.');
@@ -90,6 +94,10 @@ class LaboratoryController extends Controller
 
     public function updateTest(Request $request, LabTest $labTest): RedirectResponse
     {
+        $request->merge([
+            'code' => strtoupper(trim((string) $request->input('code'))),
+        ]);
+
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:30', Rule::unique('lab_tests', 'code')->ignore($labTest->id)],
             'name' => ['required', 'string', 'max:160'],
@@ -102,8 +110,7 @@ class LaboratoryController extends Controller
         ]);
 
         $labTest->update(array_merge($validated, [
-            'code' => strtoupper(trim($validated['code'])),
-            'is_active' => $request->boolean('is_active', true),
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : $labTest->is_active,
         ]));
 
         return redirect()->route('lab.catalog')->with('success', "Lab test {$labTest->name} updated.");
@@ -111,6 +118,12 @@ class LaboratoryController extends Controller
 
     public function destroyTest(LabTest $labTest): RedirectResponse
     {
+        if (LabOrderItem::query()->where('lab_test_id', $labTest->id)->exists()) {
+            return redirect()
+                ->route('lab.catalog')
+                ->with('error', "Cannot delete {$labTest->name} because existing lab orders reference it. Deactivate it instead to preserve patient reports.");
+        }
+
         $name = $labTest->name;
         $labTest->delete();
 
@@ -127,7 +140,7 @@ class LaboratoryController extends Controller
             'priority' => ['required', 'string', Rule::in(array_keys(LabOrder::PRIORITIES))],
             'clinical_notes' => ['nullable', 'string', 'max:2000'],
             'lab_test_ids' => ['required', 'array', 'min:1'],
-            'lab_test_ids.*' => ['integer', 'exists:lab_tests,id'],
+            'lab_test_ids.*' => ['integer', Rule::exists('lab_tests', 'id')->where('is_active', true)],
         ]);
 
         $patient = Patient::query()->findOrFail($validated['patient_id']);

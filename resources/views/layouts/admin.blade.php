@@ -21,7 +21,7 @@
 <body class="mc-has-bottom-nav">
 <div class="container-fluid p-0">
     <div class="row g-0 min-vh-100">
-        <!-- Admin Sidebar -->
+        <!-- Admin Sidebar (Dependency-Based Setup & Operations Order) -->
         <aside class="col-lg-2 col-md-3 mc-sidebar mc-sidebar-admin p-3 d-none d-md-flex flex-column">
             <a href="{{ route('admin.dashboard') }}" class="d-flex align-items-center gap-2 text-white text-decoration-none mb-4 px-2 pt-1">
                 <span class="mc-brand-icon" style="width: 36px; height: 36px;"><i class="bi bi-hospital"></i></span>
@@ -36,44 +36,52 @@
                     <a class="nav-link {{ request()->routeIs('central.clinics.*') ? 'active' : '' }}" href="{{ route('central.clinics.index') }}"><i class="bi bi-buildings text-warning"></i> Clinic Instances</a>
                     <hr class="border-secondary border-opacity-25 my-2">
                 @endif
+                <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}"><i class="bi bi-speedometer2"></i> Overview</a>
+                <a class="nav-link {{ request()->routeIs('reception.*') ? 'active' : '' }}" href="{{ route('reception.dashboard') }}"><i class="bi bi-person-vcard text-success"></i> Reception Desk</a>
                 <a class="nav-link {{ request()->routeIs('nurse.*') ? 'active' : '' }}" href="{{ route('nurse.dashboard') }}"><i class="bi bi-clipboard2-pulse text-info"></i> Nurse Desk</a>
                 <a class="nav-link {{ request()->routeIs('doctor.*') ? 'active' : '' }}" href="{{ route('doctor.dashboard') }}"><i class="bi bi-stethoscope text-warning"></i> Doctor Desk</a>
-                <hr class="border-secondary border-opacity-25 my-2">
-                <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}"><i class="bi bi-speedometer2"></i> Overview</a>
 
-                <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">1. Staff Management</div>
-                <a class="nav-link {{ request()->routeIs('admin.doctors.*') ? 'active' : '' }}" href="{{ route('admin.doctors.index') }}"><i class="bi bi-person-badge"></i> Doctors</a>
+                <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">1. Clinic Setup</div>
+                <a class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}" href="{{ route('admin.settings.index') }}"><i class="bi bi-sliders"></i> Clinic Settings</a>
+                <a class="nav-link {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}" href="{{ route('admin.roles.index') }}"><i class="bi bi-shield-lock"></i> Roles &amp; Permissions</a>
+                <a class="nav-link {{ request()->routeIs('admin.departments.index') ? 'active' : '' }}" href="{{ route('admin.departments.index') }}"><i class="bi bi-diagram-3"></i> Departments</a>
+                <a class="nav-link {{ request()->routeIs('admin.specializations.*') ? 'active' : '' }}" href="{{ route('admin.specializations.index') }}"><i class="bi bi-bookmark-star"></i> Specializations</a>
+                <a class="nav-link {{ request()->routeIs('admin.rooms.*') ? 'active' : '' }}" href="{{ route('admin.rooms.index') }}"><i class="bi bi-door-open"></i> Rooms / Wards / Beds</a>
+                <a class="nav-link {{ request()->routeIs('admin.services.*') ? 'active' : '' }}" href="{{ route('admin.services.index') }}"><i class="bi bi-bandaid"></i> Services</a>
+
+                <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">2. Catalogs &amp; Inventory</div>
+                <a class="nav-link {{ request()->routeIs('admin.suppliers.*') ? 'active' : '' }}" href="{{ route('admin.suppliers.index') }}"><i class="bi bi-truck"></i> Suppliers</a>
+                <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}"><i class="bi bi-tags"></i> Medicine / Product Categories</a>
+                <a class="nav-link {{ request()->routeIs('pharmacy.inventory') ? 'active' : '' }}" href="{{ route('pharmacy.inventory') }}"><i class="bi bi-capsule-pill"></i> Medicines &amp; Stock</a>
+                <a class="nav-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}" href="{{ route('admin.products.index') }}"><i class="bi bi-capsule"></i> Store Products</a>
+                <a class="nav-link {{ request()->routeIs('lab.catalog') ? 'active' : '' }}" href="{{ route('lab.catalog') }}"><i class="bi bi-list-check"></i> Lab Tests Catalog</a>
+
+                <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">3. Staff &amp; Doctors</div>
                 <a class="nav-link {{ request()->routeIs('admin.nurses.*') ? 'active' : '' }}" href="{{ route('admin.nurses.index') }}"><i class="bi bi-heart-pulse"></i> Nurses</a>
                 <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}"><i class="bi bi-person-gear"></i> All Staff &amp; Salaries</a>
-                <a class="nav-link {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}" href="{{ route('admin.roles.index') }}"><i class="bi bi-shield-lock"></i> Roles &amp; Permissions</a>
+                <a class="nav-link {{ request()->routeIs('admin.doctors.index', 'admin.doctors.create', 'admin.doctors.edit') ? 'active' : '' }}" href="{{ route('admin.doctors.index') }}"><i class="bi bi-person-badge"></i> Doctors</a>
+                <a class="nav-link {{ request()->routeIs('admin.departments.heads') ? 'active' : '' }}" href="{{ route('admin.departments.heads') }}"><i class="bi bi-award"></i> Department Head Assignment</a>
+                <a class="nav-link {{ request()->routeIs('admin.doctors.schedules*') ? 'active' : '' }}" href="{{ route('admin.doctors.schedules') }}"><i class="bi bi-calendar-week"></i> Doctor Schedules</a>
 
-                <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">2. Medicine &amp; Inventory</div>
-                <a class="nav-link {{ request()->routeIs('pharmacy.inventory') ? 'active' : '' }}" href="{{ route('pharmacy.inventory') }}"><i class="bi bi-capsule-pill"></i> Medicines &amp; Stock</a>
-                <a class="nav-link {{ request()->routeIs('pharmacy.dashboard') ? 'active' : '' }}" href="{{ route('pharmacy.dashboard') }}"><i class="bi bi-prescription2"></i> Pharmacy Desk</a>
-                <a class="nav-link {{ request()->routeIs('admin.suppliers.*') ? 'active' : '' }}" href="{{ route('admin.suppliers.index') }}"><i class="bi bi-truck"></i> Suppliers</a>
-                <a class="nav-link {{ request()->routeIs('admin.products.*', 'admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.products.index') }}"><i class="bi bi-capsule"></i> Store Products</a>
-                <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}"><i class="bi bi-box-seam"></i> Store Orders</a>
-
-                <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">3. Clinic Management</div>
-                <a class="nav-link {{ request()->routeIs('admin.departments.*') ? 'active' : '' }}" href="{{ route('admin.departments.index') }}"><i class="bi bi-diagram-3"></i> Departments</a>
-                <a class="nav-link {{ request()->routeIs('admin.rooms.*') ? 'active' : '' }}" href="{{ route('admin.rooms.index') }}"><i class="bi bi-door-open"></i> Rooms &amp; Beds</a>
-                <a class="nav-link {{ request()->routeIs('admin.services.*') ? 'active' : '' }}" href="{{ route('admin.services.index') }}"><i class="bi bi-bandaid"></i> Services &amp; Charges</a>
-                <a class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}" href="{{ route('admin.settings.index') }}"><i class="bi bi-sliders"></i> Clinic Settings</a>
-
-                <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">4. Patient Management</div>
+                <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">4. Patients &amp; Clinical</div>
                 <a class="nav-link {{ request()->routeIs('clinic.patients.*') ? 'active' : '' }}" href="{{ route('clinic.patients.index') }}"><i class="bi bi-folder2-open"></i> Patient EMR Charts</a>
                 <a class="nav-link {{ request()->routeIs('admin.patients.*') ? 'active' : '' }}" href="{{ route('admin.patients.index') }}"><i class="bi bi-people"></i> Patient Accounts</a>
                 <a class="nav-link {{ request()->routeIs('admin.appointments.*') ? 'active' : '' }}" href="{{ route('admin.appointments.index') }}"><i class="bi bi-calendar2-week"></i> Appointments</a>
-                <a class="nav-link {{ request()->routeIs('admin.visits.*', 'admin.queue.*') ? 'active' : '' }}" href="{{ route('admin.visits.index') }}"><i class="bi bi-file-earmark-medical"></i> Visits &amp; Rx</a>
+                <a class="nav-link {{ request()->routeIs('admin.queue.*') ? 'active' : '' }}" href="{{ route('admin.queue.index') }}"><i class="bi bi-ticket-perforated"></i> Today's Queue &amp; Vitals</a>
+                <a class="nav-link {{ request()->routeIs('admin.visits.*') ? 'active' : '' }}" href="{{ route('admin.visits.index') }}"><i class="bi bi-file-earmark-medical"></i> Patient Visits &amp; Rx</a>
                 <a class="nav-link {{ request()->routeIs('clinic.orders.*') ? 'active' : '' }}" href="{{ route('clinic.orders.index') }}"><i class="bi bi-clipboard2-check"></i> Doctor Orders</a>
-                <a class="nav-link {{ request()->routeIs('lab.*') ? 'active' : '' }}" href="{{ route('lab.dashboard') }}"><i class="bi bi-microscope"></i> Lab Tests &amp; Reports</a>
+                <a class="nav-link {{ request()->routeIs('pharmacy.dashboard') ? 'active' : '' }}" href="{{ route('pharmacy.dashboard') }}"><i class="bi bi-prescription2"></i> Pharmacy Dispensing</a>
+                <a class="nav-link {{ request()->routeIs('lab.dashboard', 'lab.orders.*') ? 'active' : '' }}" href="{{ route('lab.dashboard') }}"><i class="bi bi-microscope"></i> Lab Orders &amp; Reports</a>
+                <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}"><i class="bi bi-box-seam"></i> Store Orders</a>
 
-                <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">5. Billing, Expenses &amp; Reports</div>
-                <a class="nav-link {{ request()->routeIs('billing.*') ? 'active' : '' }}" href="{{ route('billing.dashboard') }}"><i class="bi bi-receipt"></i> Billing &amp; Invoices</a>
-                <a class="nav-link {{ request()->routeIs('admin.expenses.*') ? 'active' : '' }}" href="{{ route('admin.expenses.index') }}"><i class="bi bi-wallet2"></i> Expenses</a>
+                <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">5. Billing, Reports &amp; System</div>
+                <a class="nav-link {{ request()->routeIs('billing.*') ? 'active' : '' }}" href="{{ route('billing.dashboard') }}"><i class="bi bi-receipt"></i> Invoices &amp; Payments</a>
                 <a class="nav-link {{ request()->routeIs('admin.payments.*') ? 'active' : '' }}" href="{{ route('admin.payments.index') }}"><i class="bi bi-credit-card"></i> Online Payments</a>
+                <a class="nav-link {{ request()->routeIs('admin.expenses.*') ? 'active' : '' }}" href="{{ route('admin.expenses.index') }}"><i class="bi bi-wallet2"></i> Expenses</a>
                 <a class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}"><i class="bi bi-graph-up-arrow"></i> Reports &amp; CSV</a>
                 <a class="nav-link {{ request()->routeIs('admin.audit-logs.*') ? 'active' : '' }}" href="{{ route('admin.audit-logs.index') }}"><i class="bi bi-journal-text"></i> Audit Logs</a>
+                <a class="nav-link {{ request()->routeIs('admin.testimonials.*') ? 'active' : '' }}" href="{{ route('admin.testimonials.index') }}"><i class="bi bi-chat-quote"></i> Testimonials</a>
+                <a class="nav-link {{ request()->routeIs('admin.messages.*') ? 'active' : '' }}" href="{{ route('admin.messages.index') }}"><i class="bi bi-envelope"></i> Contact Messages</a>
                 <a class="nav-link {{ request()->routeIs('admin.profile*') ? 'active' : '' }}" href="{{ route('admin.profile') }}"><i class="bi bi-person-circle"></i> Profile</a>
             </nav>
 
@@ -120,8 +128,19 @@
                     </div>
                 @endif
                 @if(session('error'))
-                    <div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+                    <div class="alert alert-danger alert-dismissible fade show alert-auto-dismiss rounded-3" role="alert">
                         <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                @endif
+                @if($errors->any())
+                    <div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+                        <div class="fw-semibold mb-1"><i class="bi bi-exclamation-octagon-fill me-2"></i>Please fix the following validation errors:</div>
+                        <ul class="mb-0 small ps-3">
+                            @foreach($errors->all() as $validationError)
+                                <li>{{ $validationError }}</li>
+                            @endforeach
+                        </ul>
                         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                     </div>
                 @endif
@@ -132,7 +151,7 @@
     </div>
 </div>
 
-<!-- Mobile Offcanvas Sidebar -->
+<!-- Mobile Offcanvas Sidebar (Synced Dependency Order) -->
 <div class="offcanvas offcanvas-start mc-sidebar-admin text-white" tabindex="-1" id="adminMobileNav">
     <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
         <h5 class="offcanvas-title text-white">Medicare Admin</h5>
@@ -140,16 +159,41 @@
     </div>
     <div class="offcanvas-body mc-sidebar mc-sidebar-admin">
         <nav class="nav flex-column">
+            <a class="nav-link" href="{{ route('admin.dashboard') }}"><i class="bi bi-speedometer2"></i> Overview</a>
+            <a class="nav-link" href="{{ route('reception.dashboard') }}"><i class="bi bi-person-vcard text-success"></i> Reception Desk</a>
             <a class="nav-link" href="{{ route('nurse.dashboard') }}"><i class="bi bi-clipboard2-pulse text-info"></i> Nurse Desk</a>
             <a class="nav-link" href="{{ route('doctor.dashboard') }}"><i class="bi bi-stethoscope text-warning"></i> Doctor Desk</a>
-            <a class="nav-link" href="{{ route('admin.dashboard') }}"><i class="bi bi-speedometer2"></i> Overview</a>
-            <a class="nav-link" href="{{ route('admin.visits.index') }}"><i class="bi bi-file-earmark-medical"></i> Patient History &amp; Bills</a>
-            <a class="nav-link" href="{{ route('admin.appointments.index') }}"><i class="bi bi-calendar2-week"></i> Appointments</a>
-            <a class="nav-link" href="{{ route('admin.doctors.index') }}"><i class="bi bi-person-badge"></i> Doctors</a>
-            <a class="nav-link" href="{{ route('admin.nurses.index') }}"><i class="bi bi-heart-pulse"></i> Nurses</a>
-            <a class="nav-link" href="{{ route('admin.patients.index') }}"><i class="bi bi-people"></i> Patients</a>
-            <a class="nav-link" href="{{ route('admin.services.index') }}"><i class="bi bi-bandaid"></i> Treatments</a>
+
+            <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">1. Clinic Setup</div>
             <a class="nav-link" href="{{ route('admin.settings.index') }}"><i class="bi bi-sliders"></i> Clinic Settings</a>
+            <a class="nav-link" href="{{ route('admin.roles.index') }}"><i class="bi bi-shield-lock"></i> Roles &amp; Permissions</a>
+            <a class="nav-link" href="{{ route('admin.departments.index') }}"><i class="bi bi-diagram-3"></i> Departments</a>
+            <a class="nav-link" href="{{ route('admin.specializations.index') }}"><i class="bi bi-bookmark-star"></i> Specializations</a>
+            <a class="nav-link" href="{{ route('admin.rooms.index') }}"><i class="bi bi-door-open"></i> Rooms / Wards / Beds</a>
+            <a class="nav-link" href="{{ route('admin.services.index') }}"><i class="bi bi-bandaid"></i> Services</a>
+
+            <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">2. Catalogs &amp; Inventory</div>
+            <a class="nav-link" href="{{ route('admin.suppliers.index') }}"><i class="bi bi-truck"></i> Suppliers</a>
+            <a class="nav-link" href="{{ route('admin.categories.index') }}"><i class="bi bi-tags"></i> Categories</a>
+            <a class="nav-link" href="{{ route('pharmacy.inventory') }}"><i class="bi bi-capsule-pill"></i> Medicines &amp; Stock</a>
+            <a class="nav-link" href="{{ route('admin.products.index') }}"><i class="bi bi-capsule"></i> Store Products</a>
+            <a class="nav-link" href="{{ route('lab.catalog') }}"><i class="bi bi-list-check"></i> Lab Tests</a>
+
+            <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">3. Staff &amp; Doctors</div>
+            <a class="nav-link" href="{{ route('admin.nurses.index') }}"><i class="bi bi-heart-pulse"></i> Nurses</a>
+            <a class="nav-link" href="{{ route('admin.users.index') }}"><i class="bi bi-person-gear"></i> All Staff</a>
+            <a class="nav-link" href="{{ route('admin.doctors.index') }}"><i class="bi bi-person-badge"></i> Doctors</a>
+            <a class="nav-link" href="{{ route('admin.departments.heads') }}"><i class="bi bi-award"></i> Department Heads</a>
+            <a class="nav-link" href="{{ route('admin.doctors.schedules') }}"><i class="bi bi-calendar-week"></i> Doctor Schedules</a>
+
+            <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">4. Clinical &amp; Billing</div>
+            <a class="nav-link" href="{{ route('clinic.patients.index') }}"><i class="bi bi-folder2-open"></i> Patient EMR</a>
+            <a class="nav-link" href="{{ route('admin.appointments.index') }}"><i class="bi bi-calendar2-week"></i> Appointments</a>
+            <a class="nav-link" href="{{ route('admin.queue.index') }}"><i class="bi bi-ticket-perforated"></i> Visits &amp; Vitals</a>
+            <a class="nav-link" href="{{ route('clinic.orders.index') }}"><i class="bi bi-clipboard2-check"></i> Doctor Orders</a>
+            <a class="nav-link" href="{{ route('pharmacy.dashboard') }}"><i class="bi bi-prescription2"></i> Pharmacy Desk</a>
+            <a class="nav-link" href="{{ route('lab.dashboard') }}"><i class="bi bi-microscope"></i> Lab Orders</a>
+            <a class="nav-link" href="{{ route('billing.dashboard') }}"><i class="bi bi-receipt"></i> Invoices &amp; Payments</a>
             <a class="nav-link" href="{{ route('admin.profile') }}"><i class="bi bi-person-circle"></i> Profile</a>
             <form method="POST" action="{{ route('logout') }}" class="mt-2">
                 @csrf
@@ -175,7 +219,7 @@
         <i class="bi bi-calendar2-week-fill"></i>
         <span>Appts</span>
     </a>
-    <a href="{{ route('admin.patients.index') }}" class="{{ request()->routeIs('admin.patients.*') ? 'active' : '' }}">
+    <a href="{{ route('clinic.patients.index') }}" class="{{ request()->routeIs('clinic.patients.*') ? 'active' : '' }}">
         <i class="bi bi-people-fill"></i>
         <span>Patients</span>
     </a>

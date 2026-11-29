@@ -9,41 +9,46 @@
 @section('content')
 @can('pharmacy.manage')
 <div class="mc-card p-4 mb-4">
-    <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle text-primary me-2"></i>Add New Medicine / Tablet / Injection</h5>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-plus-circle text-primary me-2"></i>Add New Medicine / Tablet / Injection</h5>
+        @if($suppliers->isEmpty())
+            <span class="small text-muted">No suppliers yet (optional). <a href="{{ route('admin.suppliers.index') }}">Add Suppliers</a></span>
+        @endif
+    </div>
     <form method="POST" action="{{ route('pharmacy.medicines.store') }}" class="row g-2">
         @csrf
-        <div class="col-md-2"><input type="text" name="sku" class="form-control form-control-sm" placeholder="SKU (MED-001) *" required></div>
-        <div class="col-md-3"><input type="text" name="name" class="form-control form-control-sm" placeholder="Medicine Name *" required></div>
-        <div class="col-md-2"><input type="text" name="brand" class="form-control form-control-sm" placeholder="Brand"></div>
-        <div class="col-md-3"><input type="text" name="generic_name" class="form-control form-control-sm" placeholder="Generic Name"></div>
+        <div class="col-md-2"><input type="text" name="sku" value="{{ old('sku') }}" class="form-control form-control-sm" placeholder="SKU (MED-001) *" required></div>
+        <div class="col-md-3"><input type="text" name="name" value="{{ old('name') }}" class="form-control form-control-sm" placeholder="Medicine Name *" required></div>
+        <div class="col-md-2"><input type="text" name="brand" value="{{ old('brand') }}" class="form-control form-control-sm" placeholder="Brand"></div>
+        <div class="col-md-3"><input type="text" name="generic_name" value="{{ old('generic_name') }}" class="form-control form-control-sm" placeholder="Generic Name"></div>
         <div class="col-md-2">
             <select name="category" class="form-select form-select-sm" required>
                 @foreach(['Tablet', 'Capsule', 'Syrup', 'Injection', 'Nebulization', 'Dressing', 'Drops', 'Ointment', 'Powder'] as $cat)
-                    <option value="{{ $cat }}">{{ $cat }}</option>
+                    <option value="{{ $cat }}" @selected(old('category') === $cat)>{{ $cat }}</option>
                 @endforeach
             </select>
         </div>
-        <div class="col-md-2"><input type="text" name="strength" class="form-control form-control-sm" placeholder="Strength (500mg)"></div>
-        <div class="col-md-2"><input type="text" name="default_dosage" class="form-control form-control-sm" placeholder="Dosage (1-0-1)"></div>
-        <div class="col-md-2"><input type="text" name="default_timing" class="form-control form-control-sm" placeholder="Timing (After Food)"></div>
-        <div class="col-md-2"><input type="text" name="default_duration" class="form-control form-control-sm" placeholder="Duration (5 Days)"></div>
-        <div class="col-md-2"><input type="text" name="manufacturer" class="form-control form-control-sm" placeholder="Manufacturer"></div>
+        <div class="col-md-2"><input type="text" name="strength" value="{{ old('strength') }}" class="form-control form-control-sm" placeholder="Strength (500mg)"></div>
+        <div class="col-md-2"><input type="text" name="default_dosage" value="{{ old('default_dosage') }}" class="form-control form-control-sm" placeholder="Dosage (1-0-1)"></div>
+        <div class="col-md-2"><input type="text" name="default_timing" value="{{ old('default_timing') }}" class="form-control form-control-sm" placeholder="Timing (After Food)"></div>
+        <div class="col-md-2"><input type="text" name="default_duration" value="{{ old('default_duration') }}" class="form-control form-control-sm" placeholder="Duration (5 Days)"></div>
+        <div class="col-md-2"><input type="text" name="manufacturer" value="{{ old('manufacturer') }}" class="form-control form-control-sm" placeholder="Manufacturer"></div>
         <div class="col-md-2">
             <select name="supplier_id" class="form-select form-select-sm">
-                <option value="">Select Supplier</option>
+                <option value="">Supplier (Optional)</option>
                 @foreach($suppliers as $sup)
-                    <option value="{{ $sup->id }}">{{ $sup->name }}</option>
+                    <option value="{{ $sup->id }}" @selected((string) old('supplier_id') === (string) $sup->id)>{{ $sup->name }}</option>
                 @endforeach
             </select>
         </div>
-        <div class="col-md-2"><input type="number" step="0.01" name="purchase_price" class="form-control form-control-sm" placeholder="Purchase ₹"></div>
-        <div class="col-md-2"><input type="number" step="0.01" name="unit_price" class="form-control form-control-sm" placeholder="Selling ₹ *" required></div>
-        <div class="col-md-1"><input type="number" name="reorder_level" value="20" class="form-control form-control-sm" placeholder="Min *" required></div>
-        <div class="col-md-2"><input type="text" name="initial_batch_number" class="form-control form-control-sm" placeholder="Batch # (opt)"></div>
-        <div class="col-md-1"><input type="number" name="initial_quantity" class="form-control form-control-sm" placeholder="Qty"></div>
-        <div class="col-md-2"><input type="date" name="initial_expiry_date" class="form-control form-control-sm"></div>
+        <div class="col-md-2"><input type="number" step="0.01" min="0" name="purchase_price" value="{{ old('purchase_price') }}" class="form-control form-control-sm" placeholder="Purchase ₹"></div>
+        <div class="col-md-2"><input type="number" step="0.01" min="0" name="unit_price" value="{{ old('unit_price') }}" class="form-control form-control-sm" placeholder="Selling ₹ *" required></div>
+        <div class="col-md-1"><input type="number" min="0" name="reorder_level" value="{{ old('reorder_level', 20) }}" class="form-control form-control-sm" placeholder="Min *" required></div>
+        <div class="col-md-2"><input type="text" name="initial_batch_number" value="{{ old('initial_batch_number') }}" class="form-control form-control-sm" placeholder="Batch # (opt)"></div>
+        <div class="col-md-1"><input type="number" min="1" name="initial_quantity" value="{{ old('initial_quantity') }}" class="form-control form-control-sm" placeholder="Qty"></div>
+        <div class="col-md-2"><input type="date" min="{{ now()->toDateString() }}" name="initial_expiry_date" value="{{ old('initial_expiry_date') }}" class="form-control form-control-sm"></div>
         <div class="col-md-1 d-flex align-items-center">
-            <div class="form-check"><input type="checkbox" name="requires_prescription" value="1" class="form-check-input" id="rxReq"><label class="form-check-label small" for="rxReq">Rx</label></div>
+            <div class="form-check"><input type="hidden" name="requires_prescription" value="0"><input type="checkbox" name="requires_prescription" value="1" class="form-check-input" id="rxReq" @checked(old('requires_prescription'))><label class="form-check-label small" for="rxReq">Rx</label></div>
         </div>
         <div class="col-md-1"><button type="submit" class="btn btn-primary btn-sm w-100">Add</button></div>
     </form>
@@ -100,20 +105,33 @@
                     </div>
                     <div class="col-md-2"><input type="text" name="strength" value="{{ $med->strength }}" class="form-control form-control-sm" placeholder="Strength"></div>
                     <div class="col-md-2"><input type="text" name="default_dosage" value="{{ $med->default_dosage }}" class="form-control form-control-sm" placeholder="Dosage"></div>
+                    <div class="col-md-2"><input type="text" name="default_timing" value="{{ $med->default_timing }}" class="form-control form-control-sm" placeholder="Timing"></div>
+                    <div class="col-md-2"><input type="text" name="default_duration" value="{{ $med->default_duration }}" class="form-control form-control-sm" placeholder="Duration"></div>
                     <div class="col-md-2"><input type="text" name="manufacturer" value="{{ $med->manufacturer }}" class="form-control form-control-sm" placeholder="Manufacturer"></div>
                     <div class="col-md-2">
                         <select name="supplier_id" class="form-select form-select-sm">
                             <option value="">No Supplier</option>
                             @foreach($suppliers as $sup)
-                                <option value="{{ $sup->id }}" @selected($med->supplier_id === $sup->id)>{{ $sup->name }}</option>
+                                <option value="{{ $sup->id }}" @selected($med->supplier_id === $sup->id)>
+                                    {{ $sup->name }}@unless($sup->is_active) (Inactive)@endunless
+                                </option>
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-1"><input type="number" step="0.01" name="purchase_price" value="{{ $med->purchase_price }}" class="form-control form-control-sm" title="Purchase Price"></div>
-                    <div class="col-md-1"><input type="number" step="0.01" name="unit_price" value="{{ $med->unit_price }}" class="form-control form-control-sm" title="Selling Price" required></div>
-                    <div class="col-md-1"><input type="number" name="reorder_level" value="{{ $med->reorder_level }}" class="form-control form-control-sm" title="Reorder Level" required></div>
-                    <div class="col-md-1 d-flex gap-1">
-                        <input type="hidden" name="is_active" value="1">
+                    <div class="col-md-2"><input type="number" step="0.01" min="0" name="purchase_price" value="{{ $med->purchase_price }}" class="form-control form-control-sm" title="Purchase Price"></div>
+                    <div class="col-md-2"><input type="number" step="0.01" min="0" name="unit_price" value="{{ $med->unit_price }}" class="form-control form-control-sm" title="Selling Price" required></div>
+                    <div class="col-md-2"><input type="number" min="0" name="reorder_level" value="{{ $med->reorder_level }}" class="form-control form-control-sm" title="Reorder Level" required></div>
+                    <div class="col-md-4 d-flex align-items-center gap-3 small">
+                        <label class="mb-0">
+                            <input type="hidden" name="requires_prescription" value="0">
+                            <input type="checkbox" name="requires_prescription" value="1" @checked($med->requires_prescription)> Rx Only
+                        </label>
+                        <label class="mb-0">
+                            <input type="hidden" name="is_active" value="0">
+                            <input type="checkbox" name="is_active" value="1" @checked($med->is_active)> Active
+                        </label>
+                    </div>
+                    <div class="col-md-2 d-flex justify-content-end">
                         <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
                     </div>
                 </form>
@@ -131,7 +149,7 @@
                             @csrf
                             <input type="text" name="batch_number" class="form-control form-control-sm" style="width: 90px;" placeholder="Batch #" required>
                             <input type="number" name="quantity_received" class="form-control form-control-sm" style="width: 65px;" placeholder="Qty" min="1" required>
-                            <input type="date" name="expiry_date" class="form-control form-control-sm" style="width: 130px;" required>
+                            <input type="date" min="{{ now()->toDateString() }}" name="expiry_date" class="form-control form-control-sm" style="width: 130px;" required>
                             <button type="submit" class="btn btn-sm btn-success">+ Stock</button>
                         </form>
                         <form method="POST" action="{{ route('pharmacy.medicines.destroy', $med) }}" onsubmit="return confirm('Delete this medicine and its batches?');">

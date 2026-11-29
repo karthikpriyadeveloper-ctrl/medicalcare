@@ -84,6 +84,9 @@
                             </option>
                         @endforeach
                     </select>
+                    @if($services->isEmpty())
+                        <div class="form-text">No services added yet (optional). <a href="{{ route('admin.services.create') }}">Add Service</a>.</div>
+                    @endif
                 </div>
 
                 <div class="mb-2">
@@ -96,6 +99,9 @@
                             </option>
                         @endforeach
                     </select>
+                    @if($doctors->isEmpty())
+                        <div class="form-text">No doctors added yet (optional for queue). <a href="{{ route('admin.doctors.create') }}">Add Doctor</a>.</div>
+                    @endif
                 </div>
 
                 <div class="mb-3">

@@ -19,7 +19,17 @@ class NurseController extends Controller
     public function index(): View
     {
         $nurses = Nurse::query()->with(['user', 'department'])->latest()->paginate(12);
-        $departments = Department::query()->where('is_active', true)->orderBy('name')->get();
+        $assignedDeptIds = $nurses->pluck('department_id')->filter()->unique()->all();
+
+        $departments = Department::query()
+            ->where(function ($query) use ($assignedDeptIds): void {
+                $query->where('is_active', true);
+                if ($assignedDeptIds !== []) {
+                    $query->orWhereIn('id', $assignedDeptIds);
+                }
+            })
+            ->orderBy('name')
+            ->get();
 
         return view('admin.nurses.index', compact('nurses', 'departments'));
     }
@@ -38,7 +48,9 @@ class NurseController extends Controller
             'password' => ['required', 'string', 'min:6'],
         ]);
 
-        DB::transaction(function () use ($request, $validated): void {
+        $isActive = $request->has('is_active') ? $request->boolean('is_active') : true;
+
+        DB::transaction(function () use ($validated, $isActive): void {
             $user = User::query()->create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
@@ -50,9 +62,11 @@ class NurseController extends Controller
                 'department_id' => $validated['department_id'] ?? null,
                 'password' => Hash::make($validated['password']),
                 'role' => UserRole::Nurse,
-                'is_active' => $request->boolean('is_active', true),
+                'is_active' => $isActive,
                 'email_verified_at' => now(),
             ]);
+
+            $user->syncPrimaryRole(UserRole::Nurse);
 
             Nurse::query()->create([
                 'user_id' => $user->id,
@@ -64,7 +78,7 @@ class NurseController extends Controller
                 'shift' => $validated['shift'],
                 'experience_years' => $validated['experience_years'],
                 'salary' => $validated['salary'] ?? null,
-                'is_active' => $request->boolean('is_active', true),
+                'is_active' => $isActive,
             ]);
         });
 
@@ -85,9 +99,15 @@ class NurseController extends Controller
         ]);
 
         $isActive = $request->boolean('is_active');
+        $departmentId = array_key_exists('department_id', $validated)
+            ? $validated['department_id']
+            : $nurse->department_id;
 
-        DB::transaction(function () use ($nurse, $validated, $isActive): void {
-            $nurse->update(array_merge($validated, ['is_active' => $isActive]));
+        DB::transaction(function () use ($nurse, $validated, $isActive, $departmentId): void {
+            $nurse->update(array_merge($validated, [
+                'department_id' => $departmentId,
+                'is_active' => $isActive,
+            ]));
 
             if ($nurse->user) {
                 $nurse->user->update([
@@ -98,7 +118,7 @@ class NurseController extends Controller
                     'experience_years' => $validated['experience_years'],
                     'salary' => $validated['salary'] ?? null,
                     'shift' => $validated['shift'],
-                    'department_id' => $validated['department_id'] ?? null,
+                    'department_id' => $departmentId,
                     'is_active' => $isActive,
                 ]);
             }
@@ -109,8 +129,14 @@ class NurseController extends Controller
 
     public function destroy(Nurse $nurse): RedirectResponse
     {
-        $nurse->delete();
+        DB::transaction(function () use ($nurse): void {
+            if ($nurse->user) {
+                $nurse->user->update(['is_active' => false]);
+            }
 
-        return back()->with('success', 'Nurse removed.');
+            $nurse->delete();
+        });
+
+        return back()->with('success', 'Nurse removed and linked login account deactivated.');
     }
 }

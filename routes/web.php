@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\RoleController as AdminRoleController;
 use App\Http\Controllers\Admin\RoomController as AdminRoomController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
+use App\Http\Controllers\Admin\SpecializationController as AdminSpecializationController;
 use App\Http\Controllers\Admin\SupplierController as AdminSupplierController;
 use App\Http\Controllers\Admin\TestimonialController as AdminTestimonialController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -33,8 +34,8 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Clinical\DoctorOrderController;
 use App\Http\Controllers\Clinical\PatientRecordController;
 use App\Http\Controllers\ContactController;
-use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\Doctor\DashboardController as DoctorPanelController;
+use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Lab\LaboratoryController;
 use App\Http\Controllers\NotificationController;
@@ -258,6 +259,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::put('/visits/{visit}', [AdminVisitController::class, 'update'])->name('visits.update');
     Route::get('/visits/{visit}/print', [AdminVisitController::class, 'print'])->name('visits.print');
 
+    Route::get('/doctors/schedules', [AdminDoctorController::class, 'schedules'])->name('doctors.schedules');
+    Route::put('/doctors/{doctor}/schedules', [AdminDoctorController::class, 'updateSchedule'])->name('doctors.schedules.update');
     Route::resource('doctors', AdminDoctorController::class)->except(['show']);
     Route::get('/nurses', [AdminNurseController::class, 'index'])->name('nurses.index');
     Route::post('/nurses', [AdminNurseController::class, 'store'])->name('nurses.store');
@@ -265,9 +268,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::delete('/nurses/{nurse}', [AdminNurseController::class, 'destroy'])->name('nurses.destroy');
 
     Route::get('/departments', [AdminDepartmentController::class, 'index'])->name('departments.index');
+    Route::get('/departments/heads', [AdminDepartmentController::class, 'heads'])->name('departments.heads');
+    Route::patch('/departments/{department}/head', [AdminDepartmentController::class, 'assignHead'])->name('departments.assign-head');
     Route::post('/departments', [AdminDepartmentController::class, 'store'])->name('departments.store');
     Route::put('/departments/{department}', [AdminDepartmentController::class, 'update'])->name('departments.update');
     Route::delete('/departments/{department}', [AdminDepartmentController::class, 'destroy'])->name('departments.destroy');
+
+    Route::get('/specializations', [AdminSpecializationController::class, 'index'])->name('specializations.index');
+    Route::post('/specializations', [AdminSpecializationController::class, 'store'])->name('specializations.store');
+    Route::put('/specializations/{specialization}', [AdminSpecializationController::class, 'update'])->name('specializations.update');
+    Route::delete('/specializations/{specialization}', [AdminSpecializationController::class, 'destroy'])->name('specializations.destroy');
 
     Route::get('/suppliers', [AdminSupplierController::class, 'index'])->name('suppliers.index');
     Route::post('/suppliers', [AdminSupplierController::class, 'store'])->name('suppliers.store');

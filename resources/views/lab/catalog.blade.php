@@ -38,14 +38,19 @@
                     @csrf
                     @method('PUT')
                     <div class="col-md-1"><input type="text" name="code" value="{{ $test->code }}" class="form-control form-control-sm" required></div>
-                    <div class="col-md-3"><input type="text" name="name" value="{{ $test->name }}" class="form-control form-control-sm" required></div>
+                    <div class="col-md-2"><input type="text" name="name" value="{{ $test->name }}" class="form-control form-control-sm" required></div>
                     <div class="col-md-2"><input type="text" name="category" value="{{ $test->category }}" class="form-control form-control-sm" required></div>
                     <div class="col-md-1"><input type="text" name="sample_type" value="{{ $test->sample_type }}" class="form-control form-control-sm" required></div>
-                    <div class="col-md-2"><input type="text" name="normal_range" value="{{ $test->normal_range }}" class="form-control form-control-sm" placeholder="Range"></div>
-                    <div class="col-md-1"><input type="number" step="0.01" name="price" value="{{ $test->price }}" class="form-control form-control-sm" required></div>
-                    <div class="col-md-1"><input type="number" name="turnaround_hours" value="{{ $test->turnaround_hours }}" class="form-control form-control-sm" required></div>
-                    <input type="hidden" name="unit" value="{{ $test->unit }}">
-                    <input type="hidden" name="is_active" value="1">
+                    <div class="col-md-1"><input type="text" name="normal_range" value="{{ $test->normal_range }}" class="form-control form-control-sm" placeholder="Range"></div>
+                    <div class="col-md-1"><input type="text" name="unit" value="{{ $test->unit }}" class="form-control form-control-sm" placeholder="Unit"></div>
+                    <div class="col-md-1"><input type="number" step="0.01" min="0" name="price" value="{{ $test->price }}" class="form-control form-control-sm" required></div>
+                    <div class="col-md-1"><input type="number" min="1" name="turnaround_hours" value="{{ $test->turnaround_hours }}" class="form-control form-control-sm" required></div>
+                    <div class="col-md-1 small">
+                        <label class="mb-0">
+                            <input type="hidden" name="is_active" value="0">
+                            <input type="checkbox" name="is_active" value="1" @checked($test->is_active)> Act
+                        </label>
+                    </div>
                     <div class="col-md-1 d-flex gap-1">
                         <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
                         <button type="submit" form="delete-lab-test-{{ $test->id }}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>

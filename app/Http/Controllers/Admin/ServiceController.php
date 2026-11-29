@@ -4,9 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\HandlesPublicUploads;
 use App\Http\Controllers\Controller;
+use App\Models\Department;
 use App\Models\Service;
+use App\Models\Specialization;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -32,9 +36,9 @@ class ServiceController extends Controller
 
     public function create(): View
     {
-        return view('admin.services.form', [
+        return view('admin.services.form', array_merge([
             'service' => new Service(['is_active' => true, 'icon' => 'bi-heart-pulse']),
-        ]);
+        ], $this->departmentOptions()));
     }
 
     public function store(Request $request): RedirectResponse
@@ -46,7 +50,7 @@ class ServiceController extends Controller
             'slug' => $this->uniqueSlug($validated['title']),
             'image' => $imagePath,
             'is_featured' => $request->boolean('is_featured'),
-            'is_active' => $request->boolean('is_active', true),
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
         ]));
 
         return redirect()->route('admin.services.index')->with('success', 'Medical service created.');
@@ -54,7 +58,10 @@ class ServiceController extends Controller
 
     public function edit(Service $service): View
     {
-        return view('admin.services.form', compact('service'));
+        return view('admin.services.form', array_merge(
+            compact('service'),
+            $this->departmentOptions()
+        ));
     }
 
     public function update(Request $request, Service $service): RedirectResponse
@@ -66,7 +73,7 @@ class ServiceController extends Controller
             'slug' => $service->title !== $validated['title'] ? $this->uniqueSlug($validated['title'], $service->id) : $service->slug,
             'image' => $imagePath,
             'is_featured' => $request->boolean('is_featured'),
-            'is_active' => $request->boolean('is_active'),
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : false,
         ]));
 
         return redirect()->route('admin.services.index')->with('success', 'Medical service updated.');
@@ -97,6 +104,22 @@ class ServiceController extends Controller
         ]);
     }
 
+    /**
+     * @return array{departments: Collection<int, Department>, specializations: Collection<int, Specialization>}
+     */
+    private function departmentOptions(): array
+    {
+        $departments = Schema::hasTable('departments')
+            ? Department::query()->where('is_active', true)->orderBy('name')->get()
+            : collect();
+
+        $specializations = Schema::hasTable('specializations')
+            ? Specialization::query()->active()->orderBy('name')->get()
+            : collect();
+
+        return compact('departments', 'specializations');
+    }
+
     private function uniqueSlug(string $title, ?int $ignoreId = null): string
     {
         $base = Str::slug($title);
@@ -104,7 +127,7 @@ class ServiceController extends Controller
         $i = 1;
 
         while (Service::query()->where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
-            $slug = $base . '-' . $i++;
+            $slug = $base.'-'.$i++;
         }
 
         return $slug;

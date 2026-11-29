@@ -10,9 +10,17 @@
             <input type="text" name="search" value="{{ request('search') }}" class="form-control form-control-sm" placeholder="Search doctors...">
             <button type="submit" class="btn btn-outline-primary btn-sm">Search</button>
         </form>
-        <a href="{{ route('admin.doctors.create') }}" class="btn mc-btn-primary btn-sm">
-            <i class="bi bi-plus-lg me-1"></i> Add Doctor
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('admin.departments.heads') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-award me-1"></i> Assign Head Doctors
+            </a>
+            <a href="{{ route('admin.doctors.schedules') }}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-calendar-week me-1"></i> Doctor Schedules
+            </a>
+            <a href="{{ route('admin.doctors.create') }}" class="btn mc-btn-primary btn-sm">
+                <i class="bi bi-plus-lg me-1"></i> Add Doctor
+            </a>
+        </div>
     </div>
 
     <div class="table-responsive">
@@ -20,10 +28,11 @@
             <thead class="table-light">
                 <tr>
                     <th>Doctor</th>
-                    <th>Specialization</th>
+                    <th>Department &amp; Specialization</th>
                     <th>Experience</th>
                     <th>Fee</th>
                     <th>Availability</th>
+                    <th>Login</th>
                     <th>Status</th>
                     <th class="text-end">Actions</th>
                 </tr>
@@ -40,10 +49,22 @@
                                 </div>
                             </div>
                         </td>
-                        <td>{{ $doctor->specialization }}</td>
+                        <td>
+                            <div>{{ $doctor->specialization }}</div>
+                            @if($doctor->department)
+                                <span class="badge bg-light text-dark border">{{ $doctor->department->name }}</span>
+                            @endif
+                        </td>
                         <td>{{ $doctor->experience_years }} yrs</td>
                         <td class="fw-semibold">₹{{ number_format((float) $doctor->consultation_fee, 2) }}</td>
                         <td class="small">{{ $doctor->available_time }}</td>
+                        <td>
+                            @if($doctor->user)
+                                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle" title="{{ $doctor->user->email }}">Linked</span>
+                            @else
+                                <span class="text-muted small">—</span>
+                            @endif
+                        </td>
                         <td>
                             <span class="badge {{ $doctor->is_active ? 'bg-success-subtle text-success-emphasis' : 'bg-secondary-subtle text-secondary-emphasis' }}">
                                 {{ $doctor->is_active ? 'Active' : 'Inactive' }}
@@ -61,7 +82,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="text-center text-muted py-4">No doctors found.</td></tr>
+                    <tr><td colspan="8" class="text-center text-muted py-4">No doctors found. Click <strong>Add Doctor</strong> to create your first doctor profile.</td></tr>
                 @endforelse
             </tbody>
         </table>

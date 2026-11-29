@@ -27,8 +27,8 @@ class TestimonialController extends Controller
         ]);
 
         Testimonial::query()->create(array_merge($validated, [
-            'is_featured' => $request->boolean('is_featured', true),
-            'is_active' => $request->boolean('is_active', true),
+            'is_featured' => $request->has('is_featured') ? $request->boolean('is_featured') : true,
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
         ]));
 
         return back()->with('success', 'Testimonial added.');

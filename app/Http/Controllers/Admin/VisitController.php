@@ -32,7 +32,7 @@ class VisitController extends Controller
         $visits = PatientVisit::query()
             ->with(['doctor', 'service', 'prescriptions'])
             ->whereDate('visit_date', $selectedDate)
-            ->orderByRaw("CASE queue_status WHEN 'in_consultation' THEN 1 WHEN 'waiting' THEN 2 WHEN 'completed' THEN 3 ELSE 4 END")
+            ->orderByRaw("CASE queue_status WHEN 'in_consultation' THEN 1 WHEN 'sent_to_doctor' THEN 2 WHEN 'waiting' THEN 3 WHEN 'nurse_action' THEN 4 WHEN 'completed' THEN 5 ELSE 6 END")
             ->orderBy('token_number')
             ->get();
 
@@ -48,7 +48,7 @@ class VisitController extends Controller
         $services = Service::query()->active()->orderBy('title')->get();
 
         $queueStats = [
-            'waiting' => $visits->where('queue_status', VisitQueueStatus::Waiting)->count(),
+            'waiting' => $visits->whereIn('queue_status', [VisitQueueStatus::Waiting, VisitQueueStatus::SentToDoctor])->count(),
             'in_consultation' => $visits->where('queue_status', VisitQueueStatus::InConsultation)->count(),
             'completed' => $visits->where('queue_status', VisitQueueStatus::Completed)->count(),
             'collection' => (float) $visits->where('payment_status', 'paid')->sum('total_bill'),

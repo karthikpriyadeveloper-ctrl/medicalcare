@@ -54,7 +54,7 @@
                 </div>
 
                 <a href="{{ route('doctor.consult', $visit) }}" class="btn mc-btn-primary btn-lg px-4">
-                    <i class="bi bi-stethoscope me-2"></i>Call &amp; Consult
+                    <i class="bi bi-clipboard2-heart me-2"></i>Call &amp; Consult
                 </a>
             </div>
         </div>

@@ -298,7 +298,7 @@
     </div>
     <div class="col-lg-6">
         <div class="mc-card p-4 h-100">
-            <h5 class="fw-bold mb-3"><i class="bi bi-microscope text-info me-2"></i>Laboratory Orders &amp; Reports</h5>
+            <h5 class="fw-bold mb-3"><i class="bi bi-eyedropper text-info me-2"></i>Laboratory Orders &amp; Reports</h5>
             @forelse($patient->labOrders as $lOrder)
                 <div class="border rounded-3 p-2 mb-2 small d-flex justify-content-between align-items-center">
                     <div>

@@ -21,7 +21,7 @@
                                name="login"
                                id="loginIdentifier"
                                value="{{ old('login', old('email')) }}"
-                               placeholder="e.g. 9810010002"
+                               placeholder="Enter phone number or email"
                                class="form-control form-control-lg @if($errors->has('login') || $errors->has('email')) is-invalid @endif"
                                required
                                autofocus>
@@ -52,37 +52,8 @@
                         <a href="{{ route('register') }}" class="fw-semibold text-decoration-none">Create Account</a>
                     </div>
                 </form>
-
-                <div class="mt-4 p-3 rounded-3 bg-light border small">
-                    <div class="fw-bold text-primary mb-2"><i class="bi bi-phone me-1"></i> 1-Tap Panel Demo Login (Phone / Tablet)</div>
-                    <div class="d-grid gap-1">
-                        <button type="button" class="btn btn-sm btn-outline-success text-start demo-fill-btn" data-login="9810010002" data-pass="Nurse@1234">
-                            <strong>Nurse Panel:</strong> <code>9810010002</code> / <code>Nurse@1234</code>
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-primary text-start demo-fill-btn" data-login="9810010003" data-pass="Doctor@1234">
-                            <strong>Doctor Panel:</strong> <code>9810010003</code> / <code>Doctor@1234</code>
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary text-start demo-fill-btn" data-login="9820020002" data-pass="Patient@1234">
-                            <strong>Patient Panel:</strong> <code>9820020002</code> / <code>Patient@1234</code>
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-dark text-start demo-fill-btn" data-login="9810010001" data-pass="Admin@1234">
-                            <strong>Clinic Admin:</strong> <code>9810010001</code> / <code>Admin@1234</code>
-                        </button>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-document.querySelectorAll('.demo-fill-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-        document.getElementById('loginIdentifier').value = btn.dataset.login;
-        document.getElementById('loginPassword').value = btn.dataset.pass;
-    });
-});
-</script>
-@endpush

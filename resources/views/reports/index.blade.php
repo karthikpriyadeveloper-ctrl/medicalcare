@@ -75,7 +75,7 @@
 
     <div class="col-lg-6">
         <div class="mc-card p-4 h-100">
-            <h5 class="fw-bold mb-3"><i class="bi bi-microscope text-info me-2"></i>Laboratory Diagnostics</h5>
+            <h5 class="fw-bold mb-3"><i class="bi bi-eyedropper text-info me-2"></i>Laboratory Diagnostics</h5>
             <dl class="row mb-0 small">
                 <dt class="col-7 text-muted">Total Lab Orders</dt><dd class="col-5 text-end fw-bold">{{ $laboratory['total_lab_orders'] }}</dd>
                 <dt class="col-7 text-muted">Verified Reports Published</dt><dd class="col-5 text-end text-success fw-bold">{{ $laboratory['completed_lab_orders'] }}</dd>

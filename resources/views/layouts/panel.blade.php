@@ -10,13 +10,13 @@
         $isNurse = $resolvedRole === 'nurse';
         $isDoctor = $resolvedRole === 'doctor';
         $panelMeta = match ($resolvedRole) {
-            'nurse' => ['title' => 'Nurse Panel', 'badge' => 'NURSE', 'badgeClass' => 'bg-success', 'icon' => 'bi-heart-pulse', 'bg' => '#0f3d3e', 'theme' => '#0f766e', 'home' => route('nurse.dashboard')],
-            'doctor' => ['title' => 'Doctor Panel', 'badge' => 'DOCTOR', 'badgeClass' => 'bg-primary', 'icon' => 'bi-stethoscope', 'bg' => '#0c2238', 'theme' => '#0b63ce', 'home' => route('doctor.dashboard')],
-            'receptionist' => ['title' => 'Reception Desk', 'badge' => 'RECEPTION', 'badgeClass' => 'bg-warning text-dark', 'icon' => 'bi-person-vcard', 'bg' => '#1e293b', 'theme' => '#1e293b', 'home' => route('reception.dashboard')],
-            'pharmacist' => ['title' => 'Pharmacy Desk', 'badge' => 'PHARMACY', 'badgeClass' => 'bg-info text-dark', 'icon' => 'bi-capsule-pill', 'bg' => '#11383f', 'theme' => '#0e7490', 'home' => route('pharmacy.dashboard')],
-            'lab_technician' => ['title' => 'Laboratory Desk', 'badge' => 'LAB', 'badgeClass' => 'bg-danger', 'icon' => 'bi-microscope', 'bg' => '#2b193d', 'theme' => '#6d28d9', 'home' => route('lab.dashboard')],
-            'accountant' => ['title' => 'Billing & Accounts', 'badge' => 'ACCOUNTS', 'badgeClass' => 'bg-primary', 'icon' => 'bi-receipt', 'bg' => '#172554', 'theme' => '#1d4ed8', 'home' => route('billing.dashboard')],
-            default => ['title' => 'Clinic Console', 'badge' => 'STAFF', 'badgeClass' => 'bg-secondary', 'icon' => 'bi-hospital', 'bg' => '#0c2238', 'theme' => '#0c2238', 'home' => $authUser?->isAdmin() || $authUser?->isSuperAdmin() ? route('admin.dashboard') : route('home')],
+            'nurse' => ['title' => 'Nurse Panel', 'badge' => 'NURSE', 'badgeClass' => 'bg-success', 'icon' => 'bi-heart-pulse', 'theme' => '#0c2238', 'home' => route('nurse.dashboard')],
+            'doctor' => ['title' => 'Doctor Panel', 'badge' => 'DOCTOR', 'badgeClass' => 'bg-primary', 'icon' => 'bi-clipboard2-heart', 'theme' => '#0c2238', 'home' => route('doctor.dashboard')],
+            'receptionist' => ['title' => 'Reception Desk', 'badge' => 'RECEPTION', 'badgeClass' => 'bg-warning text-dark', 'icon' => 'bi-person-vcard', 'theme' => '#0c2238', 'home' => route('reception.dashboard')],
+            'pharmacist' => ['title' => 'Pharmacy Desk', 'badge' => 'PHARMACY', 'badgeClass' => 'bg-info text-dark', 'icon' => 'bi-capsule-pill', 'theme' => '#0c2238', 'home' => route('pharmacy.dashboard')],
+            'lab_technician' => ['title' => 'Laboratory Desk', 'badge' => 'LAB', 'badgeClass' => 'bg-danger', 'icon' => 'bi-eyedropper', 'theme' => '#0c2238', 'home' => route('lab.dashboard')],
+            'accountant' => ['title' => 'Billing & Accounts', 'badge' => 'ACCOUNTS', 'badgeClass' => 'bg-primary', 'icon' => 'bi-receipt', 'theme' => '#0c2238', 'home' => route('billing.dashboard')],
+            default => ['title' => 'Clinic Console', 'badge' => 'STAFF', 'badgeClass' => 'bg-secondary', 'icon' => 'bi-hospital', 'theme' => '#0c2238', 'home' => $authUser?->isAdmin() || $authUser?->isSuperAdmin() ? route('admin.dashboard') : route('home')],
         };
     @endphp
     <meta name="theme-color" content="{{ $panelMeta['theme'] }}">
@@ -38,7 +38,7 @@
 <div class="container-fluid p-0">
     <div class="row g-0 min-vh-100">
         <!-- Role-Aware Sidebar -->
-        <aside class="col-lg-2 col-md-3 mc-sidebar mc-sidebar-admin p-3 d-none d-md-flex flex-column" style="background: {{ $panelMeta['bg'] }};">
+        <aside class="col-lg-2 col-md-3 mc-sidebar mc-sidebar-admin p-3 d-none d-md-flex flex-column">
             <a href="{{ $panelMeta['home'] }}" class="d-flex align-items-center gap-2 text-white text-decoration-none mb-4 px-2 pt-1">
                 <span class="mc-brand-icon" style="width: 38px; height: 38px;"><i class="bi {{ $panelMeta['icon'] }}"></i></span>
                 <div>
@@ -92,7 +92,7 @@
                     <a class="nav-link {{ request()->routeIs('pharmacy.inventory') ? 'active' : '' }}" href="{{ route('pharmacy.inventory') }}"><i class="bi bi-boxes"></i> Medicine Stock</a>
                 @endcan
                 @can('lab.view')
-                    <a class="nav-link {{ request()->routeIs('lab.dashboard', 'lab.orders.*') ? 'active' : '' }}" href="{{ route('lab.dashboard') }}"><i class="bi bi-microscope"></i> Lab Queue</a>
+                    <a class="nav-link {{ request()->routeIs('lab.dashboard', 'lab.orders.*') ? 'active' : '' }}" href="{{ route('lab.dashboard') }}"><i class="bi bi-eyedropper"></i> Lab Queue</a>
                     <a class="nav-link {{ request()->routeIs('lab.catalog') ? 'active' : '' }}" href="{{ route('lab.catalog') }}"><i class="bi bi-list-check"></i> Lab Catalog</a>
                 @endcan
                 @can('invoices.view')
@@ -177,7 +177,7 @@
 </div>
 
 <!-- Phone & Tablet Bottom Navigation -->
-<nav class="mc-bottom-nav mc-bottom-nav-dark d-md-none" style="background: {{ $panelMeta['bg'] }};" aria-label="Panel Mobile Navigation">
+<nav class="mc-bottom-nav mc-bottom-nav-dark d-md-none" aria-label="Panel Mobile Navigation">
     @if($isNurse)
         <a href="{{ route('nurse.dashboard') }}" class="{{ request()->routeIs('nurse.dashboard', 'nurse.orders.*') ? 'active' : '' }}">
             <i class="bi bi-clipboard2-pulse-fill"></i><span>Desk</span>

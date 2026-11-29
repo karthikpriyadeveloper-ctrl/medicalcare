@@ -57,10 +57,10 @@
                             @if(auth()->user()->isNurse())
                                 <li><a class="dropdown-item py-2" href="{{ route('nurse.dashboard') }}"><i class="bi bi-clipboard2-pulse me-2 text-success"></i>Nurse Clinic Desk</a></li>
                             @elseif(auth()->user()->isDoctor())
-                                <li><a class="dropdown-item py-2" href="{{ route('doctor.dashboard') }}"><i class="bi bi-stethoscope me-2 text-primary"></i>Doctor Panel</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ route('doctor.dashboard') }}"><i class="bi bi-clipboard2-heart me-2 text-primary"></i>Doctor Panel</a></li>
                             @elseif(auth()->user()->isAdmin())
                                 <li><a class="dropdown-item py-2" href="{{ route('nurse.dashboard') }}"><i class="bi bi-clipboard2-pulse me-2 text-success"></i>Nurse Desk</a></li>
-                                <li><a class="dropdown-item py-2" href="{{ route('doctor.dashboard') }}"><i class="bi bi-stethoscope me-2 text-primary"></i>Doctor Panel</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ route('doctor.dashboard') }}"><i class="bi bi-clipboard2-heart me-2 text-primary"></i>Doctor Panel</a></li>
                                 <li><a class="dropdown-item py-2" href="{{ route('admin.dashboard') }}"><i class="bi bi-speedometer2 me-2 text-dark"></i>Admin Console</a></li>
                             @else
                                 <li><a class="dropdown-item py-2" href="{{ route('patient.dashboard') }}"><i class="bi bi-speedometer2 me-2 text-primary"></i>Patient Dashboard</a></li>
@@ -227,7 +227,7 @@
                 </a>
             @elseif(auth()->user()->isDoctor())
                 <a href="{{ route('doctor.dashboard') }}" class="{{ request()->routeIs('doctor.*') ? 'active' : '' }}">
-                    <i class="bi bi-stethoscope"></i>
+                    <i class="bi bi-clipboard2-heart"></i>
                     <span>Doctor</span>
                 </a>
                 <a href="{{ route('doctor.history') }}">
@@ -240,7 +240,7 @@
                     <span>Nurse</span>
                 </a>
                 <a href="{{ route('doctor.dashboard') }}">
-                    <i class="bi bi-stethoscope"></i>
+                    <i class="bi bi-clipboard2-heart"></i>
                     <span>Doctor</span>
                 </a>
             @else

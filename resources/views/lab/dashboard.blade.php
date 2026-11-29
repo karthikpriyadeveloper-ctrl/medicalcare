@@ -93,7 +93,7 @@
 
 <div class="mc-card p-4">
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h5 class="fw-bold mb-0"><i class="bi bi-microscope text-primary me-2"></i>Diagnostic Orders Queue</h5>
+        <h5 class="fw-bold mb-0"><i class="bi bi-eyedropper text-primary me-2"></i>Diagnostic Orders Queue</h5>
         <a href="{{ route('lab.catalog') }}" class="btn btn-sm btn-outline-primary">Manage Test Catalog</a>
     </div>
     <div class="table-responsive">

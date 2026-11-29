@@ -4,17 +4,17 @@
 <div class="container py-4">
     <div class="row g-4">
         <div class="col-lg-3">
-            <div class="mc-card p-3 sticky-top" style="top: 84px;">
-                <div class="d-flex align-items-center gap-3 p-2 mb-3 border-bottom pb-3">
-                    <div class="mc-icon-box rounded-circle" style="width: 48px; height: 48px;">
+            <div class="mc-card mc-sidebar-admin p-3 sticky-top" style="top: 84px;">
+                <div class="d-flex align-items-center gap-3 p-2 mb-3 border-bottom border-secondary border-opacity-25 pb-3">
+                    <span class="mc-brand-icon rounded-circle" style="width: 44px; height: 44px;">
                         <i class="bi bi-person-heart"></i>
-                    </div>
+                    </span>
                     <div class="overflow-hidden">
-                        <div class="fw-bold text-truncate">{{ auth()->user()->name }}</div>
-                        <div class="small text-muted text-truncate">{{ auth()->user()->email }}</div>
+                        <div class="fw-bold text-white text-truncate">{{ auth()->user()->name }}</div>
+                        <div class="small text-info text-truncate">{{ auth()->user()->email }}</div>
                     </div>
                 </div>
-                <nav class="nav flex-column mc-sidebar border-0 min-vh-0" style="min-height: auto;">
+                <nav class="nav flex-column mc-sidebar mc-sidebar-admin border-0 min-vh-0" style="min-height: auto;">
                     <a class="nav-link {{ request()->routeIs('patient.dashboard') ? 'active' : '' }}" href="{{ route('patient.dashboard') }}">
                         <i class="bi bi-grid-1x2"></i> My Dashboard
                     </a>
@@ -30,7 +30,7 @@
                     <a class="nav-link {{ request()->routeIs('patient.profile*') ? 'active' : '' }}" href="{{ route('patient.profile') }}">
                         <i class="bi bi-person-gear"></i> My Profile
                     </a>
-                    <hr class="my-2">
+                    <hr class="border-secondary border-opacity-25 my-2">
                     <a class="nav-link" href="{{ route('appointments.create') }}">
                         <i class="bi bi-plus-circle"></i> Book Appointment
                     </a>

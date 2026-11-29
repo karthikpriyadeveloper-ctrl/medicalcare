@@ -7,7 +7,7 @@
 
 @section($sectionName)
 <div class="mc-card p-4 mb-4">
-    <h5 class="mb-3"><i class="bi bi-stethoscope text-primary me-2"></i>Our Clinic Doctors ({{ $doctors->count() }})</h5>
+    <h5 class="mb-3"><i class="bi bi-clipboard2-heart text-primary me-2"></i>Our Clinic Doctors ({{ $doctors->count() }})</h5>
     <div class="row g-3">
         @foreach($doctors as $doctor)
             <div class="col-md-6">

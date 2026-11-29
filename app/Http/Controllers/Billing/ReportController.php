@@ -14,6 +14,8 @@ use App\Models\PharmacyMedicine;
 use App\Models\PrescriptionDispensation;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -27,50 +29,105 @@ class ReportController extends Controller
     {
         $from = $request->string('from')->toString() ?: now()->startOfMonth()->toDateString();
         $to = $request->string('to')->toString() ?: now()->toDateString();
+        $toExclusiveDate = Carbon::parse($to)->addDay()->toDateString();
+        $fromDateTime = $from.' 00:00:00';
+        $toDateTime = $to.' 23:59:59';
+        $today = now()->toDateString();
+        $next31DaysExclusive = now()->addDays(31)->toDateString();
 
-        $invoiceQuery = ClinicInvoice::query()->whereDate('issue_date', '>=', $from)->whereDate('issue_date', '<=', $to);
-        $visitQuery = PatientVisit::query()->whereDate('visit_date', '>=', $from)->whereDate('visit_date', '<=', $to);
-        $labQuery = LabOrder::query()->whereDate('created_at', '>=', $from)->whereDate('created_at', '<=', $to);
-        $dispenseQuery = PrescriptionDispensation::query()->whereDate('dispensed_at', '>=', $from)->whereDate('dispensed_at', '<=', $to);
+        $invoiceAgg = ClinicInvoice::query()
+            ->where('issue_date', '>=', $from)
+            ->where('issue_date', '<', $toExclusiveDate)
+            ->selectRaw("
+                COALESCE(SUM(CASE WHEN status != 'void' THEN 1 ELSE 0 END), 0) AS invoice_count,
+                COALESCE(SUM(CASE WHEN status != 'void' THEN total_amount ELSE 0 END), 0) AS gross_billed,
+                COALESCE(SUM(CASE WHEN status != 'void' THEN paid_amount ELSE 0 END), 0) AS collected,
+                COALESCE(SUM(CASE WHEN status != 'void' THEN refunded_amount ELSE 0 END), 0) AS refunded,
+                COALESCE(SUM(CASE WHEN status IN ('unpaid', 'partial') THEN balance_due ELSE 0 END), 0) AS outstanding
+            ")
+            ->first();
 
-        $expenseTotal = (float) ClinicExpense::query()->whereDate('expense_date', '>=', $from)->whereDate('expense_date', '<=', $to)->sum('amount');
-        $collectedTotal = (float) (clone $invoiceQuery)->sum('paid_amount');
-        $refundedTotal = (float) (clone $invoiceQuery)->sum('refunded_amount');
-        $visitRevenue = (float) (clone $visitQuery)->where('payment_status', 'paid')->sum('total_bill');
+        $visitAgg = PatientVisit::query()
+            ->where('visit_date', '>=', $from)
+            ->where('visit_date', '<', $toExclusiveDate)
+            ->selectRaw("
+                COUNT(*) AS total_visits,
+                COALESCE(SUM(CASE WHEN queue_status = 'completed' THEN 1 ELSE 0 END), 0) AS completed_visits,
+                COALESCE(SUM(CASE WHEN payment_status = 'paid' THEN total_bill ELSE 0 END), 0) AS visit_revenue
+            ")
+            ->first();
+
+        $expenseTotal = (float) ClinicExpense::query()
+            ->where('expense_date', '>=', $from)
+            ->where('expense_date', '<', $toExclusiveDate)
+            ->sum('amount');
+
+        $collectedTotal = (float) ($invoiceAgg->collected ?? 0);
+        $refundedTotal = (float) ($invoiceAgg->refunded ?? 0);
+        $visitRevenue = (float) ($visitAgg->visit_revenue ?? 0);
 
         $financial = [
-            'invoice_count' => (clone $invoiceQuery)->where('status', '!=', 'void')->count(),
-            'gross_billed' => (float) (clone $invoiceQuery)->where('status', '!=', 'void')->sum('total_amount'),
+            'invoice_count' => (int) ($invoiceAgg->invoice_count ?? 0),
+            'gross_billed' => (float) ($invoiceAgg->gross_billed ?? 0),
             'collected' => $collectedTotal,
             'refunded' => $refundedTotal,
-            'outstanding' => (float) (clone $invoiceQuery)->whereIn('status', ['unpaid', 'partial'])->sum('balance_due'),
+            'outstanding' => (float) ($invoiceAgg->outstanding ?? 0),
             'visit_bill_revenue' => $visitRevenue,
             'expenses' => $expenseTotal,
             'net_profit' => round(($collectedTotal - $refundedTotal + $visitRevenue) - $expenseTotal, 2),
         ];
 
         $clinical = [
-            'total_visits' => (clone $visitQuery)->count(),
-            'completed_visits' => (clone $visitQuery)->where('queue_status', 'completed')->count(),
-            'new_patients' => Patient::query()->whereDate('created_at', '>=', $from)->whereDate('created_at', '<=', $to)->count(),
-            'doctor_orders_completed' => DoctorOrder::query()->where('status', 'completed')->whereDate('completed_at', '>=', $from)->whereDate('completed_at', '<=', $to)->count(),
-        ];
-
-        $pharmacy = [
-            'dispensations_count' => (clone $dispenseQuery)->count(),
-            'dispensed_value' => (float) (clone $dispenseQuery)->sum('total_amount'),
-            'low_stock_items' => PharmacyMedicine::query()->with('batches')->get()->filter(fn (PharmacyMedicine $m): bool => $m->isLowStock())->count(),
-            'expiring_batches_30d' => PharmacyBatch::query()
-                ->where('quantity_available', '>', 0)
-                ->whereDate('expiry_date', '>=', now()->toDateString())
-                ->whereDate('expiry_date', '<=', now()->addDays(30)->toDateString())
+            'total_visits' => (int) ($visitAgg->total_visits ?? 0),
+            'completed_visits' => (int) ($visitAgg->completed_visits ?? 0),
+            'new_patients' => Patient::query()->whereBetween('created_at', [$fromDateTime, $toDateTime])->count(),
+            'doctor_orders_completed' => DoctorOrder::query()
+                ->where('status', 'completed')
+                ->whereBetween('completed_at', [$fromDateTime, $toDateTime])
                 ->count(),
         ];
 
+        $dispenseAgg = PrescriptionDispensation::query()
+            ->whereBetween('dispensed_at', [$fromDateTime, $toDateTime])
+            ->selectRaw('COUNT(*) AS dispensations_count, COALESCE(SUM(total_amount), 0) AS dispensed_value')
+            ->first();
+
+        $lowStockRow = DB::selectOne(
+            'SELECT COUNT(*) AS low_stock_count FROM (
+                SELECT pm.id, pm.reorder_level,
+                       COALESCE(SUM(CASE WHEN pb.quantity_available > 0 AND pb.expiry_date >= ? THEN pb.quantity_available ELSE 0 END), 0) AS available_stock
+                FROM pharmacy_medicines pm
+                LEFT JOIN pharmacy_batches pb ON pb.pharmacy_medicine_id = pm.id
+                GROUP BY pm.id, pm.reorder_level
+                HAVING available_stock <= pm.reorder_level
+            ) AS low_stock_summary',
+            [$today]
+        );
+
+        $pharmacy = [
+            'dispensations_count' => (int) ($dispenseAgg->dispensations_count ?? 0),
+            'dispensed_value' => (float) ($dispenseAgg->dispensed_value ?? 0),
+            'low_stock_items' => (int) ($lowStockRow->low_stock_count ?? 0),
+            'expiring_batches_30d' => PharmacyBatch::query()
+                ->where('quantity_available', '>', 0)
+                ->where('expiry_date', '>=', $today)
+                ->where('expiry_date', '<', $next31DaysExclusive)
+                ->count(),
+        ];
+
+        $labAgg = LabOrder::query()
+            ->whereBetween('created_at', [$fromDateTime, $toDateTime])
+            ->selectRaw("
+                COUNT(*) AS total_lab_orders,
+                COALESCE(SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END), 0) AS completed_lab_orders,
+                COALESCE(SUM(total_amount), 0) AS lab_revenue
+            ")
+            ->first();
+
         $laboratory = [
-            'total_lab_orders' => (clone $labQuery)->count(),
-            'completed_lab_orders' => (clone $labQuery)->where('status', 'completed')->count(),
-            'lab_revenue' => (float) (clone $labQuery)->sum('total_amount'),
+            'total_lab_orders' => (int) ($labAgg->total_lab_orders ?? 0),
+            'completed_lab_orders' => (int) ($labAgg->completed_lab_orders ?? 0),
+            'lab_revenue' => (float) ($labAgg->lab_revenue ?? 0),
         ];
 
         return view('reports.index', compact('from', 'to', 'financial', 'clinical', 'pharmacy', 'laboratory'));
@@ -81,6 +138,9 @@ class ReportController extends Controller
         $dataset = $request->string('dataset')->toString() ?: 'invoices';
         $from = $request->string('from')->toString() ?: now()->startOfMonth()->toDateString();
         $to = $request->string('to')->toString() ?: now()->toDateString();
+        $toExclusiveDate = Carbon::parse($to)->addDay()->toDateString();
+        $fromDateTime = $from.' 00:00:00';
+        $toDateTime = $to.' 23:59:59';
 
         $this->auditLogger->log(
             event: 'report_exported',
@@ -89,7 +149,7 @@ class ReportController extends Controller
 
         $filename = "medicare-{$dataset}-report-{$from}-to-{$to}.csv";
 
-        return response()->streamDownload(function () use ($dataset, $from, $to): void {
+        return response()->streamDownload(function () use ($dataset, $from, $toExclusiveDate, $fromDateTime, $toDateTime): void {
             $out = fopen('php://output', 'w');
             if ($out === false) {
                 return;
@@ -97,7 +157,7 @@ class ReportController extends Controller
 
             if ($dataset === 'visits') {
                 fputcsv($out, ['Visit #', 'Date', 'Patient', 'Doctor', 'Status', 'Total Bill', 'Payment Status']);
-                PatientVisit::query()->with('doctor')->whereDate('visit_date', '>=', $from)->whereDate('visit_date', '<=', $to)->orderBy('visit_date')->chunk(200, function ($rows) use ($out): void {
+                PatientVisit::query()->with('doctor:id,name')->where('visit_date', '>=', $from)->where('visit_date', '<', $toExclusiveDate)->orderBy('visit_date')->chunk(200, function ($rows) use ($out): void {
                     foreach ($rows as $row) {
                         fputcsv($out, [$row->visit_number, $row->visit_date?->toDateString(), $row->patient_name, $row->doctor?->name, $row->queue_status->value, $row->total_bill, $row->payment_status]);
                     }
@@ -111,21 +171,21 @@ class ReportController extends Controller
                 });
             } elseif ($dataset === 'expenses') {
                 fputcsv($out, ['Expense #', 'Date', 'Category', 'Title', 'Vendor', 'Method', 'Amount']);
-                ClinicExpense::query()->whereDate('expense_date', '>=', $from)->whereDate('expense_date', '<=', $to)->orderBy('expense_date')->chunk(200, function ($rows) use ($out): void {
+                ClinicExpense::query()->where('expense_date', '>=', $from)->where('expense_date', '<', $toExclusiveDate)->orderBy('expense_date')->chunk(200, function ($rows) use ($out): void {
                     foreach ($rows as $row) {
                         fputcsv($out, [$row->expense_number, $row->expense_date?->toDateString(), $row->category, $row->title, $row->vendor_name, $row->payment_method, $row->amount]);
                     }
                 });
             } elseif ($dataset === 'lab') {
                 fputcsv($out, ['Order #', 'Patient', 'Status', 'Priority', 'Total Amount', 'Completed At']);
-                LabOrder::query()->with('patient')->whereDate('created_at', '>=', $from)->whereDate('created_at', '<=', $to)->chunk(200, function ($rows) use ($out): void {
+                LabOrder::query()->with('patient:id,name')->whereBetween('created_at', [$fromDateTime, $toDateTime])->chunk(200, function ($rows) use ($out): void {
                     foreach ($rows as $row) {
                         fputcsv($out, [$row->order_number, $row->patient?->name, $row->status, $row->priority, $row->total_amount, $row->completed_at?->toDateTimeString()]);
                     }
                 });
             } else {
                 fputcsv($out, ['Invoice #', 'Issue Date', 'Patient', 'Status', 'Subtotal', 'Discount', 'Tax', 'Total', 'Paid', 'Refunded', 'Balance Due']);
-                ClinicInvoice::query()->with('patient')->whereDate('issue_date', '>=', $from)->whereDate('issue_date', '<=', $to)->orderBy('issue_date')->chunk(200, function ($rows) use ($out): void {
+                ClinicInvoice::query()->with('patient:id,name')->where('issue_date', '>=', $from)->where('issue_date', '<', $toExclusiveDate)->orderBy('issue_date')->chunk(200, function ($rows) use ($out): void {
                     foreach ($rows as $row) {
                         fputcsv($out, [$row->invoice_number, $row->issue_date?->toDateString(), $row->patient?->name, $row->status, $row->subtotal, $row->discount_amount, $row->tax_amount, $row->total_amount, $row->paid_amount, $row->refunded_amount, $row->balance_due]);
                     }

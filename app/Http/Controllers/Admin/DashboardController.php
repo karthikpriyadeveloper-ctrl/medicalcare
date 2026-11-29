@@ -7,41 +7,64 @@ use App\Enums\PaymentStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
-use App\Models\ContactMessage;
-use App\Models\Doctor;
 use App\Models\Order;
-use App\Models\PatientVisit;
-use App\Models\Payment;
 use App\Models\Product;
-use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
     public function index(): View
     {
+        $today = now()->toDateString();
+        $tomorrow = now()->addDay()->toDateString();
+
+        $kpi = DB::selectOne(
+            'SELECT
+                (SELECT COUNT(*) FROM users WHERE role = ?) AS total_patients,
+                (SELECT COUNT(*) FROM doctors) AS total_doctors,
+                (SELECT COUNT(*) FROM appointments) AS total_appointments,
+                (SELECT COUNT(*) FROM appointments WHERE status = ?) AS pending_appointments,
+                (SELECT COUNT(*) FROM products) AS total_products,
+                (SELECT COUNT(*) FROM orders) AS total_orders,
+                (SELECT COUNT(*) FROM patient_visits WHERE visit_date >= ? AND visit_date < ?) AS today_visits,
+                (SELECT COALESCE(SUM(total_bill), 0) FROM patient_visits WHERE payment_status = ?) AS clinic_revenue,
+                (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status = ?) AS online_revenue,
+                (SELECT COUNT(*) FROM contact_messages WHERE status = ?) AS unread_messages',
+            [
+                UserRole::Patient->value,
+                AppointmentStatus::Pending->value,
+                $today,
+                $tomorrow,
+                'paid',
+                PaymentStatus::Paid->value,
+                'unread',
+            ]
+        );
+
+        $clinicRevenue = (float) ($kpi->clinic_revenue ?? 0);
+        $onlineRevenue = (float) ($kpi->online_revenue ?? 0);
+
         $stats = [
-            'total_patients' => User::query()->where('role', UserRole::Patient)->count(),
-            'total_doctors' => Doctor::query()->count(),
-            'total_appointments' => Appointment::query()->count(),
-            'pending_appointments' => Appointment::query()->where('status', AppointmentStatus::Pending)->count(),
-            'total_products' => Product::query()->count(),
-            'total_orders' => Order::query()->count(),
-            'today_visits' => PatientVisit::query()->whereDate('visit_date', now()->toDateString())->count(),
-            'clinic_revenue' => (float) PatientVisit::query()->where('payment_status', 'paid')->sum('total_bill'),
-            'total_revenue' => (float) Payment::query()->where('status', PaymentStatus::Paid)->sum('amount')
-                + (float) PatientVisit::query()->where('payment_status', 'paid')->sum('total_bill'),
-            'unread_messages' => ContactMessage::query()->where('status', 'unread')->count(),
+            'total_patients' => (int) ($kpi->total_patients ?? 0),
+            'total_doctors' => (int) ($kpi->total_doctors ?? 0),
+            'total_appointments' => (int) ($kpi->total_appointments ?? 0),
+            'pending_appointments' => (int) ($kpi->pending_appointments ?? 0),
+            'total_products' => (int) ($kpi->total_products ?? 0),
+            'total_orders' => (int) ($kpi->total_orders ?? 0),
+            'today_visits' => (int) ($kpi->today_visits ?? 0),
+            'clinic_revenue' => $clinicRevenue,
+            'total_revenue' => $onlineRevenue + $clinicRevenue,
+            'unread_messages' => (int) ($kpi->unread_messages ?? 0),
         ];
 
         $recentAppointments = Appointment::query()
-            ->with('doctor')
+            ->with('doctor:id,name,specialization')
             ->latest()
             ->limit(6)
             ->get();
 
         $recentOrders = Order::query()
-            ->with('user')
             ->latest()
             ->limit(6)
             ->get();

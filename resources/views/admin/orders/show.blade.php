@@ -59,7 +59,7 @@
                 </div>
                 <p class="small mb-2"><strong>Prescriber Reference:</strong> {{ $order->prescription_reference }}</p>
                 @if($order->prescription_file)
-                    <a href="{{ route('admin.orders.prescription.download', $order) }}" class="btn btn-sm btn-outline-dark mb-3">
+                    <a href="{{ route('admin.orders.prescription.download', $order) }}" data-no-loader class="btn btn-sm btn-outline-dark mb-3">
                         <i class="bi bi-download me-1"></i> Download Uploaded Prescription
                     </a>
                 @endif

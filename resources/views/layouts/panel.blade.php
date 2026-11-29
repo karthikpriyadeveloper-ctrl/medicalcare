@@ -30,10 +30,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="{{ asset('css/medicare.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/medicare.css') }}?v=2" rel="stylesheet">
     @stack('styles')
 </head>
 <body class="mc-has-bottom-nav">
+<x-global-loader />
 <div class="container-fluid p-0">
     <div class="row g-0 min-vh-100">
         <!-- Role-Aware Sidebar -->
@@ -224,7 +225,7 @@
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="{{ asset('js/medicare.js') }}"></script>
+<script src="{{ asset('js/medicare.js') }}?v=2"></script>
 @stack('scripts')
 </body>
 </html>

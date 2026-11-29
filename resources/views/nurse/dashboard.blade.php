@@ -264,6 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
     updateBadge({{ $doctorOrders->count() }});
 
     const pollDoctorOrders = async () => {
+        if (document.hidden) return;
         try {
             const res = await fetch(pollUrl, { headers: { 'Accept': 'application/json' } });
             if (!res.ok) return;

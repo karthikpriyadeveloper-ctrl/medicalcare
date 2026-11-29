@@ -17,10 +17,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="{{ asset('css/medicare.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/medicare.css') }}?v=2" rel="stylesheet">
     @stack('styles')
 </head>
 <body class="d-flex flex-column min-vh-100 mc-has-bottom-nav">
+    <x-global-loader />
     <!-- Top Info Bar -->
     <div class="mc-topbar py-2 d-none d-lg-block">
         <div class="container d-flex justify-content-between align-items-center">
@@ -265,7 +266,7 @@
     </nav>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ asset('js/medicare.js') }}"></script>
+    <script src="{{ asset('js/medicare.js') }}?v=2"></script>
     @stack('scripts')
 </body>
 </html>

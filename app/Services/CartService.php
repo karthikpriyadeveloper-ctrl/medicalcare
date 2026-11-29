@@ -14,6 +14,38 @@ use InvalidArgumentException;
 
 class CartService
 {
+    /**
+     * Lightweight read-only cart item count without creating empty cart rows or eager-loading products.
+     */
+    public function getCartItemCount(): int
+    {
+        $cartIds = [];
+
+        if (Auth::check()) {
+            $cartIds = Cart::query()
+                ->where('user_id', Auth::id())
+                ->pluck('id')
+                ->all();
+        } else {
+            $sessionId = Session::getId();
+            if ($sessionId !== '') {
+                $cartIds = Cart::query()
+                    ->whereNull('user_id')
+                    ->where('session_id', $sessionId)
+                    ->pluck('id')
+                    ->all();
+            }
+        }
+
+        if ($cartIds === []) {
+            return 0;
+        }
+
+        return (int) CartItem::query()
+            ->whereIn('cart_id', $cartIds)
+            ->sum('quantity');
+    }
+
     public function getCart(): Cart
     {
         $sessionId = Session::getId();

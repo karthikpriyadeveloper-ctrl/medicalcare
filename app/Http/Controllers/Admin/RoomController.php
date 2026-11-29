@@ -32,6 +32,7 @@ class RoomController extends Controller
 
         $assignedPatientIds = $rooms->flatMap(fn (ClinicRoom $room) => $room->beds->pluck('patient_id'))->filter()->unique()->all();
         $patients = Patient::query()
+            ->select(['id', 'name', 'patient_code'])
             ->where(function ($query) use ($assignedPatientIds): void {
                 $query->where('is_active', true);
                 if ($assignedPatientIds !== []) {
@@ -42,11 +43,19 @@ class RoomController extends Controller
             ->limit(500)
             ->get();
 
+        $bedAgg = ClinicBed::query()
+            ->selectRaw("
+                COUNT(*) AS total_beds,
+                COALESCE(SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END), 0) AS available_beds,
+                COALESCE(SUM(CASE WHEN status = 'occupied' THEN 1 ELSE 0 END), 0) AS occupied_beds
+            ")
+            ->first();
+
         $stats = [
-            'total_rooms' => ClinicRoom::query()->count(),
-            'total_beds' => ClinicBed::query()->count(),
-            'available_beds' => ClinicBed::query()->where('status', 'available')->count(),
-            'occupied_beds' => ClinicBed::query()->where('status', 'occupied')->count(),
+            'total_rooms' => $rooms->total(),
+            'total_beds' => (int) ($bedAgg->total_beds ?? 0),
+            'available_beds' => (int) ($bedAgg->available_beds ?? 0),
+            'occupied_beds' => (int) ($bedAgg->occupied_beds ?? 0),
         ];
 
         return view('admin.rooms.index', compact('rooms', 'departments', 'patients', 'stats'));

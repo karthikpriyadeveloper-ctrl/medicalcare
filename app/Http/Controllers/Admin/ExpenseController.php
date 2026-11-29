@@ -8,6 +8,7 @@ use App\Models\ClinicInvoice;
 use App\Models\Supplier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -15,29 +16,38 @@ class ExpenseController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = ClinicExpense::query()->with(['supplier', 'recorder']);
+        $query = ClinicExpense::query();
 
         if ($category = trim((string) $request->input('category'))) {
             $query->where('category', $category);
         }
 
         if ($from = trim((string) $request->input('from'))) {
-            $query->whereDate('expense_date', '>=', $from);
+            $query->where('expense_date', '>=', $from);
         }
 
         if ($to = trim((string) $request->input('to'))) {
-            $query->whereDate('expense_date', '<=', $to);
+            $query->where('expense_date', '<', Carbon::parse($to)->addDay()->toDateString());
         }
 
         $expenses = $query->latest('expense_date')->latest('id')->paginate(15)->withQueryString();
-        $suppliers = Supplier::query()->where('is_active', true)->orderBy('name')->get();
+        $suppliers = Supplier::query()->select(['id', 'name'])->where('is_active', true)->orderBy('name')->get();
 
         $monthStart = now()->startOfMonth()->toDateString();
+        $agg = ClinicExpense::query()
+            ->selectRaw("
+                COALESCE(SUM(CASE WHEN expense_date >= ? THEN amount ELSE 0 END), 0) AS month_total,
+                COALESCE(SUM(amount), 0) AS all_time_total,
+                COALESCE(SUM(CASE WHEN category = 'salary' AND expense_date >= ? THEN amount ELSE 0 END), 0) AS salary_total,
+                COUNT(*) AS total_count
+            ", [$monthStart, $monthStart])
+            ->first();
+
         $stats = [
-            'month_total' => (float) ClinicExpense::query()->whereDate('expense_date', '>=', $monthStart)->sum('amount'),
-            'all_time_total' => (float) ClinicExpense::query()->sum('amount'),
-            'salary_total' => (float) ClinicExpense::query()->where('category', 'salary')->whereDate('expense_date', '>=', $monthStart)->sum('amount'),
-            'count' => ClinicExpense::query()->count(),
+            'month_total' => (float) ($agg->month_total ?? 0),
+            'all_time_total' => (float) ($agg->all_time_total ?? 0),
+            'salary_total' => (float) ($agg->salary_total ?? 0),
+            'count' => (int) ($agg->total_count ?? 0),
         ];
 
         return view('admin.expenses.index', [

@@ -5,11 +5,26 @@ namespace App\Models\Concerns;
 use App\Enums\UserRole;
 use App\Models\Role;
 use App\Services\RbacService;
+use App\Support\SchemaMemo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 trait HasRolesAndPermissions
 {
+    /**
+     * Request-scoped memoized pivot role slugs for this user instance.
+     *
+     * @var list<string>|null
+     */
+    private ?array $memoizedRoleSlugs = null;
+
+    /**
+     * Request-scoped memoized permission slug map (slug => true) for this user instance.
+     *
+     * @var array<string, bool>|null
+     */
+    private ?array $memoizedPermissionMap = null;
+
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Role::class, 'user_role');
@@ -72,17 +87,42 @@ trait HasRolesAndPermissions
             return $this->roles->contains(fn (Role $role): bool => in_array($role->slug, $targets, true));
         }
 
-        if (! Schema::hasTable('user_role')) {
-            return false;
+        if ($this->memoizedRoleSlugs === null) {
+            if (! SchemaMemo::hasTable('user_role') || ! SchemaMemo::hasTable('roles')) {
+                $this->memoizedRoleSlugs = [];
+            } else {
+                $this->memoizedRoleSlugs = DB::table('user_role')
+                    ->join('roles', 'roles.id', '=', 'user_role.role_id')
+                    ->where('user_role.user_id', $this->getKey())
+                    ->pluck('roles.slug')
+                    ->map(static fn ($slug): string => (string) $slug)
+                    ->all();
+            }
         }
 
-        return $this->roles()->whereIn('slug', $targets)->exists();
+        foreach ($targets as $target) {
+            if (in_array($target, $this->memoizedRoleSlugs, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function hasPermission(string $permissionSlug): bool
     {
         if (! $this->is_active) {
             return false;
+        }
+
+        $primarySlug = $this->role instanceof UserRole ? $this->role->value : (string) $this->role;
+
+        if ($primarySlug === UserRole::SuperAdmin->value) {
+            return true;
+        }
+
+        if ($permissionSlug !== 'clinics.manage' && $primarySlug === UserRole::Admin->value) {
+            return true;
         }
 
         if ($this->isSuperAdmin()) {
@@ -97,33 +137,9 @@ trait HasRolesAndPermissions
             return true;
         }
 
-        if (Schema::hasTable('roles') && Schema::hasTable('permissions') && Schema::hasTable('role_permission')) {
-            $hasDbRolePivot = $this->relationLoaded('roles')
-                ? $this->roles->isNotEmpty()
-                : $this->roles()->exists();
+        $permissionMap = $this->resolvePermissionMap($primarySlug);
 
-            if ($hasDbRolePivot) {
-                if ($this->relationLoaded('roles') && $this->roles->every(fn (Role $r): bool => $r->relationLoaded('permissions'))) {
-                    return $this->roles->contains(
-                        fn (Role $role): bool => $role->permissions->contains('slug', $permissionSlug)
-                    );
-                }
-
-                return $this->roles()
-                    ->whereHas('permissions', fn ($q) => $q->where('slug', $permissionSlug))
-                    ->exists();
-            }
-
-            $primarySlug = $this->role instanceof UserRole ? $this->role->value : (string) $this->role;
-            $roleRecord = Role::query()->where('slug', $primarySlug)->first();
-            if ($roleRecord) {
-                return $roleRecord->permissions()->where('slug', $permissionSlug)->exists();
-            }
-        }
-
-        $primarySlug = $this->role instanceof UserRole ? $this->role->value : (string) $this->role;
-
-        return in_array($permissionSlug, RbacService::defaultPermissionsForRole($primarySlug), true);
+        return isset($permissionMap[$permissionSlug]);
     }
 
     /**
@@ -143,12 +159,80 @@ trait HasRolesAndPermissions
     public function syncPrimaryRole(UserRole $role): void
     {
         $this->update(['role' => $role]);
+        $this->clearPermissionCache();
 
-        if (Schema::hasTable('roles') && Schema::hasTable('user_role')) {
+        if (SchemaMemo::hasTable('roles') && SchemaMemo::hasTable('user_role')) {
             $roleModel = Role::query()->where('slug', $role->value)->first();
             if ($roleModel) {
                 $this->roles()->sync([$roleModel->id]);
             }
         }
+    }
+
+    public function clearPermissionCache(): void
+    {
+        $this->memoizedRoleSlugs = null;
+        $this->memoizedPermissionMap = null;
+    }
+
+    /**
+     * Resolve and memoize all permission slugs for this user in at most 1 database query per request.
+     *
+     * @return array<string, bool>
+     */
+    private function resolvePermissionMap(string $primarySlug): array
+    {
+        if ($this->memoizedPermissionMap !== null) {
+            return $this->memoizedPermissionMap;
+        }
+
+        if ($this->relationLoaded('roles') && $this->roles->isNotEmpty() && $this->roles->every(fn (Role $r): bool => $r->relationLoaded('permissions'))) {
+            $slugs = [];
+            foreach ($this->roles as $role) {
+                foreach ($role->permissions as $permission) {
+                    $slugs[$permission->slug] = true;
+                }
+            }
+
+            return $this->memoizedPermissionMap = $slugs;
+        }
+
+        if (
+            SchemaMemo::hasTable('roles')
+            && SchemaMemo::hasTable('permissions')
+            && SchemaMemo::hasTable('role_permission')
+            && SchemaMemo::hasTable('user_role')
+        ) {
+            $pivotRoleIds = DB::table('user_role')
+                ->where('user_id', $this->getKey())
+                ->pluck('role_id')
+                ->all();
+
+            if ($pivotRoleIds !== []) {
+                $slugs = DB::table('role_permission')
+                    ->join('permissions', 'permissions.id', '=', 'role_permission.permission_id')
+                    ->whereIn('role_permission.role_id', $pivotRoleIds)
+                    ->pluck('permissions.slug')
+                    ->all();
+
+                return $this->memoizedPermissionMap = array_fill_keys($slugs, true);
+            }
+
+            $roleId = DB::table('roles')->where('slug', $primarySlug)->value('id');
+            if ($roleId !== null) {
+                $slugs = DB::table('role_permission')
+                    ->join('permissions', 'permissions.id', '=', 'role_permission.permission_id')
+                    ->where('role_permission.role_id', (int) $roleId)
+                    ->pluck('permissions.slug')
+                    ->all();
+
+                return $this->memoizedPermissionMap = array_fill_keys($slugs, true);
+            }
+        }
+
+        return $this->memoizedPermissionMap = array_fill_keys(
+            RbacService::defaultPermissionsForRole($primarySlug),
+            true
+        );
     }
 }

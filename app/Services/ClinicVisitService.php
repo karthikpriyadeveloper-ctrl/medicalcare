@@ -10,10 +10,9 @@ use App\Models\Nurse;
 use App\Models\PatientVisit;
 use App\Models\Service;
 use App\Models\User;
-use App\Models\VisitPrescription;
+use App\Support\SchemaMemo;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class ClinicVisitService
@@ -30,7 +29,7 @@ class ClinicVisitService
             return null;
         }
 
-        if (Schema::hasColumn('users', 'normalized_phone')) {
+        if (SchemaMemo::hasColumn('users', 'normalized_phone')) {
             $indexedMatch = User::query()
                 ->where('normalized_phone', $target)
                 ->first();
@@ -87,7 +86,7 @@ class ClinicVisitService
                 : VisitQueueStatus::SentToDoctor;
 
             $visit = PatientVisit::query()->create([
-                'visit_number' => 'VIS-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4)),
+                'visit_number' => 'VIS-'.now()->format('Ymd').'-'.strtoupper(Str::random(4)),
                 'token_number' => $nextToken,
                 'visit_date' => $visitDate,
                 'user_id' => $matchedUser?->id,
@@ -162,7 +161,7 @@ class ClinicVisitService
             $fee = (float) $appointment->consultation_fee;
 
             $visit = PatientVisit::query()->create([
-                'visit_number' => 'VIS-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4)),
+                'visit_number' => 'VIS-'.now()->format('Ymd').'-'.strtoupper(Str::random(4)),
                 'token_number' => $nextToken,
                 'visit_date' => $visitDate,
                 'user_id' => $matchedUser?->id,

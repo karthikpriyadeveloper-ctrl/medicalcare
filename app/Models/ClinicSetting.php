@@ -12,6 +12,13 @@ class ClinicSetting extends Model
     use Auditable;
 
     /**
+     * In-request memory cache keyed by cacheKey() to avoid repeated cache store lookups.
+     *
+     * @var array<string, array<string, ?string>>
+     */
+    private static array $requestMemo = [];
+
+    /**
      * @var list<string>
      */
     protected $fillable = [
@@ -74,10 +81,18 @@ class ClinicSetting extends Model
      */
     public static function allAsMap(): array
     {
+        $key = static::cacheKey();
+
+        if (isset(self::$requestMemo[$key])) {
+            return self::$requestMemo[$key];
+        }
+
         try {
-            return Cache::remember(static::cacheKey(), 300, function (): array {
+            $map = Cache::remember($key, 300, function (): array {
                 return static::query()->pluck('value', 'key')->all();
             });
+
+            return self::$requestMemo[$key] = $map;
         } catch (\Throwable) {
             return [];
         }
@@ -85,6 +100,8 @@ class ClinicSetting extends Model
 
     public static function clearCache(): void
     {
-        Cache::forget(static::cacheKey());
+        $key = static::cacheKey();
+        unset(self::$requestMemo[$key]);
+        Cache::forget($key);
     }
 }

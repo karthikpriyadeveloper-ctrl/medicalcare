@@ -10,11 +10,11 @@ use App\Models\Doctor;
 use App\Models\DoctorSchedule;
 use App\Models\Specialization;
 use App\Models\User;
+use App\Support\SchemaMemo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -300,7 +300,7 @@ class DoctorController extends Controller
             ->orderBy('name')
             ->get();
 
-        $specializations = Schema::hasTable('specializations')
+        $specializations = SchemaMemo::hasTable('specializations')
             ? Specialization::query()->active()->orderBy('name')->get()
             : collect();
 

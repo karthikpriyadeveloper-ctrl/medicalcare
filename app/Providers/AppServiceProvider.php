@@ -84,11 +84,21 @@ class AppServiceProvider extends ServiceProvider
                 $request->attributes->set('_mc_clinic_settings', WebsiteSetting::allAsMap());
             }
 
+            $view->with('clinicSettings', $request->attributes->get('_mc_clinic_settings', []));
+        });
+
+        View::composer(['shop.*'], function ($view): void {
+            if (app()->runningInConsole() && ! app()->runningUnitTests()) {
+                return;
+            }
+
+            $request = request();
+
             if (! $request->attributes->has('_mc_global_cart_count')) {
                 $cartCount = 0;
                 try {
                     if ($request->hasSession()) {
-                        $cartCount = app(CartService::class)->getCart()->total_items;
+                        $cartCount = app(CartService::class)->getCartItemCount();
                     }
                 } catch (\Throwable) {
                     $cartCount = 0;
@@ -96,7 +106,6 @@ class AppServiceProvider extends ServiceProvider
                 $request->attributes->set('_mc_global_cart_count', $cartCount);
             }
 
-            $view->with('clinicSettings', $request->attributes->get('_mc_clinic_settings', []));
             $view->with('globalCartCount', $request->attributes->get('_mc_global_cart_count', 0));
         });
     }

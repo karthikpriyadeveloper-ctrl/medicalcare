@@ -5,8 +5,10 @@ namespace App\Models;
 use App\Enums\UserRole;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\HasRolesAndPermissions;
+use App\Support\SchemaMemo;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -46,7 +48,7 @@ class User extends Authenticatable
         static::saving(function (self $user): void {
             if (
                 ($user->isDirty('phone') || ($user->phone !== null && $user->normalized_phone === null))
-                && \Illuminate\Support\Facades\Schema::hasColumn('users', 'normalized_phone')
+                && SchemaMemo::hasColumn('users', 'normalized_phone')
             ) {
                 $normalized = self::normalizePhone($user->phone);
                 $user->normalized_phone = $normalized !== '' ? $normalized : null;
@@ -155,7 +157,7 @@ class User extends Authenticatable
         return $this->hasOne(Patient::class);
     }
 
-    public function department(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class);
     }

@@ -39,23 +39,24 @@ class SettingController extends Controller
             'clinic_settings.*' => ['nullable', 'string', 'max:2000'],
         ]);
 
+        $websiteSettingsByKey = WebsiteSetting::query()->get()->keyBy('key');
+        $clinicSettingsByKey = ClinicSetting::query()->get()->keyBy('key');
         $explicitlyChangedWebsiteKeys = [];
 
         foreach ($validated['settings'] ?? [] as $key => $value) {
-            $setting = WebsiteSetting::query()->where('key', $key)->first();
+            $setting = $websiteSettingsByKey->get($key);
             if (! $setting) {
                 continue;
             }
 
-            $originalValue = $setting->value;
-            if ((string) ($originalValue ?? '') !== (string) ($value ?? '')) {
+            if ((string) ($setting->value ?? '') !== (string) ($value ?? '')) {
                 $setting->update(['value' => $value]);
                 $explicitlyChangedWebsiteKeys[$key] = true;
             }
         }
 
         foreach ($validated['clinic_settings'] ?? [] as $key => $value) {
-            $clinicSetting = ClinicSetting::query()->where('key', $key)->first();
+            $clinicSetting = $clinicSettingsByKey->get($key);
             if (! $clinicSetting) {
                 continue;
             }
@@ -71,7 +72,7 @@ class SettingController extends Controller
                 && in_array($key, self::SHARED_IDENTITY_KEYS, true)
                 && ! isset($explicitlyChangedWebsiteKeys[$key])
             ) {
-                $websiteSetting = WebsiteSetting::query()->where('key', $key)->first();
+                $websiteSetting = $websiteSettingsByKey->get($key);
                 if ($websiteSetting) {
                     $websiteSetting->update(['value' => $value]);
                 }

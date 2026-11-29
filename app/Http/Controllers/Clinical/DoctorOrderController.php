@@ -23,7 +23,7 @@ class DoctorOrderController extends Controller
     public function index(Request $request): View
     {
         $query = DoctorOrder::query()
-            ->with(['patient', 'visit', 'doctor', 'orderedBy', 'assignedTo', 'completedBy']);
+            ->with(['patient:id,name,patient_code', 'orderedBy:id,name', 'completedBy:id,name']);
 
         if ($status = trim((string) $request->input('status'))) {
             $query->where('status', $status);
@@ -55,15 +55,33 @@ class DoctorOrderController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        $todayStart = now()->startOfDay()->toDateTimeString();
+        $todayEnd = now()->endOfDay()->toDateTimeString();
+
+        $agg = DoctorOrder::query()
+            ->selectRaw("
+                COALESCE(SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END), 0) AS pending_count,
+                COALESCE(SUM(CASE WHEN status = 'in_progress' THEN 1 ELSE 0 END), 0) AS in_progress_count,
+                COALESCE(SUM(CASE WHEN status IN ('pending', 'in_progress') AND priority IN ('stat', 'urgent') THEN 1 ELSE 0 END), 0) AS stat_urgent_count,
+                COALESCE(SUM(CASE WHEN status = 'completed' AND completed_at BETWEEN ? AND ? THEN 1 ELSE 0 END), 0) AS completed_today_count
+            ", [$todayStart, $todayEnd])
+            ->first();
+
         $stats = [
-            'pending' => DoctorOrder::query()->where('status', 'pending')->count(),
-            'in_progress' => DoctorOrder::query()->where('status', 'in_progress')->count(),
-            'stat_urgent' => DoctorOrder::query()->whereIn('status', ['pending', 'in_progress'])->whereIn('priority', ['stat', 'urgent'])->count(),
-            'completed_today' => DoctorOrder::query()->where('status', 'completed')->whereDate('completed_at', now()->toDateString())->count(),
+            'pending' => (int) ($agg->pending_count ?? 0),
+            'in_progress' => (int) ($agg->in_progress_count ?? 0),
+            'stat_urgent' => (int) ($agg->stat_urgent_count ?? 0),
+            'completed_today' => (int) ($agg->completed_today_count ?? 0),
         ];
 
-        $patients = Patient::query()->where('is_active', true)->orderBy('name')->limit(500)->get();
+        $patients = Patient::query()
+            ->select(['id', 'name', 'patient_code'])
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->limit(500)
+            ->get();
         $assignableStaff = User::query()
+            ->select(['id', 'name'])
             ->whereIn('role', [UserRole::Nurse->value, UserRole::LabTechnician->value, UserRole::Doctor->value])
             ->where('is_active', true)
             ->orderBy('name')

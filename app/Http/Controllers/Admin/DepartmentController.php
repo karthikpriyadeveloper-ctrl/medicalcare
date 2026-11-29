@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Department;
 use App\Models\Doctor;
 use App\Models\Specialization;
+use App\Support\SchemaMemo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -34,7 +34,7 @@ class DepartmentController extends Controller
             ->orderBy('name')
             ->get();
 
-        $specializations = Schema::hasTable('specializations')
+        $specializations = SchemaMemo::hasTable('specializations')
             ? Specialization::query()->active()->orderBy('name')->get()
             : collect();
 

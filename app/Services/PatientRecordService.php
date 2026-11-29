@@ -7,14 +7,14 @@ use App\Models\Patient;
 use App\Models\PatientVisit;
 use App\Models\User;
 use App\Models\VitalRecord;
+use App\Support\SchemaMemo;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Schema;
 
 class PatientRecordService
 {
     public function findOrCreateFromUser(User $user): ?Patient
     {
-        if (! Schema::hasTable('patients')) {
+        if (! SchemaMemo::hasTable('patients')) {
             return null;
         }
 
@@ -54,7 +54,7 @@ class PatientRecordService
      */
     public function findOrCreateForVisit(array $data, ?User $matchedUser = null): ?Patient
     {
-        if (! Schema::hasTable('patients')) {
+        if (! SchemaMemo::hasTable('patients')) {
             return null;
         }
 

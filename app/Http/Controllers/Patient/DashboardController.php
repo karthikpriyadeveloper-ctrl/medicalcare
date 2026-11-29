@@ -17,31 +17,31 @@ class DashboardController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
+        $today = now()->toDateString();
 
         $upcomingAppointments = $user->appointments()
-            ->with(['doctor', 'service'])
+            ->with(['doctor:id,name,specialization'])
             ->whereIn('status', [AppointmentStatus::Pending->value, AppointmentStatus::Confirmed->value])
-            ->whereDate('appointment_date', '>=', now()->toDateString())
+            ->where('appointment_date', '>=', $today)
             ->orderBy('appointment_date')
             ->orderBy('appointment_time')
             ->limit(5)
             ->get();
 
-        $recentVisits = $this->visitService->getHistoryForUser($user)->take(5);
+        $allVisits = $this->visitService->getHistoryForUser($user);
+        $recentVisits = $allVisits->take(5);
 
         $recentOrders = $user->orders()
-            ->with('items')
             ->latest()
             ->limit(5)
             ->get();
 
         $stats = [
-            'total_appointments' => $user->appointments()->count(),
             'upcoming_appointments' => $user->appointments()
                 ->whereIn('status', [AppointmentStatus::Pending->value, AppointmentStatus::Confirmed->value])
-                ->whereDate('appointment_date', '>=', now()->toDateString())
+                ->where('appointment_date', '>=', $today)
                 ->count(),
-            'clinic_visits' => $this->visitService->getHistoryForUser($user)->count(),
+            'clinic_visits' => $allVisits->count(),
             'total_orders' => $user->orders()->count(),
             'saved_addresses' => $user->addresses()->count(),
         ];

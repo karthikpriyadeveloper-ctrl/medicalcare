@@ -26,7 +26,7 @@ class LaboratoryController extends Controller
 
     public function dashboard(Request $request): View
     {
-        $query = LabOrder::query()->with(['patient', 'doctor', 'orderedBy', 'processedBy', 'items']);
+        $query = LabOrder::query()->with(['patient:id,name,patient_code', 'items:id,lab_order_id,test_name']);
 
         if ($status = trim((string) $request->input('status'))) {
             $query->where('status', $status);
@@ -48,15 +48,36 @@ class LaboratoryController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        $todayStart = now()->startOfDay()->toDateTimeString();
+        $todayEnd = now()->endOfDay()->toDateTimeString();
+
+        $agg = LabOrder::query()
+            ->selectRaw("
+                COALESCE(SUM(CASE WHEN status = 'ordered' THEN 1 ELSE 0 END), 0) AS ordered_count,
+                COALESCE(SUM(CASE WHEN status = 'sample_collected' THEN 1 ELSE 0 END), 0) AS collected_count,
+                COALESCE(SUM(CASE WHEN status = 'in_progress' THEN 1 ELSE 0 END), 0) AS in_progress_count,
+                COALESCE(SUM(CASE WHEN status = 'completed' AND completed_at BETWEEN ? AND ? THEN 1 ELSE 0 END), 0) AS completed_today_count
+            ", [$todayStart, $todayEnd])
+            ->first();
+
         $stats = [
-            'ordered' => LabOrder::query()->where('status', 'ordered')->count(),
-            'sample_collected' => LabOrder::query()->where('status', 'sample_collected')->count(),
-            'in_progress' => LabOrder::query()->where('status', 'in_progress')->count(),
-            'completed_today' => LabOrder::query()->where('status', 'completed')->whereDate('completed_at', now()->toDateString())->count(),
+            'ordered' => (int) ($agg->ordered_count ?? 0),
+            'sample_collected' => (int) ($agg->collected_count ?? 0),
+            'in_progress' => (int) ($agg->in_progress_count ?? 0),
+            'completed_today' => (int) ($agg->completed_today_count ?? 0),
         ];
 
-        $patients = Patient::query()->where('is_active', true)->orderBy('name')->limit(500)->get();
-        $labTests = LabTest::query()->where('is_active', true)->orderBy('name')->get();
+        $patients = Patient::query()
+            ->select(['id', 'name', 'patient_code'])
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->limit(500)
+            ->get();
+        $labTests = LabTest::query()
+            ->select(['id', 'name', 'price'])
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
 
         return view('lab.dashboard', compact('orders', 'stats', 'patients', 'labTests'));
     }

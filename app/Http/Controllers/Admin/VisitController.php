@@ -13,6 +13,7 @@ use App\Models\Service;
 use App\Services\ClinicVisitService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -28,17 +29,20 @@ class VisitController extends Controller
     public function queue(Request $request): View
     {
         $selectedDate = $request->string('date')->toString() ?: now()->toDateString();
+        $nextDay = Carbon::parse($selectedDate)->addDay()->toDateString();
 
         $visits = PatientVisit::query()
-            ->with(['doctor', 'service', 'prescriptions'])
-            ->whereDate('visit_date', $selectedDate)
+            ->with(['doctor:id,name,specialization', 'nurse:id,name', 'service:id,title', 'prescriptions'])
+            ->where('visit_date', '>=', $selectedDate)
+            ->where('visit_date', '<', $nextDay)
             ->orderByRaw("CASE queue_status WHEN 'in_consultation' THEN 1 WHEN 'sent_to_doctor' THEN 2 WHEN 'waiting' THEN 3 WHEN 'nurse_action' THEN 4 WHEN 'completed' THEN 5 ELSE 6 END")
             ->orderBy('token_number')
             ->get();
 
         $pendingAppointments = Appointment::query()
-            ->with(['doctor', 'service'])
-            ->whereDate('appointment_date', $selectedDate)
+            ->with(['doctor:id,name', 'service:id,title'])
+            ->where('appointment_date', '>=', $selectedDate)
+            ->where('appointment_date', '<', $nextDay)
             ->whereIn('status', [AppointmentStatus::Pending->value, AppointmentStatus::Confirmed->value])
             ->whereDoesntHave('visit')
             ->orderBy('appointment_time')
@@ -111,7 +115,7 @@ class VisitController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = PatientVisit::query()->with(['doctor', 'service', 'prescriptions']);
+        $query = PatientVisit::query()->with(['doctor:id,name', 'service:id,title'])->withCount('prescriptions');
 
         if ($search = trim((string) $request->input('search'))) {
             $query->where(function ($q) use ($search): void {
@@ -127,7 +131,8 @@ class VisitController extends Controller
         }
 
         if ($date = $request->input('date')) {
-            $query->whereDate('visit_date', $date);
+            $query->where('visit_date', '>=', $date)
+                ->where('visit_date', '<', Carbon::parse((string) $date)->addDay()->toDateString());
         }
 
         $visits = $query->latest('visit_date')->latest('id')->paginate(12)->withQueryString();
@@ -140,11 +145,15 @@ class VisitController extends Controller
      */
     public function show(PatientVisit $visit): View
     {
-        $visit->load(['doctor', 'service', 'prescriptions', 'user', 'appointment']);
+        $visit->load(['doctor', 'nurse', 'service', 'prescriptions', 'user', 'appointment']);
         $previousVisits = $this->visitService->getPreviousVisits($visit);
-        $doctors = Doctor::query()->active()->orderBy('name')->get();
-        $services = Service::query()->active()->orderBy('title')->get();
-        $clinicMedicines = PharmacyMedicine::query()->where('is_active', true)->orderBy('name')->get();
+        $doctors = Doctor::query()->active()->select(['id', 'name', 'specialization'])->orderBy('name')->get();
+        $services = Service::query()->active()->select(['id', 'title', 'price'])->orderBy('title')->get();
+        $clinicMedicines = PharmacyMedicine::query()
+            ->select(['id', 'name', 'category', 'strength', 'default_dosage', 'default_timing', 'default_duration', 'unit_price'])
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
 
         return view('admin.visits.show', compact('visit', 'previousVisits', 'doctors', 'services', 'clinicMedicines'));
     }

@@ -30,7 +30,7 @@
                 @endcan
             @endif
             @if($labOrder->report_path)
-                <a href="{{ route('lab.orders.report', $labOrder) }}" class="btn btn-sm btn-success"><i class="bi bi-lock-fill me-1"></i> Download Private Report</a>
+                <a href="{{ route('lab.orders.report', $labOrder) }}" data-no-loader class="btn btn-sm btn-success"><i class="bi bi-lock-fill me-1"></i> Download Private Report</a>
             @endif
             <a href="{{ route('lab.dashboard') }}" class="btn btn-sm btn-outline-secondary">Back to Lab Queue</a>
         </div>

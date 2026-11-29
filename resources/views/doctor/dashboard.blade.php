@@ -104,6 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setBadge(lastCount);
 
     setInterval(async () => {
+        if (document.hidden) return;
         try {
             const res = await fetch(pollUrl, { headers: { 'Accept': 'application/json' } });
             if (!res.ok) return;

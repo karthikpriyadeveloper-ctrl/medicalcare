@@ -23,8 +23,11 @@ class PharmacyController extends Controller
 
     public function dashboard(): View
     {
+        $today = now()->toDateString();
+        $next31DaysExclusive = now()->addDays(31)->toDateString();
+
         $medicines = PharmacyMedicine::query()
-            ->with(['batches', 'supplier'])
+            ->with(['batches'])
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
@@ -32,22 +35,22 @@ class PharmacyController extends Controller
         $lowStockMedicines = $medicines->filter(fn (PharmacyMedicine $m): bool => $m->isLowStock())->values();
 
         $expiringBatches = PharmacyBatch::query()
-            ->with('medicine')
+            ->with('medicine:id,name')
             ->where('quantity_available', '>', 0)
-            ->whereDate('expiry_date', '>=', now()->toDateString())
-            ->whereDate('expiry_date', '<=', now()->addDays(30)->toDateString())
+            ->where('expiry_date', '>=', $today)
+            ->where('expiry_date', '<', $next31DaysExclusive)
             ->orderBy('expiry_date')
             ->get();
 
         $pendingPrescriptions = VisitPrescription::query()
-            ->with(['visit.doctor', 'visit.patient'])
+            ->with(['visit:id,visit_number,patient_name'])
             ->whereColumn('dispensed_quantity', '<', 'quantity')
             ->latest('id')
             ->limit(25)
             ->get();
 
         $recentDispensations = PrescriptionDispensation::query()
-            ->with(['medicine', 'batch', 'dispensedBy', 'visit'])
+            ->with(['medicine:id,name', 'batch:id,batch_number', 'dispensedBy:id,name'])
             ->latest('dispensed_at')
             ->limit(15)
             ->get();
@@ -71,7 +74,7 @@ class PharmacyController extends Controller
 
     public function inventory(Request $request): View
     {
-        $query = PharmacyMedicine::query()->with(['batches.supplier', 'supplier']);
+        $query = PharmacyMedicine::query()->with(['batches', 'supplier:id,name,is_active']);
 
         if ($search = trim((string) $request->input('search'))) {
             $query->where(function ($q) use ($search): void {

@@ -184,7 +184,7 @@
                         <div class="d-flex justify-content-between align-items-center small">
                             <span class="text-muted">By {{ $record->doctor?->name ?? $record->creator?->name ?? 'Clinician' }}</span>
                             @if($record->attachment_path)
-                                <a href="{{ route('clinic.medical-records.attachment', $record) }}" class="btn btn-sm btn-outline-primary py-0 px-2">
+                                <a href="{{ route('clinic.medical-records.attachment', $record) }}" data-no-loader class="btn btn-sm btn-outline-primary py-0 px-2">
                                     <i class="bi bi-lock-fill me-1"></i> Download Private File
                                 </a>
                             @endif
@@ -308,7 +308,7 @@
                     <div class="d-flex gap-1">
                         <a href="{{ route('lab.orders.show', $lOrder) }}" class="btn btn-sm btn-outline-primary py-0 px-2">View</a>
                         @if($lOrder->report_path)
-                            <a href="{{ route('lab.orders.report', $lOrder) }}" class="btn btn-sm btn-success py-0 px-2"><i class="bi bi-download"></i></a>
+                            <a href="{{ route('lab.orders.report', $lOrder) }}" data-no-loader class="btn btn-sm btn-success py-0 px-2"><i class="bi bi-download"></i></a>
                         @endif
                     </div>
                 </div>

@@ -7,10 +7,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Department;
 use App\Models\Service;
 use App\Models\Specialization;
+use App\Support\SchemaMemo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -109,11 +109,11 @@ class ServiceController extends Controller
      */
     private function departmentOptions(): array
     {
-        $departments = Schema::hasTable('departments')
+        $departments = SchemaMemo::hasTable('departments')
             ? Department::query()->where('is_active', true)->orderBy('name')->get()
             : collect();
 
-        $specializations = Schema::hasTable('specializations')
+        $specializations = SchemaMemo::hasTable('specializations')
             ? Specialization::query()->active()->orderBy('name')->get()
             : collect();
 

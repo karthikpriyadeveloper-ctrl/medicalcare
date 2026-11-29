@@ -66,9 +66,9 @@
                         </td>
                         <td class="small" style="max-width: 240px;">
                             <div class="text-dark">{{ Str::limit($visit->diagnosis ?: $visit->chief_complaint ?: '-', 65) }}</div>
-                            @if($visit->prescriptions->isNotEmpty())
+                            @if(($visit->prescriptions_count ?? 0) > 0)
                                 <span class="badge bg-primary-subtle text-primary-emphasis mt-1">
-                                    {{ $visit->prescriptions->count() }} Prescribed Tablet(s)
+                                    {{ $visit->prescriptions_count }} Prescribed Tablet(s)
                                 </span>
                             @endif
                         </td>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medicare-clinic-v1';
+const CACHE_NAME = 'medicare-clinic-v2';
 const STATIC_ASSETS = [
     '/css/medicare.css',
     '/js/medicare.js',
@@ -29,6 +29,20 @@ self.addEventListener('fetch', (event) => {
 
     const url = new URL(event.request.url);
     if (url.origin !== self.location.origin || !STATIC_ASSETS.includes(url.pathname)) {
+        return;
+    }
+
+    // Network-first for CSS/JS so UI updates always load immediately when online
+    if (url.pathname.endsWith('.css') || url.pathname.endsWith('.js')) {
+        event.respondWith(
+            fetch(event.request)
+                .then((networkResponse) => {
+                    const copy = networkResponse.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+                    return networkResponse;
+                })
+                .catch(() => caches.match(event.request))
+        );
         return;
     }
 

@@ -8,10 +8,10 @@ use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\Patient;
 use App\Models\PatientVisit;
-use App\Models\Service;
 use App\Services\ClinicVisitService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -23,37 +23,33 @@ class DashboardController extends Controller
     public function index(Request $request): View
     {
         $selectedDate = $request->string('date')->toString() ?: now()->toDateString();
+        $nextDay = Carbon::parse($selectedDate)->addDay()->toDateString();
 
         $todayAppointments = Appointment::query()
-            ->with(['doctor', 'service', 'visit'])
-            ->whereDate('appointment_date', $selectedDate)
+            ->with(['doctor:id,name', 'visit:id,appointment_id,token_number'])
+            ->where('appointment_date', '>=', $selectedDate)
+            ->where('appointment_date', '<', $nextDay)
             ->orderBy('appointment_time')
             ->get();
 
-        $todayVisits = PatientVisit::query()
-            ->with(['doctor', 'nurse', 'patient'])
-            ->whereDate('visit_date', $selectedDate)
-            ->orderBy('token_number')
-            ->get();
+        $todayTokensCount = PatientVisit::query()
+            ->where('visit_date', '>=', $selectedDate)
+            ->where('visit_date', '<', $nextDay)
+            ->count();
 
-        $recentPatients = Patient::query()->latest()->limit(8)->get();
-        $doctors = Doctor::query()->active()->orderBy('name')->get();
-        $services = Service::query()->active()->orderBy('title')->get();
+        $doctors = Doctor::query()->active()->select(['id', 'name', 'specialization'])->orderBy('name')->get();
 
         $stats = [
             'today_appointments' => $todayAppointments->count(),
             'pending_checkins' => $todayAppointments->filter(fn (Appointment $a): bool => ! $a->visit && in_array($a->status, [AppointmentStatus::Pending, AppointmentStatus::Confirmed], true))->count(),
-            'today_tokens' => $todayVisits->count(),
+            'today_tokens' => $todayTokensCount,
             'total_patients' => Patient::query()->count(),
         ];
 
         return view('reception.dashboard', compact(
             'selectedDate',
             'todayAppointments',
-            'todayVisits',
-            'recentPatients',
             'doctors',
-            'services',
             'stats'
         ));
     }

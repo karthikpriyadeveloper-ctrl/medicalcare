@@ -22,7 +22,7 @@ class BillingController extends Controller
 
     public function dashboard(Request $request): View
     {
-        $query = ClinicInvoice::query()->with(['patient', 'creator']);
+        $query = ClinicInvoice::query()->with(['patient:id,name,patient_code']);
 
         if ($status = trim((string) $request->input('status'))) {
             $query->where('status', $status);
@@ -40,19 +40,31 @@ class BillingController extends Controller
 
         $invoices = $query->latest('issue_date')->latest('id')->paginate(15)->withQueryString();
 
-        $totalInvoiced = (float) ClinicInvoice::query()->where('status', '!=', 'void')->sum('total_amount');
-        $totalPaid = (float) ClinicInvoice::query()->where('status', '!=', 'void')->sum('paid_amount');
-        $totalRefunded = (float) ClinicInvoice::query()->where('status', '!=', 'void')->sum('refunded_amount');
-        $totalBalance = (float) ClinicInvoice::query()->whereIn('status', ['unpaid', 'partial'])->sum('balance_due');
+        $agg = ClinicInvoice::query()
+            ->selectRaw("
+                COALESCE(SUM(CASE WHEN status != 'void' THEN total_amount ELSE 0 END), 0) AS total_invoiced,
+                COALESCE(SUM(CASE WHEN status != 'void' THEN paid_amount ELSE 0 END), 0) AS total_paid,
+                COALESCE(SUM(CASE WHEN status != 'void' THEN refunded_amount ELSE 0 END), 0) AS total_refunded,
+                COALESCE(SUM(CASE WHEN status IN ('unpaid', 'partial') THEN balance_due ELSE 0 END), 0) AS total_balance
+            ")
+            ->first();
+
+        $totalPaid = (float) ($agg->total_paid ?? 0);
+        $totalRefunded = (float) ($agg->total_refunded ?? 0);
 
         $stats = [
-            'total_invoiced' => $totalInvoiced,
+            'total_invoiced' => (float) ($agg->total_invoiced ?? 0),
             'net_collected' => max(0.0, $totalPaid - $totalRefunded),
-            'outstanding_due' => $totalBalance,
+            'outstanding_due' => (float) ($agg->total_balance ?? 0),
             'total_refunded' => $totalRefunded,
         ];
 
-        $patients = Patient::query()->where('is_active', true)->orderBy('name')->limit(500)->get();
+        $patients = Patient::query()
+            ->select(['id', 'name', 'patient_code'])
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->limit(500)
+            ->get();
         $defaultTaxRate = (float) ClinicSetting::getValue('tax_rate', 5);
 
         return view('billing.dashboard', compact('invoices', 'stats', 'patients', 'defaultTaxRate'));

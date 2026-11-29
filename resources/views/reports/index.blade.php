@@ -22,11 +22,11 @@
         </div>
         @can('reports.export')
         <div class="col-md-4 d-flex gap-1 justify-content-end flex-wrap">
-            <a href="{{ route('reports.export', ['dataset' => 'invoices', 'from' => $from, 'to' => $to]) }}" class="btn btn-sm btn-outline-success"><i class="bi bi-download me-1"></i>Invoices CSV</a>
-            <a href="{{ route('reports.export', ['dataset' => 'visits', 'from' => $from, 'to' => $to]) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-download me-1"></i>Visits CSV</a>
-            <a href="{{ route('reports.export', ['dataset' => 'pharmacy', 'from' => $from, 'to' => $to]) }}" class="btn btn-sm btn-outline-warning"><i class="bi bi-download me-1"></i>Pharmacy CSV</a>
-            <a href="{{ route('reports.export', ['dataset' => 'lab', 'from' => $from, 'to' => $to]) }}" class="btn btn-sm btn-outline-info"><i class="bi bi-download me-1"></i>Lab CSV</a>
-            <a href="{{ route('reports.export', ['dataset' => 'expenses', 'from' => $from, 'to' => $to]) }}" class="btn btn-sm btn-outline-danger"><i class="bi bi-download me-1"></i>Expenses CSV</a>
+            <a href="{{ route('reports.export', ['dataset' => 'invoices', 'from' => $from, 'to' => $to]) }}" data-no-loader class="btn btn-sm btn-outline-success"><i class="bi bi-download me-1"></i>Invoices CSV</a>
+            <a href="{{ route('reports.export', ['dataset' => 'visits', 'from' => $from, 'to' => $to]) }}" data-no-loader class="btn btn-sm btn-outline-primary"><i class="bi bi-download me-1"></i>Visits CSV</a>
+            <a href="{{ route('reports.export', ['dataset' => 'pharmacy', 'from' => $from, 'to' => $to]) }}" data-no-loader class="btn btn-sm btn-outline-warning"><i class="bi bi-download me-1"></i>Pharmacy CSV</a>
+            <a href="{{ route('reports.export', ['dataset' => 'lab', 'from' => $from, 'to' => $to]) }}" data-no-loader class="btn btn-sm btn-outline-info"><i class="bi bi-download me-1"></i>Lab CSV</a>
+            <a href="{{ route('reports.export', ['dataset' => 'expenses', 'from' => $from, 'to' => $to]) }}" data-no-loader class="btn btn-sm btn-outline-danger"><i class="bi bi-download me-1"></i>Expenses CSV</a>
         </div>
         @endcan
     </form>

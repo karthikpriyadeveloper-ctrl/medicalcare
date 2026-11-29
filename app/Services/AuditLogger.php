@@ -4,9 +4,9 @@ namespace App\Services;
 
 use App\Enums\UserRole;
 use App\Models\AuditLog;
+use App\Support\SchemaMemo;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class AuditLogger
@@ -38,7 +38,7 @@ class AuditLogger
         ?array $newValues = null,
     ): ?AuditLog {
         try {
-            if (! Schema::hasTable('audit_logs')) {
+            if (! SchemaMemo::hasTable('audit_logs')) {
                 return null;
             }
 

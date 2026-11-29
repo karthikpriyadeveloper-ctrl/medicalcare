@@ -42,7 +42,7 @@
                 @endif
             </div>
             @if($order->prescription_file)
-                <a href="{{ route('patient.orders.prescription', $order) }}" class="btn btn-sm btn-outline-dark">
+                <a href="{{ route('patient.orders.prescription', $order) }}" data-no-loader class="btn btn-sm btn-outline-dark">
                     <i class="bi bi-download me-1"></i> Download Uploaded Rx
                 </a>
             @endif

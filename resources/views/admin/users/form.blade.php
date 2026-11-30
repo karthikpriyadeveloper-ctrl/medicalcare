@@ -117,13 +117,12 @@
                         <label class="form-label fw-semibold">
                             Password {!! $user->exists ? '<span class="text-muted small">(Leave blank to keep current)</span>' : '<span class="text-danger">*</span>' !!}
                         </label>
-                        <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" {{ $user->exists ? '' : 'required' }}>
-                        @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <x-password-input name="password" autocomplete="new-password" :required="! $user->exists" />
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Confirm Password</label>
-                        <input type="password" name="password_confirmation" class="form-control" {{ $user->exists ? '' : 'required' }}>
+                        <x-password-input name="password_confirmation" autocomplete="new-password" :required="! $user->exists" :show-error="false" />
                     </div>
                 </div>
 

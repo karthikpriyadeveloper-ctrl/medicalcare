@@ -14,7 +14,11 @@
         <div class="row g-4">
             <div class="col-lg-4">
                 <div class="mc-card overflow-hidden">
-                    <img src="{{ $doctor->image_url }}" alt="{{ $doctor->name }}" class="w-100" style="height: 320px; object-fit: cover;">
+                    <img src="{{ $doctor->image_url }}"
+                         alt="{{ $doctor->name }}"
+                         onerror="this.onerror=null;this.src='{{ asset('images/doctor-placeholder.svg') }}';"
+                         class="w-100"
+                         style="height: 320px; object-fit: cover;">
                     <div class="p-4">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2">{{ $doctor->specialization }}</span>

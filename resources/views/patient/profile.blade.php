@@ -68,17 +68,15 @@
                 @method('PUT')
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Current Password</label>
-                    <input type="password" name="current_password" class="form-control @error('current_password') is-invalid @enderror" required>
-                    @error('current_password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    <x-password-input name="current_password" autocomplete="current-password" :required="true" />
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-semibold">New Password</label>
-                    <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" required>
-                    @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    <x-password-input name="password" autocomplete="new-password" :required="true" />
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Confirm New Password</label>
-                    <input type="password" name="password_confirmation" class="form-control" required>
+                    <x-password-input name="password_confirmation" autocomplete="new-password" :required="true" :show-error="false" />
                 </div>
                 <button type="submit" class="btn btn-outline-primary w-100 fw-semibold">Update Password</button>
             </form>

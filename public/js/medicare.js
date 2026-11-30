@@ -552,5 +552,112 @@
                 });
             });
         });
+
+        // Accessible Password Show / Hide Toggle (works across all forms without submitting)
+        document.addEventListener('click', (event) => {
+            const toggleBtn = event.target.closest('[data-mc-password-toggle]');
+            if (!toggleBtn) {
+                return;
+            }
+            event.preventDefault();
+
+            const targetId = toggleBtn.dataset.targetId;
+            const input = (targetId && document.getElementById(targetId))
+                || toggleBtn.closest('.mc-password-field')?.querySelector('input');
+
+            if (!input) {
+                return;
+            }
+
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+
+            const icon = toggleBtn.querySelector('i');
+            if (icon) {
+                icon.classList.toggle('bi-eye', !isHidden);
+                icon.classList.toggle('bi-eye-slash', isHidden);
+            }
+
+            toggleBtn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+            toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+            toggleBtn.setAttribute('title', isHidden ? 'Hide password' : 'Show password');
+        });
+
+        // Light / Dark / System Theme Switcher with Clinic-Scoped Local & Server Persistence
+        const themeStorageKey = document.querySelector('meta[name="mc-theme-storage-key"]')?.content || 'mc_theme_mode_default';
+        const themeEndpoint = document.querySelector('meta[name="mc-theme-endpoint"]')?.content || '';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        const mediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+        const updateThemeSwitchersUI = (mode) => {
+            const iconClass = mode === 'dark'
+                ? 'bi-moon-stars-fill'
+                : (mode === 'system' ? 'bi-circle-half' : 'bi-sun-fill');
+            const labelText = mode === 'dark' ? 'Dark' : (mode === 'system' ? 'System' : 'Light');
+
+            document.querySelectorAll('[data-mc-theme-switcher]').forEach((wrap) => {
+                const iconEl = wrap.querySelector('[data-mc-theme-icon]');
+                const labelEl = wrap.querySelector('[data-mc-theme-label]');
+                if (iconEl) {
+                    iconEl.className = `bi ${iconClass}`;
+                }
+                if (labelEl) {
+                    labelEl.textContent = labelText;
+                }
+                wrap.querySelectorAll('[data-mc-check]').forEach((chk) => {
+                    chk.classList.toggle('d-none', chk.dataset.mcCheck !== mode);
+                });
+            });
+        };
+
+        const applyThemeMode = (mode, persist = false) => {
+            const normalized = ['light', 'dark', 'system'].includes(mode) ? mode : 'light';
+            const resolved = normalized === 'system'
+                ? (mediaQuery && mediaQuery.matches ? 'dark' : 'light')
+                : normalized;
+
+            document.documentElement.setAttribute('data-theme', resolved);
+            document.documentElement.setAttribute('data-bs-theme', resolved);
+            document.documentElement.setAttribute('data-theme-mode', normalized);
+            updateThemeSwitchersUI(normalized);
+
+            if (persist) {
+                try {
+                    window.localStorage.setItem(themeStorageKey, normalized);
+                } catch (e) {}
+
+                if (themeEndpoint) {
+                    fetch(themeEndpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                        body: JSON.stringify({ mode: normalized }),
+                        credentials: 'same-origin',
+                    }).catch(() => {});
+                }
+            }
+        };
+
+        updateThemeSwitchersUI(document.documentElement.getAttribute('data-theme-mode') || 'light');
+
+        document.addEventListener('click', (event) => {
+            const btn = event.target.closest('[data-mc-set-theme]');
+            if (!btn) {
+                return;
+            }
+            event.preventDefault();
+            applyThemeMode(btn.dataset.mcSetTheme || 'light', true);
+        });
+
+        if (mediaQuery && typeof mediaQuery.addEventListener === 'function') {
+            mediaQuery.addEventListener('change', () => {
+                if ((document.documentElement.getAttribute('data-theme-mode') || 'light') === 'system') {
+                    applyThemeMode('system', false);
+                }
+            });
+        }
     });
 })();

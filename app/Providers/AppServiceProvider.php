@@ -25,6 +25,7 @@ use App\Policies\PatientVisitPolicy;
 use App\Policies\UserPolicy;
 use App\Services\CartService;
 use App\Services\RbacService;
+use App\Services\ThemeService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -84,7 +85,23 @@ class AppServiceProvider extends ServiceProvider
                 $request->attributes->set('_mc_clinic_settings', WebsiteSetting::allAsMap());
             }
 
-            $view->with('clinicSettings', $request->attributes->get('_mc_clinic_settings', []));
+            $clinicSettings = $request->attributes->get('_mc_clinic_settings', []);
+
+            if (! $request->attributes->has('_mc_clinic_theme')) {
+                $request->attributes->set('_mc_clinic_theme', ThemeService::resolveClinicTheme($clinicSettings));
+            }
+
+            if (! $request->attributes->has('_mc_user_theme_mode')) {
+                $cookieMode = $request->cookie(ThemeService::cookieName());
+                $request->attributes->set(
+                    '_mc_user_theme_mode',
+                    ThemeService::resolveUserMode($request->user(), is_string($cookieMode) ? $cookieMode : null, $clinicSettings)
+                );
+            }
+
+            $view->with('clinicSettings', $clinicSettings);
+            $view->with('clinicTheme', $request->attributes->get('_mc_clinic_theme', []));
+            $view->with('activeThemeMode', $request->attributes->get('_mc_user_theme_mode', ThemeService::DEFAULT_MODE));
         });
 
         View::composer(['shop.*'], function ($view): void {

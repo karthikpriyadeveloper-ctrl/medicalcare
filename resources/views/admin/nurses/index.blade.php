@@ -102,7 +102,7 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label small fw-semibold">Login Password <span class="text-danger">*</span></label>
-                    <input type="password" name="password" class="form-control" minlength="6" required>
+                    <x-password-input name="password" minlength="6" autocomplete="new-password" :required="true" />
                 </div>
                 <button type="submit" class="btn mc-btn-primary w-100">Add Nurse</button>
             </form>

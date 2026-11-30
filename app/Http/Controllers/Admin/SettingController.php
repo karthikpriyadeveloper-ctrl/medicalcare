@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ClinicSetting;
 use App\Models\WebsiteSetting;
+use App\Services\ThemeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -24,27 +26,48 @@ class SettingController extends Controller
         'tax_rate',
     ];
 
+    /**
+     * @var list<string>
+     */
+    private const DEDICATED_UI_KEYS = [
+        'clinic_logo',
+        'theme_primary_color',
+        'theme_secondary_color',
+        'theme_preset',
+        'theme_mode',
+    ];
+
     private const MAX_LOGO_DATA_URI_BYTES = 55000;
 
     public function index(): View
     {
         $settings = WebsiteSetting::query()
-            ->where('key', '!=', 'clinic_logo')
+            ->whereNotIn('key', self::DEDICATED_UI_KEYS)
             ->orderBy('group')
             ->orderBy('id')
             ->get()
             ->groupBy('group');
 
         $clinicSettingsGroups = ClinicSetting::query()
-            ->where('key', '!=', 'clinic_logo')
+            ->whereNotIn('key', self::DEDICATED_UI_KEYS)
             ->orderBy('group')
             ->orderBy('id')
             ->get()
             ->groupBy('group');
 
         $currentLogo = WebsiteSetting::getValue('clinic_logo') ?: ClinicSetting::getValue('clinic_logo');
+        $themeConfig = ThemeService::resolveClinicTheme();
+        $themeSwatches = ThemeService::colorSwatches();
+        $themePresets = ThemeService::presets();
 
-        return view('admin.settings.index', compact('settings', 'clinicSettingsGroups', 'currentLogo'));
+        return view('admin.settings.index', compact(
+            'settings',
+            'clinicSettingsGroups',
+            'currentLogo',
+            'themeConfig',
+            'themeSwatches',
+            'themePresets'
+        ));
     }
 
     public function update(Request $request): RedirectResponse
@@ -52,6 +75,10 @@ class SettingController extends Controller
         $validated = $request->validate([
             'clinic_logo' => ['nullable', 'file', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
             'remove_clinic_logo' => ['nullable', 'boolean'],
+            'theme_primary_color' => ['nullable', 'string', 'regex:/^#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/'],
+            'theme_secondary_color' => ['nullable', 'string', 'regex:/^#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/'],
+            'theme_preset' => ['nullable', 'string', 'max:60'],
+            'theme_mode' => ['nullable', 'string', Rule::in(ThemeService::VALID_MODES)],
             'settings' => ['nullable', 'array'],
             'settings.*' => ['nullable', 'string', 'max:2000'],
             'clinic_settings' => ['nullable', 'array'],
@@ -88,12 +115,65 @@ class SettingController extends Controller
             ClinicSetting::query()->where('key', 'clinic_logo')->update(['value' => null]);
         }
 
+        $themeUpdates = [];
+        if (isset($validated['theme_primary_color'])) {
+            $themeUpdates['theme_primary_color'] = [
+                'value' => ThemeService::sanitizeHex($validated['theme_primary_color'], ThemeService::DEFAULT_PRIMARY),
+                'label' => 'Primary Theme Color',
+                'type' => 'color',
+            ];
+        }
+        if (isset($validated['theme_secondary_color'])) {
+            $themeUpdates['theme_secondary_color'] = [
+                'value' => ThemeService::sanitizeHex($validated['theme_secondary_color'], ThemeService::DEFAULT_SECONDARY),
+                'label' => 'Secondary Theme Color',
+                'type' => 'color',
+            ];
+        }
+        if (isset($validated['theme_preset'])) {
+            $themeUpdates['theme_preset'] = [
+                'value' => trim((string) $validated['theme_preset']) ?: 'custom',
+                'label' => 'Theme Color Palette',
+                'type' => 'text',
+            ];
+        }
+        if (isset($validated['theme_mode'])) {
+            $themeUpdates['theme_mode'] = [
+                'value' => ThemeService::sanitizeMode($validated['theme_mode'], ThemeService::DEFAULT_MODE),
+                'label' => 'Default Appearance Mode',
+                'type' => 'text',
+            ];
+        }
+
+        foreach ($themeUpdates as $key => $meta) {
+            ClinicSetting::query()->updateOrCreate(
+                ['key' => $key],
+                [
+                    'value' => $meta['value'],
+                    'group' => 'theme',
+                    'label' => $meta['label'],
+                    'type' => $meta['type'],
+                    'is_secret' => false,
+                ]
+            );
+
+            WebsiteSetting::query()->updateOrCreate(
+                ['key' => $key],
+                [
+                    'value' => $meta['value'],
+                    'group' => 'theme',
+                    'label' => $meta['label'],
+                    'type' => $meta['type'],
+                ]
+            );
+        }
+
         $websiteSettingsByKey = WebsiteSetting::query()
-            ->where('key', '!=', 'clinic_logo')
+            ->whereNotIn('key', self::DEDICATED_UI_KEYS)
             ->get()
             ->keyBy('key');
         $clinicSettingsByKey = ClinicSetting::query()
-            ->where('key', '!=', 'clinic_logo')
+            ->whereNotIn('key', self::DEDICATED_UI_KEYS)
             ->get()
             ->keyBy('key');
         $explicitlyChangedWebsiteKeys = [];

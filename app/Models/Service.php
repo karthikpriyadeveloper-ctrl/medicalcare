@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\MediaStorageService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -51,14 +52,6 @@ class Service extends Model
 
     public function getImageUrlAttribute(): string
     {
-        if ($this->image) {
-            if (str_starts_with($this->image, 'http')) {
-                return $this->image;
-            }
-
-            return asset('storage/' . $this->image);
-        }
-
-        return asset('images/service-placeholder.svg');
+        return MediaStorageService::resolveUrl($this->image, 'images/service-placeholder.svg');
     }
 }

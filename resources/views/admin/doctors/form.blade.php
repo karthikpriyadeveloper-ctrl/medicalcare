@@ -100,8 +100,7 @@
                         @if(! $doctor->user_id)
                             <div class="col-md-6">
                                 <label class="form-label small mb-1">Or Create New Login Password (requires Email above)</label>
-                                <input type="password" name="login_password" class="form-control form-control-sm @error('login_password') is-invalid @enderror" minlength="8" placeholder="Min 8 chars (optional)">
-                                @error('login_password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                <x-password-input name="login_password" size="sm" minlength="8" autocomplete="new-password" placeholder="Min 8 chars (optional)" />
                             </div>
                         @endif
                     </div>
@@ -115,14 +114,17 @@
             </div>
             <div class="col-md-6">
                 <label class="form-label fw-semibold">Profile Image</label>
-                <input type="file" name="profile_image" accept="image/*" class="form-control @error('profile_image') is-invalid @enderror">
+                <input type="file" name="profile_image" id="doctorProfileImageInput" accept="image/jpeg,image/png,image/webp" class="form-control @error('profile_image') is-invalid @enderror">
                 @error('profile_image') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                @if($doctor->exists && $doctor->profile_image)
-                    <div class="mt-2 d-flex align-items-center gap-2">
-                        <img src="{{ $doctor->image_url }}" alt="{{ $doctor->name }}" style="width: 48px; height: 48px; object-fit: cover;" class="rounded-circle border">
-                        <span class="small text-muted">Current profile photo</span>
-                    </div>
-                @endif
+                <div class="mt-2 d-flex align-items-center gap-2">
+                    <img id="doctorProfileImagePreview"
+                         src="{{ $doctor->image_url }}"
+                         alt="{{ $doctor->name ?: 'Doctor preview' }}"
+                         onerror="this.onerror=null;this.src='{{ asset('images/doctor-placeholder.svg') }}';"
+                         style="width: 52px; height: 52px; object-fit: cover;"
+                         class="rounded-circle border flex-shrink-0">
+                    <span class="small text-muted">{{ $doctor->exists && $doctor->profile_image ? 'Current saved photo (stored persistently in database)' : 'Upload a JPG, PNG, or WebP portrait (max 3 MB)' }}</span>
+                </div>
             </div>
 
             <div class="col-md-4">
@@ -182,3 +184,25 @@
     </form>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const input = document.getElementById('doctorProfileImageInput');
+    const preview = document.getElementById('doctorProfileImagePreview');
+    if (input && preview) {
+        input.addEventListener('change', () => {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                if (e.target?.result) {
+                    preview.src = e.target.result;
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+});
+</script>
+@endpush

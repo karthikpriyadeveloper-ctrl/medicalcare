@@ -81,19 +81,19 @@
                 <input type="hidden" name="visit_date" value="{{ $selectedDate }}">
 
                 <div class="row g-2 mb-2">
-                    <div class="col-6">
+                    <div class="col-12 col-sm-6">
                         <label class="form-label small fw-semibold mb-1">Phone Number <span class="text-danger">*</span></label>
                         <input type="tel" name="patient_phone" value="{{ old('patient_phone') }}" class="form-control" placeholder="9820020002" required>
                     </div>
-                    <div class="col-6">
+                    <div class="col-12 col-sm-6">
                         <label class="form-label small fw-semibold mb-1">Patient Name <span class="text-danger">*</span></label>
                         <input type="text" name="patient_name" value="{{ old('patient_name') }}" class="form-control" placeholder="Full Name" required>
                     </div>
-                    <div class="col-4">
+                    <div class="col-6 col-sm-4">
                         <label class="form-label small fw-semibold mb-1">Age</label>
                         <input type="number" name="patient_age" min="0" max="120" value="{{ old('patient_age') }}" class="form-control" placeholder="Years">
                     </div>
-                    <div class="col-4">
+                    <div class="col-6 col-sm-4">
                         <label class="form-label small fw-semibold mb-1">Gender</label>
                         <select name="patient_gender" class="form-select">
                             <option value="">Select</option>
@@ -102,7 +102,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-4">
+                    <div class="col-12 col-sm-4">
                         <label class="form-label small fw-semibold mb-1">Doctor <span class="text-danger">*</span></label>
                         <select name="doctor_id" class="form-select" required>
                             <option value="">-- Select Doctor --</option>

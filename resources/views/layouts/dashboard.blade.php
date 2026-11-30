@@ -4,7 +4,7 @@
 <div class="container py-4">
     <div class="row g-4">
         <div class="col-lg-3">
-            <div class="mc-card mc-sidebar-admin p-3 sticky-top" style="top: 84px;">
+            <div class="mc-card mc-sidebar-admin p-3 sticky-lg-top" style="top: 84px;">
                 <div class="d-flex align-items-center gap-3 p-2 mb-3 border-bottom border-secondary border-opacity-25 pb-3">
                     <span class="mc-brand-icon rounded-circle" style="width: 44px; height: 44px;">
                         <i class="bi bi-person-heart"></i>

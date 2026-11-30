@@ -41,6 +41,7 @@ class User extends Authenticatable
         'avatar',
         'emergency_contact',
         'is_active',
+        'theme_preference',
     ];
 
     protected static function booted(): void

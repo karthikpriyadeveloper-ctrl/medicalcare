@@ -31,11 +31,17 @@
 
                     <div class="mb-3">
                         <div class="d-flex justify-content-between align-items-center">
-                            <label class="form-label fw-semibold">Password</label>
+                            <label for="loginPassword" class="form-label fw-semibold">Password</label>
                             <a href="{{ route('password.request') }}" class="small text-decoration-none">Forgot Password?</a>
                         </div>
-                        <input type="password" name="password" id="loginPassword" class="form-control form-control-lg @error('password') is-invalid @enderror" required>
-                        @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        <x-password-input
+                            name="password"
+                            id="loginPassword"
+                            size="lg"
+                            autocomplete="current-password"
+                            placeholder="Enter your password"
+                            :required="true"
+                        />
                     </div>
 
                     <div class="form-check mb-4">

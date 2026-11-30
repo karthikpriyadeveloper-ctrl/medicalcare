@@ -135,7 +135,7 @@
                 </div>
 
                 <div class="col-lg-4">
-                    <div class="mc-card p-4 sticky-top" style="top: 84px;">
+                    <div class="mc-card p-4 sticky-lg-top" style="top: 84px;">
                         <h5 class="mb-3">Order Review</h5>
                         <div class="d-grid gap-2 mb-3">
                             @foreach($cart->items as $item)

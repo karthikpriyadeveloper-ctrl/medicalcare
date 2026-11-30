@@ -38,6 +38,7 @@ use App\Http\Controllers\Doctor\DashboardController as DoctorPanelController;
 use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Lab\LaboratoryController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Nurse\DashboardController as NursePanelController;
 use App\Http\Controllers\PageController;
@@ -53,7 +54,12 @@ use App\Http\Controllers\Pharmacy\PharmacyController;
 use App\Http\Controllers\Reception\DashboardController as ReceptionDashboardController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\ThemePreferenceController;
 use Illuminate\Support\Facades\Route;
+
+// Persistent Database-Backed Public Media Assets (Survives Ephemeral Container Redeploys)
+Route::get('/media/{uuid}', [MediaController::class, 'show'])->whereUuid('uuid')->name('media.show');
+Route::post('/theme/preference', [ThemePreferenceController::class, 'update'])->name('theme.preference.update');
 
 // Public Pages
 Route::get('/', [HomeController::class, 'index'])->name('home');

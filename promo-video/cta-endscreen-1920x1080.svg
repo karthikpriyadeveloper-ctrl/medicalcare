@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1920" y2="1080" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EEF7FF"/>
+      <stop offset="50%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E6FBF4"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0B63CE"/>
+      <stop offset="100%" stop-color="#0EA5A4"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="24" stdDeviation="32" flood-color="#0F2942" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#bgGrad)"/>
+  <circle cx="1700" cy="180" r="260" fill="#0EA5A4" fill-opacity="0.12"/>
+  <circle cx="210" cy="900" r="300" fill="#0B63CE" fill-opacity="0.10"/>
+
+  <!-- Main Glass Card -->
+  <rect x="140" y="110" width="1640" height="860" rx="44" fill="#FFFFFF" stroke="#D9E8F6" stroke-width="3" filter="url(#cardShadow)"/>
+
+  <!-- Top Pill Badge -->
+  <rect x="680" y="165" width="560" height="58" rx="29" fill="#E8FAF5" stroke="#A7F3D0" stroke-width="2"/>
+  <text x="960" y="203" text-anchor="middle" font-family="'Segoe UI', 'Noto Sans Tamil', sans-serif" font-size="24" font-weight="700" fill="#047857">
+    CUSTOM CLINIC WEBSITE &amp; MANAGEMENT SYSTEM
+  </text>
+
+  <!-- Main Tamil Sales Headline -->
+  <text x="960" y="315" text-anchor="middle" font-family="'Nirmala UI', 'Noto Sans Tamil', sans-serif" font-size="48" font-weight="800" fill="#0F2942">
+    உங்கள் Clinic-க்கும் இதே மாதிரி ஒரு Professional Website வேண்டுமா?
+  </text>
+
+  <!-- Accent Divider -->
+  <rect x="810" y="352" width="300" height="8" rx="4" fill="url(#accentGrad)"/>
+
+  <!-- Core Tamil Sales Copy -->
+  <text x="960" y="438" text-anchor="middle" font-family="'Nirmala UI', 'Noto Sans Tamil', sans-serif" font-size="34" font-weight="600" fill="#263B52">
+    உங்கள் Clinic பெயர், Logo, Colours மற்றும் தேவைகளுக்கு ஏற்ப
+  </text>
+  <text x="960" y="492" text-anchor="middle" font-family="'Nirmala UI', 'Noto Sans Tamil', sans-serif" font-size="34" font-weight="600" fill="#263B52">
+    Website-ஐ Customize செய்து தருகிறோம்.
+  </text>
+
+  <text x="960" y="576" text-anchor="middle" font-family="'Nirmala UI', 'Noto Sans Tamil', sans-serif" font-size="32" font-weight="600" fill="#0B63CE">
+    இந்த Website-ல் உள்ள Features மட்டும் இல்லாமல், உங்களுக்கு தேவையான
+  </text>
+  <text x="960" y="628" text-anchor="middle" font-family="'Nirmala UI', 'Noto Sans Tamil', sans-serif" font-size="32" font-weight="600" fill="#0B63CE">
+    Extra Features-யும் உருவாக்கித் தருகிறோம்.
+  </text>
+
+  <rect x="330" y="678" width="1260" height="86" rx="22" fill="#F0F8FF" stroke="#BFDBFE" stroke-width="2"/>
+  <text x="960" y="733" text-anchor="middle" font-family="'Nirmala UI', 'Noto Sans Tamil', sans-serif" font-size="34" font-weight="800" fill="#0F2942">
+    உங்கள் Clinic-க்கு ஏற்ற மாதிரி முழுமையாக மாற்றித் தரப்படும்.
+  </text>
+
+  <!-- CTA Pill & Live Demo Footer -->
+  <rect x="520" y="815" width="880" height="96" rx="24" fill="url(#accentGrad)"/>
+  <text x="960" y="862" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="24" font-weight="600" fill="#D8F3FF">
+    LIVE DEMO &amp; CUSTOMIZATION INQUIRIES
+  </text>
+  <text x="960" y="896" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="30" font-weight="800" fill="#FFFFFF">
+    https://medicalcare-1-wigk.onrender.com/
+  </text>
+</svg>

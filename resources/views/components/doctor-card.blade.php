@@ -1,7 +1,11 @@
 @props(['doctor'])
 
 <div class="mc-card mc-card-hover h-100 d-flex flex-column">
-    <img src="{{ $doctor->image_url }}" alt="{{ $doctor->name }}" class="mc-doctor-img">
+    <img src="{{ $doctor->image_url }}"
+         alt="{{ $doctor->name }}"
+         loading="lazy"
+         onerror="this.onerror=null;this.src='{{ asset('images/doctor-placeholder.svg') }}';"
+         class="mc-doctor-img">
     <div class="p-4 d-flex flex-column flex-grow-1">
         <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
             <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill px-3 py-1">

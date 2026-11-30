@@ -76,7 +76,7 @@
                                        name="appointment_date"
                                        id="booking_date"
                                        min="{{ now()->toDateString() }}"
-                                       value="{{ old('appointment_date', now()->addDay()->toDateString()) }}"
+                                       value="{{ old('appointment_date', preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) request('date')) ? request('date') : now()->addDay()->toDateString()) }}"
                                        class="form-control @error('appointment_date') is-invalid @enderror"
                                        required>
                                 @error('appointment_date') <div class="invalid-feedback">{{ $message }}</div> @enderror

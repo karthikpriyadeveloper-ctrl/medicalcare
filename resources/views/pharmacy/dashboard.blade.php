@@ -62,12 +62,12 @@
                                     <div class="text-muted">{{ $rx->dosage }} · {{ $rx->timing }} · {{ $rx->duration }}</div>
                                 </td>
                                 <td><span class="badge bg-warning-subtle text-warning-emphasis">{{ $remaining }} / {{ $rx->quantity }}</span></td>
-                                <td class="text-end" style="min-width: 290px;">
+                                <td class="text-end" style="min-width: 240px;">
                                     @can('prescriptions.dispense')
                                         @if($medicines->isEmpty())
                                             <a href="{{ route('pharmacy.inventory') }}" class="btn btn-sm btn-outline-warning py-0">Add Inventory First</a>
                                         @else
-                                            <form method="POST" action="{{ route('pharmacy.prescriptions.dispense', $rx) }}" class="d-flex gap-1 justify-content-end">
+                                            <form method="POST" action="{{ route('pharmacy.prescriptions.dispense', $rx) }}" class="d-flex flex-wrap gap-1 justify-content-end">
                                                 @csrf
                                                 <select name="pharmacy_medicine_id" class="form-select form-select-sm" style="max-width: 185px;" required>
                                                     <option value="">-- Select Medicine --</option>

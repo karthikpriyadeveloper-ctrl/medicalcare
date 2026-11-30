@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ProductStatus;
+use App\Services\MediaStorageService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -93,14 +94,6 @@ class Product extends Model
 
     public function getImageUrlAttribute(): string
     {
-        if ($this->image) {
-            if (str_starts_with($this->image, 'http')) {
-                return $this->image;
-            }
-
-            return asset('storage/' . $this->image);
-        }
-
-        return asset('images/product-placeholder.svg');
+        return MediaStorageService::resolveUrl($this->image, 'images/product-placeholder.svg');
     }
 }

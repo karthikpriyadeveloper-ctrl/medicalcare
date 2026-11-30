@@ -13,7 +13,11 @@
     @endif
 
     <a href="{{ route('shop.show', $product->slug) }}" class="text-decoration-none">
-        <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="mc-product-img">
+        <img src="{{ $product->image_url }}"
+             alt="{{ $product->name }}"
+             loading="lazy"
+             onerror="this.onerror=null;this.src='{{ asset('images/product-placeholder.svg') }}';"
+             class="mc-product-img">
     </a>
 
     <div class="p-4 d-flex flex-column flex-grow-1">

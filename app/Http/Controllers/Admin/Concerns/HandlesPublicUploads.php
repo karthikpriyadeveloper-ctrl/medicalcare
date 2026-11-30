@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Admin\Concerns;
 
+use App\Services\MediaStorageService;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 trait HandlesPublicUploads
 {
@@ -13,17 +13,15 @@ trait HandlesPublicUploads
             return $existingPath;
         }
 
-        if ($existingPath && ! str_starts_with($existingPath, 'http') && Storage::disk('public')->exists($existingPath)) {
-            Storage::disk('public')->delete($existingPath);
-        }
+        $storage = app(MediaStorageService::class);
+        $newPath = $storage->storeImage($file, $directory);
+        $storage->delete($existingPath);
 
-        return $file->store($directory, 'public');
+        return $newPath;
     }
 
     protected function deletePublicImage(?string $path): void
     {
-        if ($path && ! str_starts_with($path, 'http') && Storage::disk('public')->exists($path)) {
-            Storage::disk('public')->delete($path);
-        }
+        app(MediaStorageService::class)->delete($path);
     }
 }

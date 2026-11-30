@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\MediaStorageService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -82,14 +83,6 @@ class Doctor extends Model
 
     public function getImageUrlAttribute(): string
     {
-        if ($this->profile_image) {
-            if (str_starts_with($this->profile_image, 'http')) {
-                return $this->profile_image;
-            }
-
-            return asset('storage/' . $this->profile_image);
-        }
-
-        return asset('images/doctor-placeholder.svg');
+        return MediaStorageService::resolveUrl($this->profile_image, 'images/doctor-placeholder.svg');
     }
 }

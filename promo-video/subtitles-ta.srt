@@ -1,0 +1,60 @@
+1
+00:00:00,500 --> 00:00:08,000
+வணக்கம்! உங்கள் Clinic-ஐ அடுத்த கட்டத்திற்கு எடுத்துச் செல்லும்
+முழுமையான Digital Clinic Solution-ஐ இப்போது பார்ப்போம்.
+
+2
+00:00:08,200 --> 00:00:22,000
+இதுதான் Medicare Clinic Website — soft blue மற்றும் mint green
+light healthcare design-உடன் நோயாளிகளுக்கு நம்பிக்கை தரும் தளம்.
+
+3
+00:00:22,200 --> 00:00:34,000
+மருத்துவர்கள் & செவிலியர்களின் Qualification, Specialization,
+Consultation Fee மற்றும் Timings தெளிவாகக் காட்டப்படும்.
+
+4
+00:00:34,200 --> 00:00:46,000
+நோயாளிகள் வீட்டிலிருந்தே Doctor, தேதி மற்றும் Live Time Slot-ஐ
+தேர்ந்தெடுத்து நொடிகளில் Online Appointment Book செய்யலாம்.
+
+5
+00:00:46,200 --> 00:00:56,000
+Admin Dashboard-இல் நோயாளிகள், Appointments, இன்றைய Visits
+மற்றும் Revenue அனைத்தையும் ஒரே திரையில் கண்காணிக்கலாம்.
+
+6
+00:00:56,200 --> 00:01:06,000
+ஒவ்வொரு நோயாளிக்கும் தனி Digital EMR Chart — Vitals,
+Visit History மற்றும் Medical Reports பாதுகாப்பாக சேமிக்கப்படும்.
+
+7
+00:01:06,200 --> 00:01:18,000
+Reception & Nurse Desk-இல் Walk-in Token, Weight, BP, Temp, SpO2
+பதிவு செய்து உடனே Doctor-க்கு அனுப்பலாம்.
+
+8
+00:01:18,200 --> 00:01:30,000
+Doctor Consultation Desk-இல் ஒரே tap-இல் Injections & Tablets
+எழுதி, தானியங்கி Bill & WhatsApp Rx பகிரலாம்.
+
+9
+00:01:30,200 --> 00:01:42,000
+Pharmacy Stock & Expiry, Laboratory Orders, Clinic Billing
+மற்றும் CSV Reports அனைத்தும் ஒரே தளத்தில் கிடைக்கும்.
+
+10
+00:01:42,200 --> 00:01:55,000
+Clinic Theme Customization: Logo, 19+ Colours, Preset Palettes,
+மற்றும் Light / Dark Mode-ஐ Live Preview-உடன் மாற்றலாம்.
+
+11
+00:01:55,200 --> 00:02:04,000
+Desktop, Tablet, Android & iPhone என அனைத்து சாதனங்களிலும்
+100% Responsive-ஆகவும் வேகமாகவும் செயல்படும்.
+
+12
+00:02:04,200 --> 00:02:18,000
+உங்கள் Clinic-க்கும் இதே மாதிரி ஒரு Professional Website வேண்டுமா?
+உங்கள் Clinic பெயர், Logo, Colours மற்றும் தேவைகளுக்கு ஏற்ப
+முழுமையாக Customize செய்து தருகிறோம்!

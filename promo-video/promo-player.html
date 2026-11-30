@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Medicare Clinic — Tamil Promotional Sales Video Studio (1920×1080)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', system-ui, sans-serif;
+            background: #0b1625;
+            color: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem;
+            gap: 1.25rem;
+        }
+        .studio-header {
+            width: 100%;
+            max-width: 1120px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+        .studio-header h1 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .studio-header p {
+            margin: 0.2rem 0 0;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+        }
+        button {
+            border: none;
+            border-radius: 0.7rem;
+            padding: 0.65rem 1.15rem;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        button:hover { transform: translateY(-1px); }
+        .btn-play { background: linear-gradient(135deg, #0b63ce, #0ea5a4); color: #fff; }
+        .btn-export { background: #10b981; color: #052e16; }
+        .btn-secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+        .stage-wrap {
+            width: 100%;
+            max-width: 1120px;
+            aspect-ratio: 16 / 9;
+            background: #0f1f33;
+            border-radius: 1.1rem;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+            border: 1px solid #233852;
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .status-bar {
+            width: 100%;
+            max-width: 1120px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            background: #132235;
+            border: 1px solid #233852;
+            border-radius: 0.85rem;
+            padding: 0.75rem 1rem;
+        }
+        .progress-track {
+            flex: 1;
+            min-width: 200px;
+            height: 8px;
+            background: #1e3550;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #0b63ce, #0ea5a4);
+            transition: width 0.2s linear;
+        }
+    </style>
+</head>
+<body>
+    <div class="studio-header">
+        <div>
+            <h1>Medicare Clinic — Tamil Promotional Sales Video Studio (1920×1080)</h1>
+            <p>12 real-feature scenes with Tamil narration copy, English UI labels, smooth motion &amp; 1-click WebM export.</p>
+        </div>
+        <div class="controls">
+            <button id="playBtn" class="btn-play">▶ Play Preview</button>
+            <button id="pauseBtn" class="btn-secondary">⏸ Pause</button>
+            <button id="exportBtn" class="btn-export">⬇ Record &amp; Export .WebM Video</button>
+        </div>
+    </div>
+
+    <div class="stage-wrap">
+        <canvas id="promoCanvas" width="1920" height="1080"></canvas>
+    </div>
+
+    <div class="status-bar">
+        <span id="sceneIndicator">Scene 1 / 12 — Ready</span>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        <span id="timeIndicator">00:00 / 01:36</span>
+    </div>
+
+    <script>
+    const SCENES = [
+        {
+            duration: 6500,
+            tag: 'MEDICARE CLINIC',
+            title: 'Complete Clinic Website & Management System',
+            subtitle: 'உங்கள் Clinic-ஐ அடுத்த கட்டத்திற்கு எடுத்துச் செல்லும் முழுமையான Digital Solution',
+            bullets: ['Public Clinic Website', 'Online Appointment Booking', 'Multi-Role Staff Panels', 'Theme Customization & Mobile Ready'],
+            palette: ['#0b63ce', '#0ea5a4'],
+            dark: false,
+        },
+        {
+            duration: 8000,
+            tag: 'PUBLIC WEBSITE',
+            title: 'Modern Light Healthcare Home Page',
+            subtitle: 'Soft blue & mint green design — Treatments, Clinic Facilities & Patient Benefits ஒரே பக்கத்தில்',
+            bullets: ['Luminous Soft-Blue & Mint Hero', 'Treatments & Services Showcase', 'Clinic Facilities & Patient Benefits', '24/7 Emergency & Contact Desk'],
+            palette: ['#0284c7', '#10b981'],
+            dark: false,
+        },
+        {
+            duration: 7500,
+            tag: 'CLINICAL TEAM',
+            title: 'Doctor & Nurse Profiles',
+            subtitle: 'மருத்துவர்கள் & செவிலியர்களின் Qualification, Specialization, Fees & Timings',
+            bullets: ['Verified Doctor Portrait Cards', 'Specialization & Department Filter', 'Consultation Fee & Weekly Schedule', 'Dedicated Clinic Nursing Staff'],
+            palette: ['#0b63ce', '#0ea5a4'],
+            dark: false,
+        },
+        {
+            duration: 8000,
+            tag: 'ONLINE BOOKING',
+            title: 'Live Time-Slot Appointment Booking',
+            subtitle: 'நோயாளிகள் வீட்டிலிருந்தே Doctor, தேதி & Live Time Slot-ஐ நொடிகளில் Book செய்யலாம்',
+            bullets: ['Live Availability Slot Grid', 'Zero Double-Booking Protection', 'Instant Appointment Confirmation', 'Patient Self-Service Portal'],
+            palette: ['#0ea5a4', '#0b63ce'],
+            dark: false,
+        },
+        {
+            duration: 7500,
+            tag: 'ADMIN CONSOLE',
+            title: 'Complete Clinic Admin Dashboard',
+            subtitle: 'மொத்த நோயாளிகள், Appointments, இன்றைய Visits & Revenue அனைத்தும் ஒரே திரையில்',
+            bullets: ['Real-Time KPI Overview Cards', 'Departments, Rooms & Bed Setup', 'Staff Accounts, Roles & Permissions', 'Audit Logs & Contact Messages'],
+            palette: ['#1e3a8a', '#0284c7'],
+            dark: false,
+        },
+        {
+            duration: 7500,
+            tag: 'PATIENT EMR',
+            title: 'Digital Patient Master Records & History',
+            subtitle: 'ஒவ்வொரு நோயாளிக்கும் தனி Digital EMR Chart — Vitals, Visits & Reports பாதுகாப்பாக',
+            bullets: ['Unique Patient Codes & Profiles', 'Complete Vitals & Visit Timeline', 'Secure Medical Record Attachments', 'Printable Prescriptions & Bills'],
+            palette: ['#0b63ce', '#10b981'],
+            dark: false,
+        },
+        {
+            duration: 8000,
+            tag: 'RECEPTION & NURSE DESK',
+            title: 'Seamless Walk-In Tokens & Vitals Triage',
+            subtitle: 'Walk-in Token உருவாக்கி Weight, BP, Temp, Pulse & SpO2 பதிவு செய்து Doctor-க்கு அனுப்பலாம்',
+            bullets: ['Instant Walk-In & Online Check-In', 'Weight, BP, Temp, Pulse & SpO2', 'Live Auto-Refresh Doctor Alerts', 'One-Click WhatsApp Bill Sharing'],
+            palette: ['#16a34a', '#0ea5a4'],
+            dark: false,
+        },
+        {
+            duration: 8500,
+            tag: 'DOCTOR CONSULTATION DESK',
+            title: 'Fast Consultation & One-Tap Prescriptions',
+            subtitle: 'Nurse Vitals + பழைய History உடன் ஒரே tap-இல் Injections & Tablets எழுதி அனுப்பலாம்',
+            bullets: ['Live Waiting Patients Queue', 'Quick-Pick Injections & Tablets', 'Auto-Calculated Consultation & Rx Bill', 'Direct Notification to Nurse Desk'],
+            palette: ['#0b63ce', '#0ea5a4'],
+            dark: false,
+        },
+        {
+            duration: 8000,
+            tag: 'OPERATIONS & REPORTS',
+            title: 'Pharmacy, Laboratory, Billing & CSV Reports',
+            subtitle: 'Pharmacy Stock, Expiry Alerts, Lab Orders, Invoices & Financial Reports ஒரே தளத்தில்',
+            bullets: ['FEFO Pharmacy Dispensing & Batches', 'Lab Test Catalog & Digital Reports', 'Unified Invoices, Payments & Refunds', 'One-Click CSV Financial & Clinical Export'],
+            palette: ['#7c3aed', '#0ea5a4'],
+            dark: false,
+        },
+        {
+            duration: 8500,
+            tag: 'THEME CUSTOMIZATION',
+            title: 'Clinic Brand Colors, Presets & Dark Mode',
+            subtitle: 'Logo, 19+ Brand Colours, Preset Palettes & Light / Dark Mode — Live Preview-உடன்!',
+            bullets: ['Persistent Clinic Logo Branding', '19 Color Swatches + Custom HEX Picker', '8 Healthcare Color Palettes', 'Light Mode, Dark Mode & System Default'],
+            palette: ['#0ea5a4', '#38bdf8'],
+            dark: true,
+        },
+        {
+            duration: 7000,
+            tag: '100% RESPONSIVE',
+            title: 'Works Perfectly on Every Device',
+            subtitle: 'Desktop, Laptop, Tablet, Android & iPhone — அனைத்திலும் வேகமாகவும் அழகாகவும் இயங்கும்',
+            bullets: ['320px to 1920px Responsive Design', 'App-Style Mobile Bottom Navigation', 'Installable PWA Support', 'Accessible Password Show/Hide Everywhere'],
+            palette: ['#0284c7', '#10b981'],
+            dark: false,
+        },
+        {
+            duration: 11000,
+            tag: 'CUSTOMIZE FOR YOUR CLINIC',
+            isCta: true,
+            title: 'உங்கள் Clinic-க்கும் இதே மாதிரி ஒரு Professional Website வேண்டுமா?',
+            lines: [
+                'உங்கள் Clinic பெயர், Logo, Colours மற்றும் தேவைகளுக்கு ஏற்ப Website-ஐ Customize செய்து தருகிறோம்.',
+                'இந்த Website-ல் உள்ள Features மட்டும் இல்லாமல், உங்களுக்கு தேவையான Extra Features-யும் உருவாக்கித் தருகிறோம்.',
+                'உங்கள் Clinic-க்கு ஏற்ற மாதிரி முழுமையாக மாற்றித் தரப்படும்.'
+            ],
+            ctaUrl: 'https://medicalcare-1-wigk.onrender.com/',
+            palette: ['#0b63ce', '#0ea5a4'],
+            dark: false,
+        }
+    ];
+
+    const canvas = document.getElementById('promoCanvas');
+    const ctx = canvas.getContext('2d');
+    const totalDuration = SCENES.reduce((acc, s) => acc + s.duration, 0);
+
+    let playing = false;
+    let elapsed = 0;
+    let lastTimestamp = null;
+    let rafId = null;
+
+    const formatTime = (ms) => {
+        const s = Math.max(0, Math.floor(ms / 1000));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    };
+
+    const roundRect = (x, y, w, h, r) => {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        ctx.closePath();
+    };
+
+    const wrapText = (text, x, y, maxWidth, lineHeight, align = 'left') => {
+        ctx.textAlign = align;
+        const words = text.split(' ');
+        let line = '';
+        let currY = y;
+        for (const word of words) {
+            const test = line ? `${line} ${word}` : word;
+            if (ctx.measureText(test).width > maxWidth && line) {
+                ctx.fillText(line, x, currY);
+                line = word;
+                currY += lineHeight;
+            } else {
+                line = test;
+            }
+        }
+        if (line) {
+            ctx.fillText(line, x, currY);
+        }
+        return currY;
+    };
+
+    const drawScene = (scene, localProgress, index) => {
+        const [c1, c2] = scene.palette;
+        const isDark = !!scene.dark;
+        const fade = Math.min(1, localProgress * 5.5, (1 - localProgress) * 6 + 0.15);
+
+        // Background
+        const bg = ctx.createLinearGradient(0, 0, 1920, 1080);
+        if (isDark) {
+            bg.addColorStop(0, '#0b1522');
+            bg.addColorStop(0.5, '#112236');
+            bg.addColorStop(1, '#0c262c');
+        } else {
+            bg.addColorStop(0, '#eef7ff');
+            bg.addColorStop(0.5, '#ffffff');
+            bg.addColorStop(1, '#e8fbf5');
+        }
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 1920, 1080);
+
+        // Ambient glowing orbs
+        ctx.save();
+        ctx.globalAlpha = isDark ? 0.22 : 0.14;
+        ctx.fillStyle = c2;
+        ctx.beginPath();
+        ctx.arc(1650 + Math.sin(localProgress * Math.PI) * 35, 190, 290, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = c1;
+        ctx.beginPath();
+        ctx.arc(210, 900 - Math.sin(localProgress * Math.PI) * 28, 310, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.05, Math.min(1, fade));
+        const slideY = (1 - Math.min(1, localProgress * 6)) * 28;
+
+        if (scene.isCta) {
+            // Final Tamil Sales CTA Screen
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#d7e7f6';
+            ctx.lineWidth = 3;
+            roundRect(140, 110 + slideY, 1640, 860, 42);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#e8faf5';
+            roundRect(660, 162 + slideY, 600, 56, 28);
+            ctx.fill();
+            ctx.fillStyle = '#047857';
+            ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('CUSTOM CLINIC WEBSITE & MANAGEMENT SYSTEM', 960, 198 + slideY);
+
+            ctx.fillStyle = '#0f2942';
+            ctx.font = '800 44px "Noto Sans Tamil", sans-serif';
+            wrapText(scene.title, 960, 296 + slideY, 1460, 58, 'center');
+
+            const bar = ctx.createLinearGradient(780, 0, 1140, 0);
+            bar.addColorStop(0, c1);
+            bar.addColorStop(1, c2);
+            ctx.fillStyle = bar;
+            roundRect(810, 382 + slideY, 300, 8, 4);
+            ctx.fill();
+
+            ctx.fillStyle = '#253b52';
+            ctx.font = '600 31px "Noto Sans Tamil", sans-serif';
+            wrapText(scene.lines[0], 960, 462 + slideY, 1440, 48, 'center');
+
+            ctx.fillStyle = '#0b63ce';
+            ctx.font = '700 30px "Noto Sans Tamil", sans-serif';
+            wrapText(scene.lines[1], 960, 578 + slideY, 1440, 46, 'center');
+
+            ctx.fillStyle = '#eff7ff';
+            ctx.strokeStyle = '#bfdbfe';
+            roundRect(280, 668 + slideY, 1360, 84, 22);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#0f2942';
+            ctx.font = '800 32px "Noto Sans Tamil", sans-serif';
+            ctx.fillText(scene.lines[2], 960, 722 + slideY);
+
+            const ctaGrad = ctx.createLinearGradient(520, 0, 1400, 0);
+            ctaGrad.addColorStop(0, c1);
+            ctaGrad.addColorStop(1, c2);
+            ctx.fillStyle = ctaGrad;
+            roundRect(510, 804 + slideY, 900, 102, 24);
+            ctx.fill();
+            ctx.fillStyle = '#d8f3ff';
+            ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('LIVE DEMO & CUSTOM CLINIC SETUP', 960, 848 + slideY);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 30px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(scene.ctaUrl, 960, 888 + slideY);
+        } else {
+            // Feature Scene Card
+            ctx.fillStyle = isDark ? '#132235' : '#ffffff';
+            ctx.strokeStyle = isDark ? '#263e5c' : '#dce9f7';
+            ctx.lineWidth = 3;
+            roundRect(120, 110 + slideY, 1680, 860, 40);
+            ctx.fill();
+            ctx.stroke();
+
+            // Top Brand Bar
+            const pillGrad = ctx.createLinearGradient(180, 0, 520, 0);
+            pillGrad.addColorStop(0, c1);
+            pillGrad.addColorStop(1, c2);
+            ctx.fillStyle = pillGrad;
+            roundRect(190, 175 + slideY, 340, 52, 26);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(scene.tag, 360, 208 + slideY);
+
+            // Scene Number
+            ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+            ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(`SCENE ${String(index + 1).padStart(2, '0')} / ${SCENES.length}`, 1720, 208 + slideY);
+
+            // English UI Heading
+            ctx.fillStyle = isDark ? '#f8fafc' : '#0f2942';
+            ctx.font = '800 58px "Plus Jakarta Sans", sans-serif';
+            wrapText(scene.title, 190, 315 + slideY, 1520, 70, 'left');
+
+            // Tamil Subtitle
+            ctx.fillStyle = isDark ? '#7dd3fc' : c1;
+            ctx.font = '700 32px "Noto Sans Tamil", sans-serif';
+            wrapText(scene.subtitle, 190, 445 + slideY, 1520, 48, 'left');
+
+            // 4 Real Feature Cards (2x2)
+            scene.bullets.forEach((item, i) => {
+                const col = i % 2;
+                const row = Math.floor(i / 2);
+                const bx = 190 + col * 780;
+                const by = 565 + row * 145 + slideY;
+
+                ctx.fillStyle = isDark ? '#1a2f48' : '#f4f9ff';
+                ctx.strokeStyle = isDark ? '#2d496a' : '#d6e6f7';
+                ctx.lineWidth = 2;
+                roundRect(bx, by, 740, 114, 22);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = pillGrad;
+                roundRect(bx + 26, by + 31, 52, 52, 16);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 24px "Plus Jakarta Sans", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`0${i + 1}`, bx + 52, by + 65);
+
+                ctx.fillStyle = isDark ? '#f1f5f9' : '#0f2942';
+                ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(item, bx + 102, by + 67);
+            });
+
+            // Footer watermark
+            ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+            ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('Medicare Clinic • medicalcare-1-wigk.onrender.com', 190, 922 + slideY);
+        }
+
+        ctx.restore();
+    };
+
+    const renderAt = (ms) => {
+        let acc = 0;
+        let idx = 0;
+        for (let i = 0; i < SCENES.length; i++) {
+            if (ms <= acc + SCENES[i].duration || i === SCENES.length - 1) {
+                idx = i;
+                break;
+            }
+            acc += SCENES[i].duration;
+        }
+        const scene = SCENES[idx];
+        const localProgress = Math.max(0, Math.min(1, (ms - acc) / scene.duration));
+        drawScene(scene, localProgress, idx);
+
+        document.getElementById('sceneIndicator').textContent = `Scene ${idx + 1} / ${SCENES.length} — ${scene.tag}`;
+        document.getElementById('progressFill').style.width = `${(ms / totalDuration) * 100}%`;
+        document.getElementById('timeIndicator').textContent = `${formatTime(ms)} / ${formatTime(totalDuration)}`;
+    };
+
+    const tick = (ts) => {
+        if (!playing) return;
+        if (lastTimestamp === null) lastTimestamp = ts;
+        elapsed += ts - lastTimestamp;
+        lastTimestamp = ts;
+
+        if (elapsed >= totalDuration) {
+            elapsed = totalDuration;
+            renderAt(elapsed);
+            playing = false;
+            lastTimestamp = null;
+            return;
+        }
+        renderAt(elapsed);
+        rafId = requestAnimationFrame(tick);
+    };
+
+    document.getElementById('playBtn').addEventListener('click', () => {
+        if (elapsed >= totalDuration) elapsed = 0;
+        playing = true;
+        lastTimestamp = null;
+        rafId = requestAnimationFrame(tick);
+    });
+
+    document.getElementById('pauseBtn').addEventListener('click', () => {
+        playing = false;
+        lastTimestamp = null;
+        if (rafId) cancelAnimationFrame(rafId);
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+        if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+            alert('Please open this file in Google Chrome or Microsoft Edge to export .WebM video.');
+            return;
+        }
+        const stream = canvas.captureStream(30);
+        const recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9' });
+        const chunks = [];
+        recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+            const blob = new Blob(chunks, { type: 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'medicare-clinic-tamil-promo-1080p.webm';
+            a.click();
+            URL.revokeObjectURL(url);
+        };
+
+        elapsed = 0;
+        playing = true;
+        lastTimestamp = null;
+        recorder.start();
+
+        const recordLoop = (ts) => {
+            if (!playing) {
+                if (recorder.state !== 'inactive') recorder.stop();
+                return;
+            }
+            if (lastTimestamp === null) lastTimestamp = ts;
+            elapsed += ts - lastTimestamp;
+            lastTimestamp = ts;
+
+            if (elapsed >= totalDuration) {
+                renderAt(totalDuration);
+                playing = false;
+                recorder.stop();
+                return;
+            }
+            renderAt(elapsed);
+            requestAnimationFrame(recordLoop);
+        };
+        requestAnimationFrame(recordLoop);
+    });
+
+    renderAt(0);
+    </script>
+</body>
+</html>

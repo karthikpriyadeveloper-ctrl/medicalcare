@@ -197,15 +197,15 @@
                 </div>
 
                 <div class="row g-2 align-items-end mb-3">
-                    <div class="col-4 col-md-3">
+                    <div class="col-6 col-sm-4 col-md-3">
                         <label class="form-label small fw-semibold">Doctor Fee (₹)</label>
                         <input type="number" step="0.01" min="0" name="consultation_fee" id="docFee" value="{{ old('consultation_fee', $visit->consultation_fee ?: 300) }}" class="form-control doc-fee-box" required>
                     </div>
-                    <div class="col-4 col-md-3">
+                    <div class="col-6 col-sm-4 col-md-3">
                         <label class="form-label small fw-semibold">Injection Fee (₹)</label>
                         <input type="number" step="0.01" min="0" name="injection_fee" id="injFee" value="{{ old('injection_fee', $visit->injection_fee) }}" class="form-control doc-fee-box">
                     </div>
-                    <div class="col-4 col-md-3">
+                    <div class="col-12 col-sm-4 col-md-3">
                         <label class="form-label small fw-semibold">Tablet Fee (₹)</label>
                         <input type="number" step="0.01" min="0" name="medicine_fee" id="medFee" value="{{ old('medicine_fee', $visit->medicine_fee) }}" class="form-control doc-fee-box">
                     </div>
@@ -226,7 +226,7 @@
 
     <!-- Previous Clinic History -->
     <div class="col-lg-4">
-        <div class="mc-card p-4 sticky-top" style="top: 84px;">
+        <div class="mc-card p-4 sticky-lg-top" style="top: 84px;">
             <h5 class="mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Patient History ({{ $previousVisits->count() }})</h5>
             @forelse($previousVisits as $prev)
                 <div class="border rounded-3 p-3 mb-3 bg-light small">

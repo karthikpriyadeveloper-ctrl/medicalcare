@@ -22,13 +22,12 @@
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold">New Password</label>
-                        <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" required>
-                        @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        <x-password-input name="password" autocomplete="new-password" placeholder="Enter new password" :required="true" />
                     </div>
 
                     <div class="mb-4">
                         <label class="form-label fw-semibold">Confirm Password</label>
-                        <input type="password" name="password_confirmation" class="form-control" required>
+                        <x-password-input name="password_confirmation" autocomplete="new-password" placeholder="Confirm new password" :required="true" :show-error="false" />
                     </div>
 
                     <button type="submit" class="btn mc-btn-primary w-100">Reset Password</button>

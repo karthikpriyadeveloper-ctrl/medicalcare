@@ -14,7 +14,7 @@
         <div class="row g-4">
             <!-- Sidebar Filters -->
             <div class="col-lg-3">
-                <div class="mc-card p-4 sticky-top" style="top: 84px;">
+                <div class="mc-card p-4 sticky-lg-top" style="top: 84px;">
                     <h5 class="mb-3"><i class="bi bi-funnel text-primary me-2"></i>Filter Products</h5>
                     <form action="{{ route('shop.index') }}" method="GET">
                         <div class="mb-3">

@@ -256,7 +256,7 @@
 
     <!-- Patient Previous Visit History Sidebar -->
     <div class="col-lg-4">
-        <div class="mc-card p-4 sticky-top" style="top: 84px;">
+        <div class="mc-card p-4 sticky-lg-top" style="top: 84px;">
             <h5 class="mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Previous Clinic History ({{ $previousVisits->count() }})</h5>
             @forelse($previousVisits as $prev)
                 <div class="border rounded-3 p-3 mb-3 bg-light">

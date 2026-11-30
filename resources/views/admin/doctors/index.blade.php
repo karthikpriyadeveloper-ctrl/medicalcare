@@ -42,7 +42,12 @@
                     <tr>
                         <td>
                             <div class="d-flex align-items-center gap-3">
-                                <img src="{{ $doctor->image_url }}" alt="{{ $doctor->name }}" style="width: 44px; height: 44px; object-fit: cover;" class="rounded-circle border">
+                                <img src="{{ $doctor->image_url }}"
+                                     alt="{{ $doctor->name }}"
+                                     loading="lazy"
+                                     onerror="this.onerror=null;this.src='{{ asset('images/doctor-placeholder.svg') }}';"
+                                     style="width: 44px; height: 44px; object-fit: cover;"
+                                     class="rounded-circle border flex-shrink-0">
                                 <div>
                                     <div class="fw-bold">{{ $doctor->name }}</div>
                                     <div class="small text-muted">{{ $doctor->qualification }}</div>

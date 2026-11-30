@@ -11,7 +11,7 @@
             aria-label="Switch appearance mode"
             title="Appearance mode (Light / Dark / System)">
         <i class="bi bi-sun-fill" data-mc-theme-icon></i>
-        <span class="d-none d-xl-inline small fw-semibold" data-mc-theme-label>Theme</span>
+        <span class="d-none d-xxl-inline small fw-semibold" data-mc-theme-label>Theme</span>
     </button>
     <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2" style="min-width: 165px;">
         <li>

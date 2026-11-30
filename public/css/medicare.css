@@ -93,22 +93,70 @@ h1, h2, h3, h4, h5, h6, .fw-heading, .mc-text-heading {
     box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
 }
 
+.mc-navbar > .container {
+    gap: 0.5rem;
+}
+
 .mc-navbar .navbar-brand {
+    flex: 1 1 0%;
     min-width: 0;
-    max-width: calc(100% - 140px);
+    max-width: none;
+    margin-right: 0;
 }
 
 .mc-navbar .mc-brand-title {
     color: var(--mc-navy);
+    font-size: 1.06rem;
+    line-height: 1.2;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+    word-break: break-word;
 }
 
 .mc-navbar .nav-link {
     font-weight: 600;
     color: var(--mc-text);
-    padding: 0.55rem 0.9rem;
+    font-size: 0.9rem;
+    padding: 0.48rem 0.55rem;
     border-radius: 0.6rem;
     transition: all 0.2s ease;
     white-space: nowrap;
+}
+
+@media (min-width: 1200px) {
+    .mc-navbar > .container {
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+    }
+
+    .mc-navbar .navbar-brand {
+        flex: 0 0 auto;
+        max-width: 300px;
+    }
+
+    .mc-navbar .mc-brand-title {
+        font-size: 1.12rem;
+    }
+}
+
+@media (min-width: 1400px) {
+    .mc-navbar > .container {
+        gap: 0.75rem;
+    }
+
+    .mc-navbar .navbar-brand {
+        max-width: 360px;
+    }
+
+    .mc-navbar .mc-brand-title {
+        font-size: 1.2rem;
+    }
+
+    .mc-navbar .nav-link {
+        font-size: 0.95rem;
+        padding: 0.55rem 0.85rem;
+    }
 }
 
 .mc-navbar .nav-link:hover,

@@ -18,7 +18,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <x-theme-head />
-    <link href="{{ asset('css/medicare.css') }}?v=4" rel="stylesheet">
+    <link href="{{ asset('css/medicare.css') }}?v=5" rel="stylesheet">
     @stack('styles')
 </head>
 <body class="d-flex flex-column min-vh-100 mc-has-bottom-nav">
@@ -40,14 +40,14 @@
     </div>
 
     <!-- Sticky Navbar -->
-    <nav class="navbar navbar-expand-lg sticky-top mc-navbar py-2">
+    <nav class="navbar navbar-expand-xl sticky-top mc-navbar py-2">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold me-2" href="{{ route('home') }}">
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{{ route('home') }}">
                 <x-clinic-logo :size="38" />
-                <span class="fs-5 mc-brand-title text-truncate">{{ $clinicSettings['clinic_name'] ?? 'Medicare Clinic' }}</span>
+                <span class="mc-brand-title">{{ $clinicSettings['clinic_name'] ?? 'Medicare Clinic' }}</span>
             </a>
 
-            <div class="d-flex align-items-center gap-1 gap-sm-2 order-lg-3 flex-shrink-0">
+            <div class="d-flex align-items-center gap-1 gap-sm-2 order-xl-3 flex-shrink-0">
                 <x-theme-toggle size="sm" />
 
                 @auth
@@ -89,8 +89,8 @@
                         </ul>
                     </div>
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-outline-primary btn-sm rounded-3 fw-semibold d-none d-sm-inline-flex align-items-center px-3">Panel Login</a>
-                    <a href="{{ route('appointments.create') }}" class="btn mc-btn-primary btn-sm d-none d-md-inline-flex align-items-center px-3">Book Visit</a>
+                    <a href="{{ route('login') }}" class="btn btn-outline-primary btn-sm rounded-3 fw-semibold d-none d-sm-inline-flex align-items-center px-2 px-xxl-3 text-nowrap">Panel Login</a>
+                    <a href="{{ route('appointments.create') }}" class="btn mc-btn-primary btn-sm d-none d-md-inline-flex align-items-center px-2 px-xxl-3 text-nowrap">Book Visit</a>
                 @endauth
 
                 <button class="navbar-toggler border-0 p-1" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -98,8 +98,8 @@
                 </button>
             </div>
 
-            <div class="collapse navbar-collapse order-lg-2" id="mainNavbar">
-                <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1 pt-2 pt-lg-0">
+            <div class="collapse navbar-collapse order-xl-2" id="mainNavbar">
+                <ul class="navbar-nav mx-auto mb-2 mb-xl-0 gap-xxl-1 pt-2 pt-xl-0">
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Home</a></li>
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('services.*') ? 'active' : '' }}" href="{{ route('services.index') }}">Treatments</a></li>
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('doctors.*') ? 'active' : '' }}" href="{{ route('doctors.index') }}">Doctors &amp; Nurses</a></li>

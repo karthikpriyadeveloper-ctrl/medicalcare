@@ -1,20 +1,14 @@
 @extends('layouts.app')
 
-@section('title', $clinicSettings['seo_contact_title'] ?? ('Contact Us - ' . ($clinicSettings['clinic_name'] ?? 'Medicare Clinic')))
-@section('meta_description', $clinicSettings['seo_contact_description'] ?? ($clinicSettings['seo_default_description'] ?? ''))
+@section('title', 'Contact Us - Medicare Clinic')
+@section('meta_description', 'Contact Medicare Clinic for appointments, clinic timings, reception phone, emergency helpline, address, Google Maps directions, or general inquiries.')
 
 @section('content')
 <x-page-header
-    :title="'Contact ' . ($clinicSettings['clinic_name'] ?? 'Medicare Clinic')"
-    subtitle="Reach our clinic reception, check operating hours, get directions, or send us a message."
+    title="Contact Medicare Clinic"
+    subtitle="Reach our clinic reception, check operating hours, get directions, or send us an inquiry anytime."
     :breadcrumbs="['Contact Us' => null]"
 />
-
-@php
-    $mapsEmbed = trim((string) ($clinicSettings['google_maps_embed_url'] ?? ''));
-    $isSafeMapEmbed = $mapsEmbed !== '' && preg_match('#^https://(www\.)?google\.[a-z.]+/maps#i', $mapsEmbed) === 1;
-    $mapsLink = trim((string) ($clinicSettings['google_maps_link'] ?? ''));
-@endphp
 
 <section class="mc-section-padding">
     <div class="container">
@@ -23,60 +17,44 @@
                 <div class="mc-card p-4 h-100">
                     <h4 class="mb-4">Clinic Contact Information</h4>
                     <div class="d-grid gap-4">
-                        @if(! empty($clinicSettings['clinic_address']))
-                            <div class="d-flex gap-3">
-                                <div class="mc-icon-box"><i class="bi bi-geo-alt"></i></div>
-                                <div>
-                                    <h6 class="mb-1">Clinic Address</h6>
-                                    <p class="small text-muted mb-1">{{ $clinicSettings['clinic_address'] }}</p>
-                                    @if($mapsLink !== '')
-                                        <a href="{{ $mapsLink }}" target="_blank" rel="noopener" class="small fw-semibold text-primary text-decoration-none">
-                                            Open in Google Maps <i class="bi bi-box-arrow-up-right ms-1"></i>
-                                        </a>
-                                    @endif
-                                </div>
+                        <div class="d-flex gap-3">
+                            <div class="mc-icon-box"><i class="bi bi-geo-alt"></i></div>
+                            <div>
+                                <h6 class="mb-1">Clinic Address</h6>
+                                <p class="small text-muted mb-1">120 Healthcare Avenue, Indiranagar, Bengaluru, Karnataka 560038</p>
+                                <a href="https://maps.google.com/?q=Indiranagar,+Bengaluru" target="_blank" rel="noopener" class="small fw-semibold text-primary text-decoration-none">
+                                    Open in Google Maps <i class="bi bi-box-arrow-up-right ms-1"></i>
+                                </a>
                             </div>
-                        @endif
+                        </div>
 
-                        @if(! empty($clinicSettings['clinic_phone']) || ! empty($clinicSettings['emergency_phone']))
-                            <div class="d-flex gap-3">
-                                <div class="mc-icon-box"><i class="bi bi-telephone"></i></div>
-                                <div>
-                                    <h6 class="mb-1">Phone &amp; Emergency</h6>
-                                    @if(! empty($clinicSettings['clinic_phone']))
-                                        <p class="small text-muted mb-0">Reception: <a href="tel:{{ preg_replace('/[^+\d]/', '', $clinicSettings['clinic_phone']) }}" class="text-decoration-none">{{ $clinicSettings['clinic_phone'] }}</a></p>
-                                    @endif
-                                    @if(! empty($clinicSettings['emergency_phone']))
-                                        <p class="small text-danger fw-semibold mb-0">Emergency: <a href="tel:{{ preg_replace('/[^+\d]/', '', $clinicSettings['emergency_phone']) }}" class="text-danger text-decoration-none">{{ $clinicSettings['emergency_phone'] }}</a></p>
-                                    @endif
-                                    @if(! empty($clinicSettings['whatsapp_number']))
-                                        <p class="small text-success mb-0">WhatsApp: {{ $clinicSettings['whatsapp_number'] }}</p>
-                                    @endif
-                                </div>
+                        <div class="d-flex gap-3">
+                            <div class="mc-icon-box"><i class="bi bi-telephone"></i></div>
+                            <div>
+                                <h6 class="mb-1">Phone &amp; Emergency</h6>
+                                <p class="small text-muted mb-0">Reception: <a href="tel:+918041238900" class="text-decoration-none">+91 80 4123 8900</a></p>
+                                <p class="small text-danger fw-semibold mb-0">Emergency: <a href="tel:+918041239911" class="text-danger text-decoration-none">+91 80 4123 9911</a></p>
+                                <p class="small text-success mb-0">WhatsApp: +91 98100 10001</p>
                             </div>
-                        @endif
+                        </div>
 
-                        @if(! empty($clinicSettings['clinic_email']))
-                            <div class="d-flex gap-3">
-                                <div class="mc-icon-box"><i class="bi bi-envelope"></i></div>
-                                <div>
-                                    <h6 class="mb-1">Email</h6>
-                                    <p class="small text-muted mb-0">
-                                        <a href="mailto:{{ $clinicSettings['clinic_email'] }}" class="text-decoration-none">{{ $clinicSettings['clinic_email'] }}</a>
-                                    </p>
-                                </div>
+                        <div class="d-flex gap-3">
+                            <div class="mc-icon-box"><i class="bi bi-envelope"></i></div>
+                            <div>
+                                <h6 class="mb-1">Email</h6>
+                                <p class="small text-muted mb-0">
+                                    <a href="mailto:care@medicareclinic.com" class="text-decoration-none">care@medicareclinic.com</a>
+                                </p>
                             </div>
-                        @endif
+                        </div>
 
-                        @if(! empty($clinicSettings['clinic_hours']))
-                            <div class="d-flex gap-3">
-                                <div class="mc-icon-box"><i class="bi bi-clock"></i></div>
-                                <div>
-                                    <h6 class="mb-1">Operating Hours</h6>
-                                    <p class="small text-muted mb-0">{{ $clinicSettings['clinic_hours'] }}</p>
-                                </div>
+                        <div class="d-flex gap-3">
+                            <div class="mc-icon-box"><i class="bi bi-clock"></i></div>
+                            <div>
+                                <h6 class="mb-1">Operating Hours</h6>
+                                <p class="small text-muted mb-0">Mon - Sat: 08:00 AM - 08:30 PM<br>Sunday: 09:00 AM - 01:00 PM</p>
                             </div>
-                        @endif
+                        </div>
                     </div>
                 </div>
             </div>
@@ -84,7 +62,7 @@
             <div class="col-lg-7">
                 <div class="mc-card p-4 p-md-5 h-100">
                     <h4 class="mb-1">Send Us a Message</h4>
-                    <p class="small text-muted mb-4">Have a question about our doctors, departments, or visiting hours? Write to us below.</p>
+                    <p class="small text-muted mb-4">Have a question about our doctors, departments, or visiting hours? Fill out the form below and our team will respond promptly.</p>
 
                     <form action="{{ route('contact.store') }}" method="POST">
                         @csrf
@@ -125,19 +103,17 @@
             </div>
         </div>
 
-        @if($isSafeMapEmbed)
-            <div class="mc-card overflow-hidden p-2 bg-white">
-                <iframe
-                    src="{{ $mapsEmbed }}"
-                    title="Clinic Location Map"
-                    width="100%"
-                    height="380"
-                    style="border: 0; border-radius: 0.9rem; display: block;"
-                    loading="lazy"
-                    referrerpolicy="no-referrer-when-downgrade"
-                    allowfullscreen></iframe>
-            </div>
-        @endif
+        <div class="mc-card overflow-hidden p-2 bg-white">
+            <iframe
+                src="https://www.google.com/maps?q=Indiranagar,+Bengaluru&amp;output=embed"
+                title="Medicare Clinic Location Map"
+                width="100%"
+                height="380"
+                style="border: 0; border-radius: 0.9rem; display: block;"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                allowfullscreen></iframe>
+        </div>
     </div>
 </section>
 @endsection

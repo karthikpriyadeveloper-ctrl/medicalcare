@@ -22,7 +22,7 @@
                 @if($service->duration)
                     <i class="bi bi-clock text-primary me-1"></i>{{ $service->duration }}
                 @elseif($service->price !== null)
-                    <strong class="text-primary">{{ $clinicSettings['currency_symbol'] ?? '₹' }}{{ number_format((float) $service->price, 0) }}</strong>
+                    <strong class="text-primary">₹{{ number_format((float) $service->price, 0) }}</strong>
                 @else
                     Outpatient Care
                 @endif

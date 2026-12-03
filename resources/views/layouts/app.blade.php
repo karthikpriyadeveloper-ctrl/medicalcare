@@ -2,37 +2,22 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     @php
-        $clinicName = $clinicSettings['clinic_name'] ?? 'Medicare Clinic';
-        $logoUrl = \App\Services\MediaStorageService::resolveOptionalUrl($clinicSettings['clinic_logo'] ?? null);
-        $faviconUrl = $logoUrl ?? asset('images/clinic-app-icon.svg');
-        $ogImageUrl = \App\Services\MediaStorageService::resolveOptionalUrl($clinicSettings['seo_og_image'] ?? null) ?? $logoUrl;
-        $metaTitle = trim($__env->yieldContent('title')) ?: $clinicName;
-        $metaDescription = trim($__env->yieldContent('meta_description')) ?: ($clinicSettings['seo_default_description'] ?? '');
-        $metaKeywords = trim($__env->yieldContent('meta_keywords')) ?: ($clinicSettings['seo_default_keywords'] ?? '');
-        $robotsDirective = ($clinicSettings['seo_robots_index'] ?? '1') === '1' ? 'index, follow' : 'noindex, nofollow';
+        $faviconUrl = $clinicLogoUrl ?? asset('images/clinic-app-icon.svg');
+        $metaTitle = trim($__env->yieldContent('title')) ?: 'Medicare Clinic - Multi-Specialty Healthcare Center';
+        $metaDescription = trim($__env->yieldContent('meta_description')) ?: 'Medicare Clinic offers trusted multi-specialty medical consultations, experienced doctors, modern clinical facilities, and convenient online appointment requests.';
     @endphp
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="{{ $clinicTheme['primary'] ?? '#0b63ce' }}">
-    <meta name="robots" content="{{ $robotsDirective }}">
-    @if($metaDescription !== '')
-        <meta name="description" content="{{ $metaDescription }}">
-    @endif
-    @if($metaKeywords !== '')
-        <meta name="keywords" content="{{ $metaKeywords }}">
-    @endif
+    <meta name="description" content="{{ $metaDescription }}">
+    <meta name="keywords" content="Medicare Clinic, multi-specialty clinic, doctors, healthcare, medical services, book appointment">
     <link rel="canonical" href="{{ url()->current() }}">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="{{ $clinicName }}">
+    <meta property="og:site_name" content="Medicare Clinic">
     <meta property="og:title" content="{{ $metaTitle }}">
-    @if($metaDescription !== '')
-        <meta property="og:description" content="{{ $metaDescription }}">
-    @endif
+    <meta property="og:description" content="{{ $metaDescription }}">
     <meta property="og:url" content="{{ url()->current() }}">
-    @if($ogImageUrl)
-        <meta property="og:image" content="{{ $ogImageUrl }}">
-    @endif
     <link rel="icon" href="{{ $faviconUrl }}">
     <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
     <title>{{ $metaTitle }}</title>
@@ -52,26 +37,18 @@
     <div class="mc-topbar py-2 d-none d-lg-block">
         <div class="container d-flex justify-content-between align-items-center gap-3">
             <div class="d-flex align-items-center gap-4 flex-wrap">
-                @if(! empty($clinicSettings['clinic_phone']))
-                    <a href="tel:{{ preg_replace('/[^+\d]/', '', $clinicSettings['clinic_phone']) }}" class="text-decoration-none text-reset">
-                        <i class="bi bi-telephone-fill text-primary me-1"></i> {{ $clinicSettings['clinic_phone'] }}
-                    </a>
-                @endif
-                @if(! empty($clinicSettings['clinic_email']))
-                    <a href="mailto:{{ $clinicSettings['clinic_email'] }}" class="text-decoration-none text-reset">
-                        <i class="bi bi-envelope-fill text-primary me-1"></i> {{ $clinicSettings['clinic_email'] }}
-                    </a>
-                @endif
-                @if(! empty($clinicSettings['clinic_hours']))
-                    <span><i class="bi bi-clock-fill text-primary me-1"></i> {{ $clinicSettings['clinic_hours'] }}</span>
-                @endif
+                <a href="tel:+918041238900" class="text-decoration-none text-reset">
+                    <i class="bi bi-telephone-fill text-primary me-1"></i> +91 80 4123 8900
+                </a>
+                <a href="mailto:care@medicareclinic.com" class="text-decoration-none text-reset">
+                    <i class="bi bi-envelope-fill text-primary me-1"></i> care@medicareclinic.com
+                </a>
+                <span><i class="bi bi-clock-fill text-primary me-1"></i> Mon - Sat: 08:00 AM - 08:30 PM | Sun: 09:00 AM - 01:00 PM</span>
             </div>
             <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                @if(! empty($clinicSettings['emergency_phone']))
-                    <a href="tel:{{ preg_replace('/[^+\d]/', '', $clinicSettings['emergency_phone']) }}" class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle rounded-pill px-3 py-1 fw-semibold text-decoration-none">
-                        <i class="bi bi-heart-pulse-fill me-1"></i> Emergency: {{ $clinicSettings['emergency_phone'] }}
-                    </a>
-                @endif
+                <a href="tel:+918041239911" class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle rounded-pill px-3 py-1 fw-semibold text-decoration-none">
+                    <i class="bi bi-heart-pulse-fill me-1"></i> Emergency: +91 80 4123 9911
+                </a>
             </div>
         </div>
     </div>
@@ -81,7 +58,7 @@
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{{ route('home') }}">
                 <x-clinic-logo :size="40" />
-                <span class="mc-brand-title">{{ $clinicName }}</span>
+                <span class="mc-brand-title">Medicare Clinic</span>
             </a>
 
             <div class="d-flex align-items-center gap-2 order-xl-3 flex-shrink-0">
@@ -168,28 +145,14 @@
                 <div class="col-lg-4 col-md-6">
                     <div class="d-flex align-items-center gap-2 mb-3">
                         <x-clinic-logo :size="42" />
-                        <span class="fs-5 fw-bold text-white">{{ $clinicName }}</span>
+                        <span class="fs-5 fw-bold text-white">Medicare Clinic</span>
                     </div>
                     <p class="small text-white text-opacity-75 mb-3">
-                        {{ $clinicSettings['clinic_footer_about'] ?? ($clinicSettings['clinic_tagline'] ?? '') }}
+                        Delivering compassionate, evidence-based clinical consultations, modern diagnostics, and multi-specialty family healthcare in a calm, patient-first environment.
                     </p>
-                    <div class="d-flex flex-wrap gap-2">
-                        <a href="{{ route('appointments.create') }}" class="btn mc-btn-primary btn-sm rounded-3">
-                            <i class="bi bi-calendar2-check me-1"></i> Book Appointment
-                        </a>
-                        @if(! empty($clinicSettings['social_facebook']))
-                            <a href="{{ $clinicSettings['social_facebook'] }}" target="_blank" rel="noopener" class="btn btn-outline-light btn-sm rounded-3" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
-                        @endif
-                        @if(! empty($clinicSettings['social_instagram']))
-                            <a href="{{ $clinicSettings['social_instagram'] }}" target="_blank" rel="noopener" class="btn btn-outline-light btn-sm rounded-3" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
-                        @endif
-                        @if(! empty($clinicSettings['social_linkedin']))
-                            <a href="{{ $clinicSettings['social_linkedin'] }}" target="_blank" rel="noopener" class="btn btn-outline-light btn-sm rounded-3" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
-                        @endif
-                        @if(! empty($clinicSettings['social_youtube']))
-                            <a href="{{ $clinicSettings['social_youtube'] }}" target="_blank" rel="noopener" class="btn btn-outline-light btn-sm rounded-3" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
-                        @endif
-                    </div>
+                    <a href="{{ route('appointments.create') }}" class="btn mc-btn-primary btn-sm rounded-3">
+                        <i class="bi bi-calendar2-check me-1"></i> Book Appointment
+                    </a>
                 </div>
 
                 <div class="col-6 col-lg-2 col-md-6">
@@ -204,7 +167,7 @@
                 </div>
 
                 <div class="col-6 col-lg-3 col-md-6">
-                    <h6 class="text-white fw-bold mb-3">Services &amp; Info</h6>
+                    <h6 class="text-white fw-bold mb-3">Patient Care</h6>
                     <ul class="list-unstyled d-grid gap-2 small">
                         <li><a href="{{ route('services.index') }}">Medical Services</a></li>
                         <li><a href="{{ route('facilities.index') }}">Clinic Facilities</a></li>
@@ -217,21 +180,11 @@
                 <div class="col-lg-3 col-md-6">
                     <h6 class="text-white fw-bold mb-3">Contact Us</h6>
                     <ul class="list-unstyled d-grid gap-2 small text-white text-opacity-75">
-                        @if(! empty($clinicSettings['clinic_address']))
-                            <li><i class="bi bi-geo-alt-fill text-info me-2"></i>{{ $clinicSettings['clinic_address'] }}</li>
-                        @endif
-                        @if(! empty($clinicSettings['clinic_phone']))
-                            <li><i class="bi bi-telephone-fill text-info me-2"></i>{{ $clinicSettings['clinic_phone'] }}</li>
-                        @endif
-                        @if(! empty($clinicSettings['emergency_phone']))
-                            <li><i class="bi bi-heart-pulse-fill text-danger me-2"></i>Emergency: {{ $clinicSettings['emergency_phone'] }}</li>
-                        @endif
-                        @if(! empty($clinicSettings['clinic_email']))
-                            <li><i class="bi bi-envelope-fill text-info me-2"></i>{{ $clinicSettings['clinic_email'] }}</li>
-                        @endif
-                        @if(! empty($clinicSettings['clinic_hours']))
-                            <li><i class="bi bi-clock-fill text-info me-2"></i>{{ $clinicSettings['clinic_hours'] }}</li>
-                        @endif
+                        <li><i class="bi bi-geo-alt-fill text-info me-2"></i>120 Healthcare Avenue, Indiranagar, Bengaluru, Karnataka 560038</li>
+                        <li><i class="bi bi-telephone-fill text-info me-2"></i>+91 80 4123 8900</li>
+                        <li><i class="bi bi-heart-pulse-fill text-danger me-2"></i>Emergency: +91 80 4123 9911</li>
+                        <li><i class="bi bi-envelope-fill text-info me-2"></i>care@medicareclinic.com</li>
+                        <li><i class="bi bi-clock-fill text-info me-2"></i>Mon - Sat: 08:00 AM - 08:30 PM</li>
                     </ul>
                 </div>
             </div>
@@ -239,11 +192,11 @@
             <hr class="border-secondary my-4 opacity-25">
 
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small text-white text-opacity-75 gap-2 text-center text-md-start">
-                <span>&copy; {{ date('Y') }} {{ $clinicName }}. {{ $clinicSettings['footer_copyright'] ?? 'All rights reserved.' }}</span>
+                <span>&copy; {{ date('Y') }} Medicare Clinic. All rights reserved.</span>
                 <div class="d-flex flex-wrap justify-content-center gap-3">
                     <a href="{{ route('privacy') }}">Privacy Policy</a>
                     <a href="{{ route('terms') }}">Terms &amp; Conditions</a>
-                    <a href="{{ route('contact.index') }}">Contact</a>
+                    <a href="{{ route('contact.index') }}">Contact Us</a>
                     @auth
                         <a href="{{ route('admin.dashboard') }}">Admin Panel</a>
                     @else

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', $clinicSettings['seo_appointment_title'] ?? ('Request Appointment - ' . ($clinicSettings['clinic_name'] ?? 'Medicare Clinic')))
-@section('meta_description', $clinicSettings['seo_appointment_description'] ?? ($clinicSettings['seo_default_description'] ?? ''))
+@section('title', 'Request an Appointment - Medicare Clinic')
+@section('meta_description', 'Submit a quick online appointment request with your preferred doctor, date, and time at Medicare Clinic.')
 
 @section('content')
 <x-page-header
@@ -92,49 +92,41 @@
                 <div class="mc-card p-4 mb-4">
                     <h5 class="mb-3">Clinic Desk Information</h5>
                     <div class="d-grid gap-3 small">
-                        @if(! empty($clinicSettings['clinic_hours']))
-                            <div class="d-flex gap-3">
-                                <div class="mc-icon-box"><i class="bi bi-clock"></i></div>
-                                <div>
-                                    <div class="fw-bold">Operating Hours</div>
-                                    <div class="text-muted">{{ $clinicSettings['clinic_hours'] }}</div>
-                                </div>
+                        <div class="d-flex gap-3">
+                            <div class="mc-icon-box"><i class="bi bi-clock"></i></div>
+                            <div>
+                                <div class="fw-bold">Operating Hours</div>
+                                <div class="text-muted">Mon - Sat: 08:00 AM - 08:30 PM | Sun: 09:00 AM - 01:00 PM</div>
                             </div>
-                        @endif
-                        @if(! empty($clinicSettings['clinic_phone']))
-                            <div class="d-flex gap-3">
-                                <div class="mc-icon-box"><i class="bi bi-telephone"></i></div>
-                                <div>
-                                    <div class="fw-bold">Appointment Desk</div>
-                                    <div class="text-muted">{{ $clinicSettings['clinic_phone'] }}</div>
-                                </div>
+                        </div>
+                        <div class="d-flex gap-3">
+                            <div class="mc-icon-box"><i class="bi bi-telephone"></i></div>
+                            <div>
+                                <div class="fw-bold">Appointment Desk</div>
+                                <div class="text-muted">+91 80 4123 8900</div>
                             </div>
-                        @endif
-                        @if(! empty($clinicSettings['emergency_phone']))
-                            <div class="d-flex gap-3">
-                                <div class="mc-icon-box text-danger bg-danger-subtle"><i class="bi bi-heart-pulse"></i></div>
-                                <div>
-                                    <div class="fw-bold text-danger">Emergency Helpline</div>
-                                    <div class="text-muted">{{ $clinicSettings['emergency_phone'] }}</div>
-                                </div>
+                        </div>
+                        <div class="d-flex gap-3">
+                            <div class="mc-icon-box text-danger bg-danger-subtle"><i class="bi bi-heart-pulse"></i></div>
+                            <div>
+                                <div class="fw-bold text-danger">Emergency Helpline</div>
+                                <div class="text-muted">+91 80 4123 9911</div>
                             </div>
-                        @endif
-                        @if(! empty($clinicSettings['clinic_address']))
-                            <div class="d-flex gap-3">
-                                <div class="mc-icon-box"><i class="bi bi-geo-alt"></i></div>
-                                <div>
-                                    <div class="fw-bold">Address</div>
-                                    <div class="text-muted">{{ $clinicSettings['clinic_address'] }}</div>
-                                </div>
+                        </div>
+                        <div class="d-flex gap-3">
+                            <div class="mc-icon-box"><i class="bi bi-geo-alt"></i></div>
+                            <div>
+                                <div class="fw-bold">Address</div>
+                                <div class="text-muted">120 Healthcare Avenue, Indiranagar, Bengaluru, Karnataka 560038</div>
                             </div>
-                        @endif
+                        </div>
                     </div>
                 </div>
 
                 <div class="mc-card p-4 bg-primary-subtle bg-opacity-50 border-primary-subtle">
                     <h6 class="fw-bold text-primary mb-2"><i class="bi bi-info-circle me-1"></i>How Confirmation Works</h6>
                     <p class="small text-secondary mb-0">
-                        After you submit this request, our clinic administrator reviews your preferred timing and confirms your visit by phone or email. No login or account registration is required.
+                        After you submit this request, our clinic team reviews your preferred timing and confirms your visit by phone or email. No account registration is required.
                     </p>
                 </div>
             </div>

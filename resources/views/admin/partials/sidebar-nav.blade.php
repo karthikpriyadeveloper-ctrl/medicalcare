@@ -3,18 +3,7 @@
         <i class="bi bi-speedometer2"></i> Dashboard
     </a>
 
-    <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">Website Content</div>
-    <a class="nav-link {{ request()->routeIs('admin.clinic-info.*') ? 'active' : '' }}" href="{{ route('admin.clinic-info.edit') }}">
-        <i class="bi bi-hospital"></i> Clinic Information
-    </a>
-    <a class="nav-link {{ request()->routeIs('admin.homepage.*') ? 'active' : '' }}" href="{{ route('admin.homepage.edit') }}">
-        <i class="bi bi-house-gear"></i> Home Page Management
-    </a>
-    <a class="nav-link {{ request()->routeIs('admin.about.*') ? 'active' : '' }}" href="{{ route('admin.about.edit') }}">
-        <i class="bi bi-info-circle"></i> About Us Management
-    </a>
-
-    <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">Clinical Directory</div>
+    <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">Clinic Records</div>
     <a class="nav-link {{ request()->routeIs('admin.doctors.*') ? 'active' : '' }}" href="{{ route('admin.doctors.index') }}">
         <i class="bi bi-person-badge"></i> Doctor Management
     </a>
@@ -30,8 +19,6 @@
     <a class="nav-link {{ request()->routeIs('admin.facilities.*') ? 'active' : '' }}" href="{{ route('admin.facilities.index') }}">
         <i class="bi bi-building-check"></i> Facilities Management
     </a>
-
-    <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">Media &amp; Feedback</div>
     <a class="nav-link {{ request()->routeIs('admin.gallery.*') ? 'active' : '' }}" href="{{ route('admin.gallery.index') }}">
         <i class="bi bi-images"></i> Gallery Management
     </a>
@@ -39,21 +26,15 @@
         <i class="bi bi-chat-quote"></i> Testimonials Management
     </a>
 
-    <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">Patients &amp; Inquiries</div>
+    <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">Patient Requests</div>
     <a class="nav-link {{ request()->routeIs('admin.appointments.*') ? 'active' : '' }}" href="{{ route('admin.appointments.index') }}">
         <i class="bi bi-calendar2-check"></i> Appointment Requests
     </a>
-    <a class="nav-link {{ request()->routeIs('admin.contact-info.*', 'admin.messages.*') ? 'active' : '' }}" href="{{ route('admin.contact-info.edit') }}">
-        <i class="bi bi-geo-alt"></i> Contact Information
+    <a class="nav-link {{ request()->routeIs('admin.messages.*') ? 'active' : '' }}" href="{{ route('admin.messages.index') }}">
+        <i class="bi bi-envelope"></i> Contact Inquiries
     </a>
 
-    <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">Configuration</div>
-    <a class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}" href="{{ route('admin.settings.index') }}">
-        <i class="bi bi-sliders"></i> Website Settings
-    </a>
-    <a class="nav-link {{ request()->routeIs('admin.seo.*') ? 'active' : '' }}" href="{{ route('admin.seo.edit') }}">
-        <i class="bi bi-search"></i> SEO Settings
-    </a>
+    <div class="text-uppercase text-white-50 fw-bold px-2 pt-3 pb-1" style="font-size: 0.68rem;">Account</div>
     <a class="nav-link {{ request()->routeIs('admin.profile*') ? 'active' : '' }}" href="{{ route('admin.profile') }}">
         <i class="bi bi-person-circle"></i> Admin Profile
     </a>

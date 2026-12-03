@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Admin Login - ' . ($clinicSettings['clinic_name'] ?? 'Medicare Clinic'))
+@section('title', 'Admin Login - Medicare Clinic')
 @section('meta_description', 'Secure administrator login for managing the clinic website, doctors, services, and appointment requests.')
 
 @section('content')

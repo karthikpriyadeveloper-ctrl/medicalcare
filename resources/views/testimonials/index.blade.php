@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', $clinicSettings['seo_testimonials_title'] ?? ('Patient Testimonials - ' . ($clinicSettings['clinic_name'] ?? 'Medicare Clinic')))
-@section('meta_description', $clinicSettings['seo_testimonials_description'] ?? ($clinicSettings['seo_default_description'] ?? ''))
+@section('title', 'Patient Testimonials - Medicare Clinic')
+@section('meta_description', 'Read genuine patient reviews and stories from families cared for at Medicare Clinic.')
 
 @section('content')
 <x-page-header

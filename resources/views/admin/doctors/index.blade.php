@@ -60,7 +60,7 @@
                                 @if($doctor->consultation_info)
                                     {{ $doctor->consultation_info }}
                                 @elseif((float) $doctor->consultation_fee > 0)
-                                    Fee: {{ $clinicSettings['currency_symbol'] ?? '₹' }}{{ number_format((float) $doctor->consultation_fee, 0) }}
+                                    Fee: ₹{{ number_format((float) $doctor->consultation_fee, 0) }}
                                 @else
                                     By Appointment
                                 @endif

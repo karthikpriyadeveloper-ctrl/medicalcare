@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Appointment Request Received - ' . ($clinicSettings['clinic_name'] ?? 'Medicare Clinic'))
+@section('title', 'Appointment Request Received - Medicare Clinic')
 
 @section('content')
 <section class="mc-section-padding">

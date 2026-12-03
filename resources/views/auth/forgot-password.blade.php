@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Forgot Password - ' . ($clinicSettings['clinic_name'] ?? 'Medicare Clinic'))
+@section('title', 'Forgot Password - Medicare Clinic')
 
 @section('content')
 <div class="container py-5">

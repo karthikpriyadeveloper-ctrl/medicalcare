@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\WebsiteSetting;
+use App\Services\MediaStorageService;
 use App\Services\ThemeService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -42,25 +43,33 @@ class AppServiceProvider extends ServiceProvider
 
             $request = request();
 
-            if (! $request->attributes->has('_mc_clinic_settings')) {
-                $request->attributes->set('_mc_clinic_settings', WebsiteSetting::allAsMap());
+            if (! $request->attributes->has('_mc_clinic_logo_url')) {
+                $storedLogo = null;
+                try {
+                    $storedLogo = WebsiteSetting::query()->where('key', 'clinic_logo')->value('value');
+                } catch (\Throwable) {
+                    $storedLogo = null;
+                }
+
+                $request->attributes->set(
+                    '_mc_clinic_logo_url',
+                    MediaStorageService::resolveOptionalUrl(is_string($storedLogo) ? $storedLogo : null)
+                );
             }
 
-            $clinicSettings = $request->attributes->get('_mc_clinic_settings', []);
-
             if (! $request->attributes->has('_mc_clinic_theme')) {
-                $request->attributes->set('_mc_clinic_theme', ThemeService::resolveClinicTheme($clinicSettings));
+                $request->attributes->set('_mc_clinic_theme', ThemeService::resolveClinicTheme([]));
             }
 
             if (! $request->attributes->has('_mc_user_theme_mode')) {
                 $cookieMode = $request->cookie(ThemeService::cookieName());
                 $request->attributes->set(
                     '_mc_user_theme_mode',
-                    ThemeService::resolveUserMode($request->user(), is_string($cookieMode) ? $cookieMode : null, $clinicSettings)
+                    ThemeService::resolveUserMode($request->user(), is_string($cookieMode) ? $cookieMode : null, [])
                 );
             }
 
-            $view->with('clinicSettings', $clinicSettings);
+            $view->with('clinicLogoUrl', $request->attributes->get('_mc_clinic_logo_url'));
             $view->with('clinicTheme', $request->attributes->get('_mc_clinic_theme', []));
             $view->with('activeThemeMode', $request->attributes->get('_mc_user_theme_mode', ThemeService::DEFAULT_MODE));
         });

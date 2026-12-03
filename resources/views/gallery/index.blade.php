@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', $clinicSettings['seo_gallery_title'] ?? ('Gallery - ' . ($clinicSettings['clinic_name'] ?? 'Medicare Clinic')))
-@section('meta_description', $clinicSettings['seo_gallery_description'] ?? ($clinicSettings['seo_default_description'] ?? ''))
+@section('title', 'Photo Gallery - Medicare Clinic')
+@section('meta_description', 'Take a visual tour of Medicare Clinic including our welcoming reception, consultation rooms, diagnostic suites, and patient waiting areas.')
 
 @section('content')
 <x-page-header

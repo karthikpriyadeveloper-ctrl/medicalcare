@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $department->name . ' Department - ' . ($clinicSettings['clinic_name'] ?? 'Medicare Clinic'))
+@section('title', $department->name . ' Department - Medicare Clinic')
 @section('meta_description', Str::limit($department->description ?: "Explore the {$department->name} department, specialist doctors, and outpatient services.", 160))
 
 @section('content')

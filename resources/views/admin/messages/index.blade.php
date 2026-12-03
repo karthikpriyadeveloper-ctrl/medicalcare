@@ -1,16 +1,14 @@
 @extends('layouts.admin')
 
-@section('title', 'Contact Form Messages - Admin Panel')
-@section('page-title', 'Contact Form Inquiries')
+@section('title', 'Contact Inquiries - Admin Panel')
+@section('page-title', 'Contact Inquiries')
 
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <a href="{{ route('admin.contact-info.edit') }}" class="btn btn-sm btn-outline-secondary rounded-3">
-        <i class="bi bi-arrow-left me-1"></i>Back to Contact Information
-    </a>
+    <p class="small text-muted mb-0">Review and manage messages submitted via the public Contact Us page.</p>
     <form method="GET" class="d-flex gap-2">
         <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
-            <option value="">All Messages</option>
+            <option value="">All Inquiries</option>
             <option value="unread" @selected(request('status') === 'unread')>Unread</option>
             <option value="read" @selected(request('status') === 'read')>Read</option>
             <option value="replied" @selected(request('status') === 'replied')>Replied</option>
@@ -34,7 +32,7 @@
                     <span class="badge rounded-pill {{ $msg->status === 'unread' ? 'bg-warning-subtle text-warning-emphasis' : ($msg->status === 'replied' ? 'bg-success-subtle text-success-emphasis' : 'bg-secondary-subtle text-secondary-emphasis') }}">
                         {{ ucfirst($msg->status) }}
                     </span>
-                    <form action="{{ route('admin.messages.destroy', $msg) }}" method="POST" onsubmit="return confirm('Delete this message?');">
+                    <form action="{{ route('admin.messages.destroy', $msg) }}" method="POST" onsubmit="return confirm('Delete this inquiry?');">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">Delete</button>

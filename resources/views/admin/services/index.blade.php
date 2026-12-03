@@ -43,7 +43,7 @@
                         <td>{{ $service->department ?: 'General' }}</td>
                         <td>
                             @if($service->price !== null)
-                                {{ $clinicSettings['currency_symbol'] ?? '₹' }}{{ number_format((float) $service->price, 0) }}
+                                ₹{{ number_format((float) $service->price, 0) }}
                             @else
                                 On Request
                             @endif

@@ -88,6 +88,6 @@ class SingleAdminAuthTest extends TestCase
 
         $this->get('/admin/dashboard')->assertRedirect(route('login'));
         $this->get('/admin/doctors')->assertRedirect(route('login'));
-        $this->get('/admin/seo')->assertRedirect(route('login'));
+        $this->get('/admin/messages')->assertRedirect(route('login'));
     }
 }

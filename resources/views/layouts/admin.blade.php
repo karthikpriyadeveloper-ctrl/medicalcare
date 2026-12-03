@@ -5,9 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="{{ $clinicTheme['primary'] ?? '#0b63ce' }}">
-    @php($faviconUrl = \App\Services\MediaStorageService::resolveOptionalUrl($clinicSettings['clinic_logo'] ?? null) ?? asset('images/clinic-app-icon.svg'))
-    <link rel="icon" href="{{ $faviconUrl }}">
-    <title>@yield('title', 'Admin Panel - ' . ($clinicSettings['clinic_name'] ?? 'Medicare Clinic'))</title>
+    <link rel="icon" href="{{ $clinicLogoUrl ?? asset('images/clinic-app-icon.svg') }}">
+    <title>@yield('title', 'Admin Panel - Medicare Clinic')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -21,12 +20,12 @@
 <x-global-loader />
 <div class="container-fluid p-0">
     <div class="row g-0 min-vh-100">
-        <!-- Single Centralized Admin Sidebar -->
+        <!-- Single CRUD-Only Admin Sidebar -->
         <aside class="col-xl-2 col-lg-3 col-md-3 mc-sidebar mc-sidebar-admin p-3 d-none d-md-flex flex-column">
             <a href="{{ route('admin.dashboard') }}" class="d-flex align-items-center gap-2 text-white text-decoration-none mb-3 px-2 pt-1">
                 <x-clinic-logo :size="38" />
                 <div class="min-w-0">
-                    <div class="fw-bold lh-1 text-truncate">{{ Str::limit($clinicSettings['clinic_name'] ?? 'Medicare Clinic', 18, '') }}</div>
+                    <div class="fw-bold lh-1 text-truncate">Medicare Clinic</div>
                     <small class="text-info">Admin Panel</small>
                 </div>
             </a>
@@ -90,7 +89,7 @@
     <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
         <h5 class="offcanvas-title text-white d-flex align-items-center gap-2">
             <x-clinic-logo :size="30" />
-            <span class="text-truncate">{{ Str::limit($clinicSettings['clinic_name'] ?? 'Medicare Admin', 20, '') }}</span>
+            <span class="text-truncate">Medicare Clinic</span>
         </h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
     </div>

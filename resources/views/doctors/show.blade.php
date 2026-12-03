@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $doctor->name . ' - ' . $doctor->specialization . ' | ' . ($clinicSettings['clinic_name'] ?? 'Medicare Clinic'))
+@section('title', $doctor->name . ' - ' . $doctor->specialization . ' | Medicare Clinic')
 @section('meta_description', Str::limit($doctor->description ?: "{$doctor->name} ({$doctor->qualification}) - {$doctor->specialization} specialist with {$doctor->experience_years} years of experience.", 160))
 
 @section('content')
@@ -37,7 +37,7 @@
                             @if((float) $doctor->consultation_fee > 0)
                                 <div class="d-flex justify-content-between py-2 border-bottom">
                                     <span class="text-muted">Consultation Fee</span>
-                                    <strong class="text-primary">{{ $clinicSettings['currency_symbol'] ?? '₹' }}{{ number_format((float) $doctor->consultation_fee, 0) }}</strong>
+                                    <strong class="text-primary">₹{{ number_format((float) $doctor->consultation_fee, 0) }}</strong>
                                 </div>
                             @endif
                             @if($doctor->consultation_info)

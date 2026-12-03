@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $service->title . ' - ' . ($clinicSettings['clinic_name'] ?? 'Medicare Clinic'))
+@section('title', $service->title . ' - Medicare Clinic')
 @section('meta_description', Str::limit($service->short_description, 160))
 
 @section('content')
@@ -52,7 +52,7 @@
                         @if($service->price !== null)
                             <div class="d-flex justify-content-between py-2 border-bottom">
                                 <span class="text-muted">Indicative Fee</span>
-                                <strong class="text-primary">{{ $clinicSettings['currency_symbol'] ?? '₹' }}{{ number_format((float) $service->price, 0) }}</strong>
+                                <strong class="text-primary">₹{{ number_format((float) $service->price, 0) }}</strong>
                             </div>
                         @endif
                     </div>

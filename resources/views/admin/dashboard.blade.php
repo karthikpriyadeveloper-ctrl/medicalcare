@@ -55,7 +55,7 @@
     </div>
 </div>
 
-<!-- Quick Content Summary Strip -->
+<!-- Quick Record Summary Strip -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
         <a href="{{ route('admin.departments.index') }}" class="mc-card mc-card-hover p-3 d-flex align-items-center justify-content-between text-decoration-none">
@@ -144,32 +144,32 @@
         </div>
     </div>
 
-    <!-- Quick Management & Recent Inquiries -->
+    <!-- Quick CRUD Shortcuts & Recent Inquiries -->
     <div class="col-lg-4">
         <div class="mc-card p-4 mb-4">
-            <h5 class="mb-3">Quick Website Actions</h5>
+            <h5 class="mb-3">Quick Record Management</h5>
             <div class="d-grid gap-2">
-                <a href="{{ route('admin.homepage.edit') }}" class="btn btn-outline-primary btn-sm text-start rounded-3">
-                    <i class="bi bi-house-gear me-2"></i>Edit Home Page Banner &amp; Sections
-                </a>
                 <a href="{{ route('admin.doctors.create') }}" class="btn btn-outline-primary btn-sm text-start rounded-3">
-                    <i class="bi bi-person-plus me-2"></i>Add a New Doctor
+                    <i class="bi bi-person-plus me-2"></i>Add New Doctor
+                </a>
+                <a href="{{ route('admin.departments.index') }}" class="btn btn-outline-primary btn-sm text-start rounded-3">
+                    <i class="bi bi-diagram-3 me-2"></i>Manage Departments
                 </a>
                 <a href="{{ route('admin.services.create') }}" class="btn btn-outline-primary btn-sm text-start rounded-3">
-                    <i class="bi bi-plus-circle me-2"></i>Add a Medical Service
+                    <i class="bi bi-plus-circle me-2"></i>Add Medical Service
                 </a>
                 <a href="{{ route('admin.facilities.create') }}" class="btn btn-outline-primary btn-sm text-start rounded-3">
-                    <i class="bi bi-building-add me-2"></i>Add a Clinic Facility
+                    <i class="bi bi-building-add me-2"></i>Add Clinic Facility
                 </a>
-                <a href="{{ route('admin.seo.edit') }}" class="btn btn-outline-secondary btn-sm text-start rounded-3">
-                    <i class="bi bi-search me-2"></i>Configure Page SEO Titles
+                <a href="{{ route('admin.gallery.index') }}" class="btn btn-outline-primary btn-sm text-start rounded-3">
+                    <i class="bi bi-images me-2"></i>Upload Gallery Photo
                 </a>
             </div>
         </div>
 
         <div class="mc-card p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h6 class="mb-0 fw-bold">Latest Contact Messages</h6>
+                <h6 class="mb-0 fw-bold">Latest Contact Inquiries</h6>
                 <a href="{{ route('admin.messages.index') }}" class="small text-decoration-none">View All</a>
             </div>
             <div class="d-grid gap-3">

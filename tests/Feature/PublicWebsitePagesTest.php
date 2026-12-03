@@ -104,6 +104,12 @@ class PublicWebsitePagesTest extends TestCase
             '/admin/orders',
             '/admin/visits',
             '/admin/queue',
+            '/admin/clinic-info',
+            '/admin/homepage',
+            '/admin/about',
+            '/admin/contact-info',
+            '/admin/settings',
+            '/admin/seo',
         ];
 
         foreach ($removedPaths as $path) {

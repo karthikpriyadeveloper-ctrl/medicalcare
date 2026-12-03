@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', $clinicSettings['seo_doctors_title'] ?? ('Our Doctors - ' . ($clinicSettings['clinic_name'] ?? 'Medicare Clinic')))
-@section('meta_description', $clinicSettings['seo_doctors_description'] ?? ($clinicSettings['seo_default_description'] ?? ''))
+@section('title', 'Our Doctors - Medicare Clinic')
+@section('meta_description', 'Meet the experienced specialist doctors at Medicare Clinic, review qualifications and availability, and request an appointment online.')
 
 @section('content')
 <x-page-header

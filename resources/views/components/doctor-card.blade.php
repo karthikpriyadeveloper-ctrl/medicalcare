@@ -19,7 +19,7 @@
                 {{ $doctor->specialization }}
             </span>
             @if((float) $doctor->consultation_fee > 0)
-                <span class="small fw-bold text-primary">{{ $clinicSettings['currency_symbol'] ?? '₹' }}{{ number_format((float) $doctor->consultation_fee, 0) }}</span>
+                <span class="small fw-bold text-primary">₹{{ number_format((float) $doctor->consultation_fee, 0) }}</span>
             @endif
         </div>
         <h5 class="mb-1">{{ $doctor->name }}</h5>

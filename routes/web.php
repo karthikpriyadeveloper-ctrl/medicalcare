@@ -9,7 +9,6 @@ use App\Http\Controllers\Admin\FacilityController as AdminFacilityController;
 use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
-use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\SpecializationController as AdminSpecializationController;
 use App\Http\Controllers\Admin\TestimonialController as AdminTestimonialController;
 use App\Http\Controllers\AppointmentController;
@@ -33,7 +32,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/media/{uuid}', [MediaController::class, 'show'])->whereUuid('uuid')->name('media.show');
 Route::post('/theme/preference', [ThemePreferenceController::class, 'update'])->name('theme.preference.update');
 
-// Public Clinic Website (13 Complete Pages)
+// Public Clinic Website (13 Complete Pages — Static Blade Copy + Dynamic Clinical Records)
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about-us', [PageController::class, 'about'])->name('about');
 Route::get('/doctors', [DoctorController::class, 'index'])->name('doctors.index');
@@ -73,69 +72,57 @@ Route::middleware('guest')->group(function (): void {
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-// Centralized Single Admin Panel
+// Simple CRUD-Only Single Admin Panel
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function (): void {
     Route::get('/', fn () => redirect()->route('admin.dashboard'));
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
-    // Clinic Info, Home Page, About Us, Contact Info, Website Settings, SEO Settings
-    Route::get('/clinic-info', [AdminSettingController::class, 'clinicInfo'])->name('clinic-info.edit');
-    Route::put('/clinic-info', [AdminSettingController::class, 'updateClinicInfo'])->name('clinic-info.update');
-
-    Route::get('/homepage', [AdminSettingController::class, 'homepage'])->name('homepage.edit');
-    Route::put('/homepage', [AdminSettingController::class, 'updateHomepage'])->name('homepage.update');
-
-    Route::get('/about', [AdminSettingController::class, 'about'])->name('about.edit');
-    Route::put('/about', [AdminSettingController::class, 'updateAbout'])->name('about.update');
-
-    Route::get('/contact-info', [AdminSettingController::class, 'contactInfo'])->name('contact-info.edit');
-    Route::put('/contact-info', [AdminSettingController::class, 'updateContactInfo'])->name('contact-info.update');
-
-    Route::get('/settings', [AdminSettingController::class, 'websiteSettings'])->name('settings.index');
-    Route::put('/settings', [AdminSettingController::class, 'updateWebsiteSettings'])->name('settings.update');
-
-    Route::get('/seo', [AdminSettingController::class, 'seo'])->name('seo.edit');
-    Route::put('/seo', [AdminSettingController::class, 'updateSeo'])->name('seo.update');
-
-    // Content & Directory Management (CRUD + Status Toggle + Ordering + Images)
+    // Doctors CRUD
     Route::resource('doctors', AdminDoctorController::class)->except(['show']);
     Route::patch('/doctors/{doctor}/toggle', [AdminDoctorController::class, 'toggleStatus'])->name('doctors.toggle');
 
+    // Departments CRUD
     Route::get('/departments', [AdminDepartmentController::class, 'index'])->name('departments.index');
     Route::post('/departments', [AdminDepartmentController::class, 'store'])->name('departments.store');
     Route::put('/departments/{department}', [AdminDepartmentController::class, 'update'])->name('departments.update');
     Route::patch('/departments/{department}/toggle', [AdminDepartmentController::class, 'toggleStatus'])->name('departments.toggle');
     Route::delete('/departments/{department}', [AdminDepartmentController::class, 'destroy'])->name('departments.destroy');
 
+    // Specializations CRUD
     Route::get('/specializations', [AdminSpecializationController::class, 'index'])->name('specializations.index');
     Route::post('/specializations', [AdminSpecializationController::class, 'store'])->name('specializations.store');
     Route::put('/specializations/{specialization}', [AdminSpecializationController::class, 'update'])->name('specializations.update');
     Route::patch('/specializations/{specialization}/toggle', [AdminSpecializationController::class, 'toggleStatus'])->name('specializations.toggle');
     Route::delete('/specializations/{specialization}', [AdminSpecializationController::class, 'destroy'])->name('specializations.destroy');
 
+    // Services CRUD
     Route::resource('services', AdminServiceController::class)->except(['show']);
     Route::patch('/services/{service}/toggle', [AdminServiceController::class, 'toggleStatus'])->name('services.toggle');
 
+    // Facilities CRUD
     Route::resource('facilities', AdminFacilityController::class)->except(['show']);
     Route::patch('/facilities/{facility}/toggle', [AdminFacilityController::class, 'toggleStatus'])->name('facilities.toggle');
 
+    // Gallery CRUD
     Route::get('/gallery', [AdminGalleryController::class, 'index'])->name('gallery.index');
     Route::post('/gallery', [AdminGalleryController::class, 'store'])->name('gallery.store');
     Route::put('/gallery/{galleryItem}', [AdminGalleryController::class, 'update'])->name('gallery.update');
     Route::patch('/gallery/{galleryItem}/toggle', [AdminGalleryController::class, 'toggleStatus'])->name('gallery.toggle');
     Route::delete('/gallery/{galleryItem}', [AdminGalleryController::class, 'destroy'])->name('gallery.destroy');
 
+    // Testimonials CRUD
     Route::get('/testimonials', [AdminTestimonialController::class, 'index'])->name('testimonials.index');
     Route::post('/testimonials', [AdminTestimonialController::class, 'store'])->name('testimonials.store');
     Route::put('/testimonials/{testimonial}', [AdminTestimonialController::class, 'update'])->name('testimonials.update');
     Route::patch('/testimonials/{testimonial}/toggle', [AdminTestimonialController::class, 'toggleStatus'])->name('testimonials.toggle');
     Route::delete('/testimonials/{testimonial}', [AdminTestimonialController::class, 'destroy'])->name('testimonials.destroy');
 
-    // Appointment Requests & Contact Inquiries
+    // Appointment Requests
     Route::get('/appointments', [AdminAppointmentController::class, 'index'])->name('appointments.index');
     Route::patch('/appointments/{appointment}/status', [AdminAppointmentController::class, 'updateStatus'])->name('appointments.status');
     Route::delete('/appointments/{appointment}', [AdminAppointmentController::class, 'destroy'])->name('appointments.destroy');
 
+    // Contact Inquiries
     Route::get('/messages', [AdminContactMessageController::class, 'index'])->name('messages.index');
     Route::patch('/messages/{message}', [AdminContactMessageController::class, 'update'])->name('messages.update');
     Route::delete('/messages/{message}', [AdminContactMessageController::class, 'destroy'])->name('messages.destroy');

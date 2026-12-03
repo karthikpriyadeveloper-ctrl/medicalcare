@@ -36,7 +36,7 @@
                         <input type="text" name="icon" value="{{ old('icon', $service->icon ?? 'bi-heart-pulse') }}" class="form-control">
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold">Indicative Fee ({{ $clinicSettings['currency_symbol'] ?? '₹' }})</label>
+                        <label class="form-label fw-semibold">Indicative Fee (₹)</label>
                         <input type="number" step="0.01" min="0" name="price" value="{{ old('price', $service->price) }}" class="form-control">
                     </div>
                     <div class="col-md-6">

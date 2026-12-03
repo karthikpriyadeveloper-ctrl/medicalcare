@@ -47,7 +47,7 @@
                         <input type="number" name="experience_years" min="0" max="80" value="{{ old('experience_years', $doctor->experience_years ?? 0) }}" class="form-control" required>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold">Consultation Fee ({{ $clinicSettings['currency_symbol'] ?? '₹' }})</label>
+                        <label class="form-label fw-semibold">Consultation Fee (₹)</label>
                         <input type="number" step="0.01" min="0" name="consultation_fee" value="{{ old('consultation_fee', $doctor->consultation_fee ?? 0) }}" class="form-control">
                     </div>
                     <div class="col-md-4">

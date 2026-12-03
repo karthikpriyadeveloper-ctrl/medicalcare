@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Models\ContactMessage;
 use App\Models\Department;
 use App\Models\Doctor;
 use App\Models\Facility;
@@ -11,7 +12,6 @@ use App\Models\Service;
 use App\Models\Specialization;
 use App\Models\Testimonial;
 use App\Models\User;
-use App\Models\WebsiteSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
@@ -38,13 +38,10 @@ class AdminContentManagementTest extends TestCase
         $this->actingAs($this->admin);
     }
 
-    public function test_all_centralized_admin_panel_sections_load_successfully(): void
+    public function test_all_crud_only_admin_panel_sections_load_successfully(): void
     {
         $adminRoutes = [
             route('admin.dashboard'),
-            route('admin.clinic-info.edit'),
-            route('admin.homepage.edit'),
-            route('admin.about.edit'),
             route('admin.doctors.index'),
             route('admin.doctors.create'),
             route('admin.departments.index'),
@@ -56,10 +53,7 @@ class AdminContentManagementTest extends TestCase
             route('admin.gallery.index'),
             route('admin.testimonials.index'),
             route('admin.appointments.index'),
-            route('admin.contact-info.edit'),
             route('admin.messages.index'),
-            route('admin.settings.index'),
-            route('admin.seo.edit'),
             route('admin.profile'),
         ];
 
@@ -68,111 +62,23 @@ class AdminContentManagementTest extends TestCase
         }
     }
 
-    public function test_admin_settings_updates_appear_automatically_on_public_pages(): void
+    public function test_removed_cms_settings_and_seo_editor_routes_return_not_found(): void
     {
-        // Clinic Information + Logo Upload
-        $logo = UploadedFile::fake()->image('clinic-logo.png', 200, 200);
-        $this->put(route('admin.clinic-info.update'), [
-            'clinic_name' => 'Sunrise Family Clinic',
-            'clinic_tagline' => 'Compassionate Care Daily',
-            'clinic_established_year' => '2012',
-            'clinic_registration_no' => 'REG-2026-SUN',
-            'clinic_footer_about' => 'Modern neighborhood healthcare.',
-            'currency_symbol' => '₹',
-            'clinic_logo' => $logo,
-        ])->assertRedirect();
+        $removedAdminPaths = [
+            '/admin/clinic-info',
+            '/admin/homepage',
+            '/admin/about',
+            '/admin/contact-info',
+            '/admin/settings',
+            '/admin/seo',
+        ];
 
-        $logoPath = WebsiteSetting::getValue('clinic_logo');
-        $this->assertNotEmpty($logoPath);
-        $this->assertStringStartsWith('media/', (string) $logoPath);
-        $this->get('/'.$logoPath)->assertOk();
-
-        // Home Page Management
-        $this->put(route('admin.homepage.update'), [
-            'home_hero_badge' => '24/7 Clinical Excellence',
-            'hero_headline' => 'Modern Care For Your Whole Family',
-            'hero_subheadline' => 'Experienced doctors and comfortable clinical care.',
-            'home_hero_cta_text' => 'Book Consultation',
-            'home_hero_secondary_cta_text' => 'Our Team',
-            'home_show_departments' => '1',
-            'home_show_services' => '1',
-            'home_show_doctors' => '1',
-            'home_show_facilities' => '1',
-            'home_show_gallery' => '1',
-            'home_show_testimonials' => '1',
-            'home_hero_image' => UploadedFile::fake()->image('hero.jpg', 1200, 700),
-        ])->assertRedirect();
-
-        // About Us Management
-        $this->put(route('admin.about.update'), [
-            'about_page_title' => 'About Sunrise Family Clinic',
-            'about_page_subtitle' => 'Serving families since 2012.',
-            'about_heading' => 'Patient Safety Comes First',
-            'about_story' => 'Our doctors deliver evidence-based family care.',
-            'about_mission' => 'Accessible ethical medicine.',
-            'about_vision' => 'Healthy community every day.',
-            'about_image' => UploadedFile::fake()->image('about.png', 800, 600),
-        ])->assertRedirect();
-
-        // Contact Information
-        $this->put(route('admin.contact-info.update'), [
-            'clinic_email' => 'hello@sunriseclinic.com',
-            'clinic_phone' => '+91 80 5555 1111',
-            'emergency_phone' => '+91 80 5555 9999',
-            'clinic_address' => '99 Wellness Road, Bengaluru',
-            'clinic_hours' => 'Mon - Sat: 09:00 AM - 08:00 PM',
-            'google_maps_embed_url' => 'https://www.google.com/maps?q=Bengaluru&output=embed',
-            'google_maps_link' => 'https://maps.google.com/?q=Bengaluru',
-        ])->assertRedirect();
-
-        // Website Settings (Privacy & Terms)
-        $this->put(route('admin.settings.update'), [
-            'theme_primary_color' => '#0284c7',
-            'theme_secondary_color' => '#38bdf8',
-            'theme_preset' => 'sky_breeze',
-            'theme_mode' => 'light',
-            'footer_copyright' => 'All clinical rights reserved.',
-            'privacy_policy_content' => "## Patient Privacy\nYour data stays confidential at Sunrise Family Clinic.",
-            'terms_conditions_content' => "## Clinic Terms\nOnline appointments are confirmed by phone.",
-        ])->assertRedirect();
-
-        // SEO Settings
-        $this->put(route('admin.seo.update'), [
-            'seo_site_title_suffix' => 'Sunrise Family Clinic',
-            'seo_default_description' => 'Default Sunrise Clinic SEO description.',
-            'seo_robots_index' => '1',
-            'seo_home_title' => 'Sunrise Family Clinic | Best Care',
-            'seo_home_description' => 'Custom SEO meta description for Sunrise Family Clinic home page.',
-        ])->assertRedirect();
-
-        // Verify Public Website automatically reflects every update
-        $this->get('/')
-            ->assertOk()
-            ->assertSee('Sunrise Family Clinic')
-            ->assertSee('Modern Care For Your Whole Family')
-            ->assertSee('Sunrise Family Clinic | Best Care')
-            ->assertSee('Custom SEO meta description for Sunrise Family Clinic home page.');
-
-        $this->get('/about-us')
-            ->assertOk()
-            ->assertSee('Patient Safety Comes First')
-            ->assertSee('Accessible ethical medicine.');
-
-        $this->get('/contact-us')
-            ->assertOk()
-            ->assertSee('hello@sunriseclinic.com')
-            ->assertSee('99 Wellness Road, Bengaluru');
-
-        $this->get('/privacy-policy')
-            ->assertOk()
-            ->assertSee('Your data stays confidential at Sunrise Family Clinic.');
-
-        $this->get('/terms-and-conditions')
-            ->assertOk()
-            ->assertSee('Online appointments are confirmed by phone.');
+        foreach ($removedAdminPaths as $path) {
+            $this->get($path)->assertNotFound();
+        }
     }
 
-    public function test_admin_crud_for_departments_specializations_doctors_services_facilities_gallery_and_testimonials(): void
+    public function test_admin_crud_records_automatically_appear_on_public_pages_and_can_be_managed(): void
     {
         // Department CRUD
         $this->post(route('admin.departments.store'), [
@@ -199,7 +105,7 @@ class AdminContentManagementTest extends TestCase
         $spec = Specialization::query()->where('name', 'Orthodontics')->firstOrFail();
         $this->get('/specializations')->assertOk()->assertSee('Orthodontics');
 
-        // Doctor CRUD + Photo Upload + Hide/Show Toggle
+        // Doctor CRUD + Photo Upload + Visibility Toggle
         $this->post(route('admin.doctors.store'), [
             'name' => 'Dr. Maya Menon',
             'department_id' => $department->id,
@@ -289,7 +195,30 @@ class AdminContentManagementTest extends TestCase
         $testimonial = Testimonial::query()->where('patient_name', 'Kavita Rao')->firstOrFail();
         $this->get('/testimonials')->assertOk()->assertSee('Kavita Rao');
 
-        // Admin Profile & Password Update
+        // Contact Inquiries management (update status + delete)
+        $inquiry = ContactMessage::query()->create([
+            'name' => 'Anil Verma',
+            'email' => 'anil@example.com',
+            'phone' => '+91 98111 00001',
+            'subject' => 'Dental Timings',
+            'message' => 'Do you offer Saturday dental scaling?',
+            'status' => 'unread',
+        ]);
+
+        $this->patch(route('admin.messages.update', $inquiry), [
+            'status' => 'replied',
+            'admin_reply' => 'Yes, we are open Saturdays 9 AM to 6 PM.',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('contact_messages', [
+            'id' => $inquiry->id,
+            'status' => 'replied',
+        ]);
+
+        $this->delete(route('admin.messages.destroy', $inquiry))->assertRedirect();
+        $this->assertDatabaseMissing('contact_messages', ['id' => $inquiry->id]);
+
+        // Admin Profile Update
         $this->put(route('admin.profile.update'), [
             'name' => 'Dr. Admin Chief',
             'email' => 'chief@testclinic.com',
@@ -302,7 +231,7 @@ class AdminContentManagementTest extends TestCase
             'email' => 'chief@testclinic.com',
         ]);
 
-        // Cleanup deletions work cleanly
+        // Cleanup deletions
         $this->delete(route('admin.testimonials.destroy', $testimonial))->assertRedirect();
         $this->delete(route('admin.gallery.destroy', $galleryItem))->assertRedirect();
         $this->delete(route('admin.facilities.destroy', $facility))->assertRedirect();

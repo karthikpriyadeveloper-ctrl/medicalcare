@@ -13,7 +13,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <x-theme-head />
-    <link href="{{ asset('css/medicare.css') }}?v=6" rel="stylesheet">
+    <link href="{{ asset('css/medicare.css') }}?v=7" rel="stylesheet">
     @stack('styles')
 </head>
 <body>
@@ -50,6 +50,13 @@
                     <a href="{{ route('admin.profile') }}" class="btn btn-sm btn-light border rounded-3 d-none d-lg-inline-flex align-items-center gap-1">
                         <i class="bi bi-person-circle text-primary"></i> {{ Str::words(auth()->user()->name, 2, '') }}
                     </a>
+                    <form method="POST" action="{{ route('logout') }}" class="d-inline">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-3 d-inline-flex align-items-center gap-1 fw-semibold">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span class="d-none d-sm-inline">Logout</span>
+                        </button>
+                    </form>
                 </div>
             </header>
 

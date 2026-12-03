@@ -60,6 +60,12 @@ class AdminContentManagementTest extends TestCase
         foreach ($adminRoutes as $url) {
             $this->get($url)->assertOk();
         }
+
+        // Verify header bar includes Logout button
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('btn-outline-danger')
+            ->assertSee('Logout');
     }
 
     public function test_removed_cms_settings_and_seo_editor_routes_return_not_found(): void

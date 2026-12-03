@@ -291,7 +291,7 @@ h1, h2, h3, h4, h5, h6, .fw-heading, .mc-text-heading {
 }
 
 .mc-section-padding {
-    padding: 4.25rem 0;
+    padding: 2.5rem 0;
 }
 
 .mc-page-banner {
@@ -702,7 +702,7 @@ h1, h2, h3, h4, h5, h6, .fw-heading, .mc-text-heading {
     }
 
     .mc-section-padding {
-        padding: 3.15rem 0;
+        padding: 2rem 0;
     }
 
     .mc-page-banner {
@@ -721,7 +721,7 @@ h1, h2, h3, h4, h5, h6, .fw-heading, .mc-text-heading {
 
 @media (max-width: 575.98px) {
     .mc-section-padding {
-        padding: 2.35rem 0;
+        padding: 1.65rem 0;
     }
 
     .display-4 {

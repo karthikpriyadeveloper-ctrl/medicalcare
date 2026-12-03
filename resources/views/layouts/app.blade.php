@@ -27,7 +27,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <x-theme-head />
-    <link href="{{ asset('css/medicare.css') }}?v=6" rel="stylesheet">
+    <link href="{{ asset('css/medicare.css') }}?v=7" rel="stylesheet">
     @stack('styles')
 </head>
 <body class="d-flex flex-column min-vh-100 mc-has-bottom-nav">
@@ -63,14 +63,6 @@
 
             <div class="d-flex align-items-center gap-2 order-xl-3 flex-shrink-0">
                 <x-theme-toggle size="sm" />
-
-                @auth
-                    @if(auth()->user()->canAccessAdminPanel())
-                        <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-primary btn-sm rounded-3 fw-semibold d-none d-sm-inline-flex align-items-center gap-1">
-                            <i class="bi bi-speedometer2"></i> Admin Panel
-                        </a>
-                    @endif
-                @endauth
 
                 <a href="{{ route('appointments.create') }}" class="btn mc-btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-1 px-3 text-nowrap">
                     <i class="bi bi-calendar2-check"></i> Book Appointment
@@ -139,7 +131,7 @@
     </main>
 
     <!-- Professional Clinic Footer -->
-    <footer class="mc-footer pt-5 pb-4 mt-5">
+    <footer class="mc-footer pt-4 pb-4 mt-3">
         <div class="container">
             <div class="row g-4">
                 <div class="col-lg-4 col-md-6">
@@ -197,11 +189,6 @@
                     <a href="{{ route('privacy') }}">Privacy Policy</a>
                     <a href="{{ route('terms') }}">Terms &amp; Conditions</a>
                     <a href="{{ route('contact.index') }}">Contact Us</a>
-                    @auth
-                        <a href="{{ route('admin.dashboard') }}">Admin Panel</a>
-                    @else
-                        <a href="{{ route('login') }}">Admin Login</a>
-                    @endauth
                 </div>
             </div>
         </div>

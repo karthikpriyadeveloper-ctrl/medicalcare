@@ -40,6 +40,14 @@ class PublicWebsitePagesTest extends TestCase
             $response->assertSee('<meta name="description"', false);
             $response->assertSee('Medicare Clinic');
         }
+
+        // Public homepage hides admin panel/login links and omits fee & experience from doctor cards
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('Admin Panel')
+            ->assertDontSee('Admin Login')
+            ->assertDontSee('Years Experience')
+            ->assertDontSee('₹900');
     }
 
     public function test_doctor_department_and_service_detail_pages_work(): void

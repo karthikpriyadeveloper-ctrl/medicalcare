@@ -3,21 +3,16 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
-use App\Models\Concerns\Auditable;
-use App\Models\Concerns\HasRolesAndPermissions;
 use App\Support\SchemaMemo;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use Auditable, HasFactory, HasRolesAndPermissions, Notifiable;
+    use HasFactory, Notifiable;
 
     /**
      * @var list<string>
@@ -29,17 +24,7 @@ class User extends Authenticatable
         'normalized_phone',
         'password',
         'role',
-        'date_of_birth',
-        'gender',
-        'blood_group',
-        'qualification',
-        'experience_years',
-        'salary',
-        'shift',
-        'joining_date',
-        'department_id',
         'avatar',
-        'emergency_contact',
         'is_active',
         'theme_preference',
     ];
@@ -85,10 +70,6 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
-            'date_of_birth' => 'date',
-            'joining_date' => 'date',
-            'experience_years' => 'integer',
-            'salary' => 'decimal:2',
             'is_active' => 'boolean',
         ];
     }
@@ -98,68 +79,13 @@ class User extends Authenticatable
         return $this->role === UserRole::Admin;
     }
 
-    public function isDoctor(): bool
+    public function isSuperAdmin(): bool
     {
-        return $this->role === UserRole::Doctor;
+        return $this->role === UserRole::SuperAdmin;
     }
 
-    public function isNurse(): bool
+    public function canAccessAdminPanel(): bool
     {
-        return $this->role === UserRole::Nurse;
-    }
-
-    public function isPatient(): bool
-    {
-        return $this->role === UserRole::Patient;
-    }
-
-    public function doctorProfile(): HasOne
-    {
-        return $this->hasOne(Doctor::class);
-    }
-
-    public function nurseProfile(): HasOne
-    {
-        return $this->hasOne(Nurse::class);
-    }
-
-    public function appointments(): HasMany
-    {
-        return $this->hasMany(Appointment::class);
-    }
-
-    public function addresses(): HasMany
-    {
-        return $this->hasMany(Address::class);
-    }
-
-    public function orders(): HasMany
-    {
-        return $this->hasMany(Order::class);
-    }
-
-    public function payments(): HasMany
-    {
-        return $this->hasMany(Payment::class);
-    }
-
-    public function cart(): HasOne
-    {
-        return $this->hasOne(Cart::class);
-    }
-
-    public function visits(): HasMany
-    {
-        return $this->hasMany(PatientVisit::class);
-    }
-
-    public function patientProfile(): HasOne
-    {
-        return $this->hasOne(Patient::class);
-    }
-
-    public function department(): BelongsTo
-    {
-        return $this->belongsTo(Department::class);
+        return $this->is_active && ($this->isAdmin() || $this->isSuperAdmin());
     }
 }

@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Department;
 use App\Models\Service;
 use App\Models\Specialization;
-use App\Support\SchemaMemo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -29,7 +28,7 @@ class ServiceController extends Controller
             });
         }
 
-        $services = $query->latest()->paginate(10)->withQueryString();
+        $services = $query->ordered()->paginate(12)->withQueryString();
 
         return view('admin.services.index', compact('services'));
     }
@@ -37,23 +36,24 @@ class ServiceController extends Controller
     public function create(): View
     {
         return view('admin.services.form', array_merge([
-            'service' => new Service(['is_active' => true, 'icon' => 'bi-heart-pulse']),
+            'service' => new Service(['is_active' => true, 'sort_order' => 0, 'icon' => 'bi-heart-pulse']),
         ], $this->departmentOptions()));
     }
 
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateService($request);
-        $imagePath = $this->replacePublicImage($request->file('image'), null, 'services');
+        $imagePath = $this->replacePublicImage($request->file('image'), null, 'services', 1000);
 
         Service::query()->create(array_merge($validated, [
             'slug' => $this->uniqueSlug($validated['title']),
             'image' => $imagePath,
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
             'is_featured' => $request->boolean('is_featured'),
             'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
         ]));
 
-        return redirect()->route('admin.services.index')->with('success', 'Medical service created.');
+        return redirect()->route('admin.services.index')->with('success', 'Medical service added.');
     }
 
     public function edit(Service $service): View
@@ -67,16 +67,31 @@ class ServiceController extends Controller
     public function update(Request $request, Service $service): RedirectResponse
     {
         $validated = $this->validateService($request);
-        $imagePath = $this->replacePublicImage($request->file('image'), $service->image, 'services');
+        $imagePath = $service->image;
+
+        if ($request->hasFile('image')) {
+            $imagePath = $this->replacePublicImage($request->file('image'), $service->image, 'services', 1000);
+        } elseif ($request->boolean('remove_image')) {
+            $this->deletePublicImage($service->image);
+            $imagePath = null;
+        }
 
         $service->update(array_merge($validated, [
             'slug' => $service->title !== $validated['title'] ? $this->uniqueSlug($validated['title'], $service->id) : $service->slug,
             'image' => $imagePath,
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
             'is_featured' => $request->boolean('is_featured'),
-            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : false,
+            'is_active' => $request->boolean('is_active'),
         ]));
 
         return redirect()->route('admin.services.index')->with('success', 'Medical service updated.');
+    }
+
+    public function toggleStatus(Service $service): RedirectResponse
+    {
+        $service->update(['is_active' => ! $service->is_active]);
+
+        return back()->with('success', "Service {$service->title} status updated.");
     }
 
     public function destroy(Service $service): RedirectResponse
@@ -96,11 +111,13 @@ class ServiceController extends Controller
             'title' => ['required', 'string', 'max:150'],
             'icon' => ['nullable', 'string', 'max:80'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'remove_image' => ['nullable', 'boolean'],
             'department' => ['nullable', 'string', 'max:120'],
             'short_description' => ['required', 'string', 'max:500'],
             'description' => ['required', 'string', 'max:5000'],
             'price' => ['nullable', 'numeric', 'min:0'],
             'duration' => ['nullable', 'string', 'max:60'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
         ]);
     }
 
@@ -109,20 +126,15 @@ class ServiceController extends Controller
      */
     private function departmentOptions(): array
     {
-        $departments = SchemaMemo::hasTable('departments')
-            ? Department::query()->where('is_active', true)->orderBy('name')->get()
-            : collect();
-
-        $specializations = SchemaMemo::hasTable('specializations')
-            ? Specialization::query()->active()->orderBy('name')->get()
-            : collect();
+        $departments = Department::query()->active()->ordered()->get();
+        $specializations = Specialization::query()->active()->ordered()->get();
 
         return compact('departments', 'specializations');
     }
 
     private function uniqueSlug(string $title, ?int $ignoreId = null): string
     {
-        $base = Str::slug($title);
+        $base = Str::slug($title) ?: 'service';
         $slug = $base;
         $i = 1;
 

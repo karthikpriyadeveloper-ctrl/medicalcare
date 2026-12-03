@@ -1,12 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Book Appointment - ' . ($clinicSettings['clinic_name'] ?? 'Medicare Clinic'))
+@section('title', $clinicSettings['seo_appointment_title'] ?? ('Request Appointment - ' . ($clinicSettings['clinic_name'] ?? 'Medicare Clinic')))
+@section('meta_description', $clinicSettings['seo_appointment_description'] ?? ($clinicSettings['seo_default_description'] ?? ''))
 
 @section('content')
 <x-page-header
-    title="Book a Clinic Appointment"
-    subtitle="Choose your specialist, date, and live available time slot with instant conflict protection."
-    :breadcrumbs="['Book Appointment' => null]"
+    title="Request an Appointment"
+    subtitle="Choose your preferred doctor, date, and time. Our clinic desk will confirm your consultation shortly."
+    :breadcrumbs="['Appointment Request' => null]"
 />
 
 <section class="mc-section-padding">
@@ -14,45 +15,39 @@
         <div class="row g-4">
             <div class="col-lg-8">
                 <div class="mc-card p-4 p-md-5">
-                    <h4 class="mb-1">Appointment Booking Form</h4>
-                    <p class="small text-muted mb-4">All booked slots are locked in real time to prevent double-booking.</p>
+                    <h4 class="mb-1">Appointment Request Form</h4>
+                    <p class="small text-muted mb-4">Fill in your contact details and preferred consultation timing below.</p>
 
-                    @if($doctors->isEmpty())
-                        <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-                            <span><i class="bi bi-exclamation-triangle me-2"></i>No active doctors are available for booking yet. Please check back soon or contact the clinic desk.</span>
-                            @if(auth()->user()?->isAdmin() || auth()->user()?->isSuperAdmin())
-                                <a href="{{ route('admin.doctors.create') }}" class="btn btn-sm btn-warning">Add Doctor in Admin</a>
-                            @endif
-                        </div>
-                    @endif
-
-                    <form action="{{ route('appointments.store') }}" method="POST" id="appointment_booking_form">
+                    <form action="{{ route('appointments.store') }}" method="POST">
                         @csrf
+                        @if($selectedServiceId)
+                            <input type="hidden" name="service_id" value="{{ $selectedServiceId }}">
+                        @endif
+
                         <div class="row g-3">
-                            <div class="col-12">
-                                <label class="form-label fw-semibold">Select Treatment / Service</label>
-                                <select name="service_id" id="booking_service_id" class="form-select @error('service_id') is-invalid @enderror">
-                                    <option value="">-- Optional: Choose Clinic Treatment --</option>
-                                    @foreach($services as $service)
-                                        <option value="{{ $service->id }}"
-                                                data-department="{{ $service->department }}"
-                                                @selected(old('service_id', $selectedServiceId) == $service->id)>
-                                            {{ $service->title }} {{ $service->price ? '(₹' . number_format((float) $service->price, 0) . ')' : '' }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('service_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Patient Name <span class="text-danger">*</span></label>
+                                <input type="text" name="patient_name" value="{{ old('patient_name') }}" class="form-control @error('patient_name') is-invalid @enderror" placeholder="Full name" required>
+                                @error('patient_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Phone Number <span class="text-danger">*</span></label>
+                                <input type="text" name="patient_phone" value="{{ old('patient_phone') }}" class="form-control @error('patient_phone') is-invalid @enderror" placeholder="+91 98XXX XXXXX" required>
+                                @error('patient_phone') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
 
                             <div class="col-md-6">
+                                <label class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
+                                <input type="email" name="patient_email" value="{{ old('patient_email') }}" class="form-control @error('patient_email') is-invalid @enderror" placeholder="you@example.com" required>
+                                @error('patient_email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="col-md-6">
                                 <label class="form-label fw-semibold">Select Doctor <span class="text-danger">*</span></label>
-                                <select name="doctor_id" id="booking_doctor_id" class="form-select @error('doctor_id') is-invalid @enderror" required>
-                                    <option value="">-- Choose Doctor --</option>
-                                    @foreach($doctors as $doc)
-                                        <option value="{{ $doc->id }}"
-                                                data-specialization="{{ $doc->specialization }}"
-                                                @selected(old('doctor_id', $selectedDoctorId) == $doc->id)>
-                                            {{ $doc->name }} ({{ $doc->specialization }} - ₹{{ number_format((float) $doc->consultation_fee, 0) }})
+                                <select name="doctor_id" class="form-select @error('doctor_id') is-invalid @enderror" required>
+                                    <option value="">-- Choose a Doctor --</option>
+                                    @foreach($doctors as $doctor)
+                                        <option value="{{ $doctor->id }}" @selected((string) old('doctor_id', $selectedDoctorId) === (string) $doctor->id)>
+                                            {{ $doctor->name }} — {{ $doctor->specialization }} ({{ $doctor->available_time }})
                                         </option>
                                     @endforeach
                                 </select>
@@ -60,86 +55,32 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Medical Specialization <span class="text-danger">*</span></label>
-                                <select name="specialization" id="booking_specialization" class="form-select @error('specialization') is-invalid @enderror" required>
-                                    <option value="">-- Choose Specialization --</option>
-                                    @foreach($specializations as $spec)
-                                        <option value="{{ $spec }}" @selected(old('specialization', $selectedSpecialization) === $spec)>{{ $spec }}</option>
-                                    @endforeach
-                                </select>
-                                @error('specialization') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
-
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">Appointment Date <span class="text-danger">*</span></label>
-                                <input type="date"
-                                       name="appointment_date"
-                                       id="booking_date"
-                                       min="{{ now()->toDateString() }}"
-                                       value="{{ old('appointment_date', preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) request('date')) ? request('date') : now()->addDay()->toDateString()) }}"
-                                       class="form-control @error('appointment_date') is-invalid @enderror"
-                                       required>
+                                <label class="form-label fw-semibold">Preferred Date <span class="text-danger">*</span></label>
+                                <input type="date" name="appointment_date" min="{{ now()->toDateString() }}" value="{{ old('appointment_date', now()->addDay()->toDateString()) }}" class="form-control @error('appointment_date') is-invalid @enderror" required>
                                 @error('appointment_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
-
-                            <div class="col-12">
-                                <label class="form-label fw-semibold">Available Time Slots <span class="text-danger">*</span></label>
-                                <input type="hidden" name="appointment_time" id="booking_time" value="{{ old('appointment_time') }}">
-                                <div id="slots_container" data-url="{{ route('appointments.slots') }}" class="border rounded-3 p-3 bg-light">
-                                    <div class="text-muted small">Select a doctor and date to load live available time slots.</div>
-                                </div>
-                                @error('appointment_time')
-                                    <div class="text-danger small mt-1">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <hr class="my-3">
-                            <h5 class="mb-0">Patient Details</h5>
-
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Patient Full Name <span class="text-danger">*</span></label>
-                                <input type="text" name="patient_name" value="{{ old('patient_name', auth()->user()?->name) }}" class="form-control @error('patient_name') is-invalid @enderror" required>
-                                @error('patient_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
-
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
-                                <input type="email" name="patient_email" value="{{ old('patient_email', auth()->user()?->email) }}" class="form-control @error('patient_email') is-invalid @enderror" required>
-                                @error('patient_email') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
-
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold">Phone Number <span class="text-danger">*</span></label>
-                                <input type="text" name="patient_phone" value="{{ old('patient_phone', auth()->user()?->phone) }}" class="form-control @error('patient_phone') is-invalid @enderror" required>
-                                @error('patient_phone') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
-
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold">Age</label>
-                                <input type="number" name="patient_age" min="0" max="120" value="{{ old('patient_age', auth()->user()?->date_of_birth?->age) }}" class="form-control @error('patient_age') is-invalid @enderror">
-                                @error('patient_age') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
-
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold">Gender</label>
-                                <select name="patient_gender" class="form-select @error('patient_gender') is-invalid @enderror">
-                                    <option value="">Select</option>
-                                    @foreach(['Male', 'Female', 'Other'] as $g)
-                                        <option value="{{ $g }}" @selected(old('patient_gender', auth()->user()?->gender) === $g)>{{ $g }}</option>
+                                <label class="form-label fw-semibold">Preferred Time <span class="text-danger">*</span></label>
+                                <select name="appointment_time" class="form-select @error('appointment_time') is-invalid @enderror" required>
+                                    <option value="">-- Choose Preferred Time --</option>
+                                    @foreach($timeOptions as $slot)
+                                        <option value="{{ $slot['value'] }}" @selected(old('appointment_time') === $slot['value'])>
+                                            {{ $slot['label'] }}
+                                        </option>
                                     @endforeach
                                 </select>
-                                @error('patient_gender') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                @error('appointment_time') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
 
                             <div class="col-12">
-                                <label class="form-label fw-semibold">Symptoms / Reason for Visit <span class="text-danger">*</span></label>
-                                <textarea name="symptoms" rows="4" class="form-control @error('symptoms') is-invalid @enderror" placeholder="Briefly describe your symptoms, duration, or checkup purpose..." required>{{ old('symptoms') }}</textarea>
-                                @error('symptoms') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                <label class="form-label fw-semibold">Message / Symptoms (Optional)</label>
+                                <textarea name="message" rows="4" class="form-control @error('message') is-invalid @enderror" placeholder="Briefly describe your reason for visiting or any questions...">{{ old('message') }}</textarea>
+                                @error('message') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
 
-                            <div class="col-12 mt-3">
-                                <button type="submit" class="btn mc-btn-primary btn-lg px-5">
-                                    <i class="bi bi-check2-circle me-2"></i>Confirm Appointment
+                            <div class="col-12 pt-2">
+                                <button type="submit" class="btn mc-btn-primary btn-lg px-4">
+                                    <i class="bi bi-calendar2-check me-2"></i>Submit Appointment Request
                                 </button>
                             </div>
                         </div>
@@ -149,19 +90,52 @@
 
             <div class="col-lg-4">
                 <div class="mc-card p-4 mb-4">
-                    <h5 class="mb-3"><i class="bi bi-info-circle text-primary me-2"></i>Booking Guidelines</h5>
-                    <ul class="small text-secondary d-grid gap-2 mb-0 ps-3">
-                        <li>Select a doctor to automatically view their active schedule slots.</li>
-                        <li>Greyed-out slots are already reserved by another patient and cannot be double-booked.</li>
-                        <li>Please arrive at the clinic reception 10 minutes before your slot time.</li>
-                        <li>Consultation fees are payable at the clinic desk upon check-in.</li>
-                    </ul>
+                    <h5 class="mb-3">Clinic Desk Information</h5>
+                    <div class="d-grid gap-3 small">
+                        @if(! empty($clinicSettings['clinic_hours']))
+                            <div class="d-flex gap-3">
+                                <div class="mc-icon-box"><i class="bi bi-clock"></i></div>
+                                <div>
+                                    <div class="fw-bold">Operating Hours</div>
+                                    <div class="text-muted">{{ $clinicSettings['clinic_hours'] }}</div>
+                                </div>
+                            </div>
+                        @endif
+                        @if(! empty($clinicSettings['clinic_phone']))
+                            <div class="d-flex gap-3">
+                                <div class="mc-icon-box"><i class="bi bi-telephone"></i></div>
+                                <div>
+                                    <div class="fw-bold">Appointment Desk</div>
+                                    <div class="text-muted">{{ $clinicSettings['clinic_phone'] }}</div>
+                                </div>
+                            </div>
+                        @endif
+                        @if(! empty($clinicSettings['emergency_phone']))
+                            <div class="d-flex gap-3">
+                                <div class="mc-icon-box text-danger bg-danger-subtle"><i class="bi bi-heart-pulse"></i></div>
+                                <div>
+                                    <div class="fw-bold text-danger">Emergency Helpline</div>
+                                    <div class="text-muted">{{ $clinicSettings['emergency_phone'] }}</div>
+                                </div>
+                            </div>
+                        @endif
+                        @if(! empty($clinicSettings['clinic_address']))
+                            <div class="d-flex gap-3">
+                                <div class="mc-icon-box"><i class="bi bi-geo-alt"></i></div>
+                                <div>
+                                    <div class="fw-bold">Address</div>
+                                    <div class="text-muted">{{ $clinicSettings['clinic_address'] }}</div>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
                 </div>
 
-                <div class="mc-card p-4 bg-primary text-white">
-                    <h5 class="text-white mb-2">Emergency Care?</h5>
-                    <p class="small text-white text-opacity-75 mb-3">For urgent medical attention, please call our 24/7 emergency desk directly.</p>
-                    <div class="fs-5 fw-bold"><i class="bi bi-telephone-fill me-2"></i>{{ $clinicSettings['emergency_phone'] ?? '+91 80 4123 9911' }}</div>
+                <div class="mc-card p-4 bg-primary-subtle bg-opacity-50 border-primary-subtle">
+                    <h6 class="fw-bold text-primary mb-2"><i class="bi bi-info-circle me-1"></i>How Confirmation Works</h6>
+                    <p class="small text-secondary mb-0">
+                        After you submit this request, our clinic administrator reviews your preferred timing and confirms your visit by phone or email. No login or account registration is required.
+                    </p>
                 </div>
             </div>
         </div>

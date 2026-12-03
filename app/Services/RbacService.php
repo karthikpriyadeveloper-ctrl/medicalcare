@@ -3,10 +3,6 @@
 namespace App\Services;
 
 use App\Enums\UserRole;
-use App\Models\Permission;
-use App\Models\Role;
-use App\Models\User;
-use Illuminate\Support\Facades\Schema;
 
 class RbacService
 {
@@ -202,61 +198,5 @@ class RbacService
     public static function defaultPermissionsForRole(string $roleSlug): array
     {
         return self::rolePermissionMatrix()[$roleSlug] ?? [];
-    }
-
-    public function seedDefaultRolesAndPermissions(): void
-    {
-        if (! Schema::hasTable('roles') || ! Schema::hasTable('permissions')) {
-            return;
-        }
-
-        foreach (self::permissionDefinitions() as $perm) {
-            Permission::query()->updateOrCreate(
-                ['slug' => $perm['slug']],
-                [
-                    'name' => $perm['name'],
-                    'module' => $perm['module'],
-                    'description' => $perm['description'],
-                ]
-            );
-        }
-
-        $roleDescriptions = [
-            UserRole::SuperAdmin->value => 'Central platform administrator managing all clinic instances.',
-            UserRole::Admin->value => 'Full operational administrator for a single clinic instance.',
-            UserRole::Doctor->value => 'Licensed physician managing consultations, diagnoses, orders, and prescriptions.',
-            UserRole::Nurse->value => 'Clinical nurse handling vitals, triage, injections, and doctor orders.',
-            UserRole::Receptionist->value => 'Front-desk coordinator handling patient intake, appointments, and reception billing.',
-            UserRole::Pharmacist->value => 'Pharmacy specialist managing medicine stock, expiry, and prescription dispensing.',
-            UserRole::Accountant->value => 'Financial officer managing invoices, payments, refunds, and revenue reports.',
-            UserRole::LabTechnician->value => 'Diagnostics specialist managing lab orders, sample collection, and test reports.',
-            UserRole::Patient->value => 'Registered clinic patient accessing personal medical records and bookings.',
-        ];
-
-        foreach (UserRole::cases() as $roleEnum) {
-            $role = Role::query()->updateOrCreate(
-                ['slug' => $roleEnum->value],
-                [
-                    'name' => $roleEnum->label(),
-                    'description' => $roleDescriptions[$roleEnum->value] ?? null,
-                    'is_system' => true,
-                ]
-            );
-
-            $role->syncPermissionsBySlugs(self::defaultPermissionsForRole($roleEnum->value));
-        }
-
-        if (Schema::hasTable('user_role')) {
-            $roleIdsBySlug = Role::query()->pluck('id', 'slug')->all();
-
-            User::query()->select(['id', 'role'])->chunk(200, function ($users) use ($roleIdsBySlug): void {
-                foreach ($users as $user) {
-                    $slug = $user->role instanceof UserRole ? $user->role->value : (string) $user->role;
-                    if (isset($roleIdsBySlug[$slug]) && ! $user->roles()->where('roles.id', $roleIdsBySlug[$slug])->exists()) {
-                        $user->roles()->syncWithoutDetaching([$roleIdsBySlug[$slug]]);
-                    }
-                }
-            });
-        }
     }
 }

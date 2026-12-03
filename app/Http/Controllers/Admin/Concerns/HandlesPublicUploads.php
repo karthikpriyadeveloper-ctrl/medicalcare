@@ -7,14 +7,18 @@ use Illuminate\Http\UploadedFile;
 
 trait HandlesPublicUploads
 {
-    protected function replacePublicImage(?UploadedFile $file, ?string $existingPath, string $directory): ?string
-    {
+    protected function replacePublicImage(
+        ?UploadedFile $file,
+        ?string $existingPath,
+        string $directory,
+        int $maxDimension = 1200
+    ): ?string {
         if (! $file) {
             return $existingPath;
         }
 
         $storage = app(MediaStorageService::class);
-        $newPath = $storage->storeImage($file, $directory);
+        $newPath = $storage->storeImage($file, $directory, $maxDimension);
         $storage->delete($existingPath);
 
         return $newPath;

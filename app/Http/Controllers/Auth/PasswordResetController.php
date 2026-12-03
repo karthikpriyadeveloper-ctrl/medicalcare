@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,6 +23,11 @@ class PasswordResetController extends Controller
     public function sendResetLink(Request $request): RedirectResponse
     {
         $request->validate(['email' => ['required', 'email']]);
+
+        $admin = User::query()->where('email', $request->string('email')->toString())->first();
+        if (! $admin || ! $admin->canAccessAdminPanel()) {
+            return back()->with('status', 'If that administrator email is registered, a password reset link has been sent.');
+        }
 
         $status = PasswordBroker::sendResetLink($request->only('email'));
 
@@ -45,6 +51,11 @@ class PasswordResetController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
+
+        $admin = User::query()->where('email', $request->string('email')->toString())->first();
+        if (! $admin || ! $admin->canAccessAdminPanel()) {
+            return back()->withInput($request->only('email'))->withErrors(['email' => 'Administrator account not found.']);
+        }
 
         $status = PasswordBroker::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),

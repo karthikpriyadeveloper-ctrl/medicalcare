@@ -26,6 +26,7 @@ class Service extends Model
         'duration',
         'is_featured',
         'is_active',
+        'sort_order',
     ];
 
     /**
@@ -37,6 +38,7 @@ class Service extends Model
             'price' => 'decimal:2',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
+            'sort_order' => 'integer',
         ];
     }
 
@@ -48,6 +50,11 @@ class Service extends Model
     public function scopeFeatured(Builder $query): Builder
     {
         return $query->where('is_featured', true);
+    }
+
+    public function scopeOrdered(Builder $query): Builder
+    {
+        return $query->orderBy('sort_order')->orderByDesc('is_featured')->orderBy('title');
     }
 
     public function getImageUrlAttribute(): string

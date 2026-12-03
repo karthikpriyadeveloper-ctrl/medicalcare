@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\ClinicSetting;
 use App\Models\User;
 use App\Models\WebsiteSetting;
 
@@ -10,7 +9,7 @@ class ThemeService
 {
     public const DEFAULT_PRIMARY = '#0b63ce';
 
-    public const DEFAULT_SECONDARY = '#0ea5a4';
+    public const DEFAULT_SECONDARY = '#38bdf8';
 
     public const DEFAULT_PRESET = 'medicare_sky';
 
@@ -32,37 +31,27 @@ class ThemeService
     public const VALID_MODES = ['light', 'dark', 'system'];
 
     /**
-     * All 19 curated visual color swatches for Clinic Settings.
+     * Curated visual color swatches for Website Settings.
      *
      * @return list<array{name: string, hex: string}>
      */
     public static function colorSwatches(): array
     {
         return [
-            ['name' => 'Blue', 'hex' => '#2563eb'],
-            ['name' => 'Light Blue', 'hex' => '#38bdf8'],
-            ['name' => 'Navy', 'hex' => '#1e3a8a'],
+            ['name' => 'Clinical Blue', 'hex' => '#0b63ce'],
             ['name' => 'Sky Blue', 'hex' => '#0284c7'],
-            ['name' => 'Green', 'hex' => '#16a34a'],
-            ['name' => 'Mint Green', 'hex' => '#10b981'],
+            ['name' => 'Light Blue', 'hex' => '#38bdf8'],
+            ['name' => 'Royal Navy', 'hex' => '#1e3a8a'],
             ['name' => 'Teal', 'hex' => '#0ea5a4'],
-            ['name' => 'Purple', 'hex' => '#7c3aed'],
-            ['name' => 'Lavender', 'hex' => '#a78bfa'],
-            ['name' => 'Pink', 'hex' => '#ec4899'],
-            ['name' => 'Rose', 'hex' => '#e11d48'],
-            ['name' => 'Red', 'hex' => '#dc2626'],
-            ['name' => 'Orange', 'hex' => '#ea580c'],
-            ['name' => 'Yellow', 'hex' => '#eab308'],
-            ['name' => 'Amber', 'hex' => '#d97706'],
-            ['name' => 'Brown', 'hex' => '#854d0e'],
-            ['name' => 'Grey', 'hex' => '#64748b'],
-            ['name' => 'Black', 'hex' => '#111827'],
-            ['name' => 'White', 'hex' => '#ffffff'],
+            ['name' => 'Mint Green', 'hex' => '#10b981'],
+            ['name' => 'Emerald', 'hex' => '#16a34a'],
+            ['name' => 'Indigo', 'hex' => '#4f46e5'],
+            ['name' => 'Slate', 'hex' => '#475569'],
         ];
     }
 
     /**
-     * Attractive healthcare preset color palettes.
+     * Healthcare preset color palettes (white & light-blue first).
      *
      * @return array<string, array{name: string, description: string, primary: string, secondary: string}>
      */
@@ -70,20 +59,14 @@ class ThemeService
     {
         return [
             'medicare_sky' => [
-                'name' => 'Medicare Sky & Mint',
-                'description' => 'Fresh clinical blue paired with calm mint teal',
+                'name' => 'Classic Hospital Blue & Sky',
+                'description' => 'Clean medical blue paired with fresh light sky accents',
                 'primary' => '#0b63ce',
-                'secondary' => '#0ea5a4',
-            ],
-            'soft_teal' => [
-                'name' => 'Soft Teal Wellness',
-                'description' => 'Airy teal primary with soothing mint accents',
-                'primary' => '#0ea5a4',
-                'secondary' => '#10b981',
+                'secondary' => '#38bdf8',
             ],
             'sky_breeze' => [
                 'name' => 'Sky Blue Breeze',
-                'description' => 'Bright sky blue with light cyan highlights',
+                'description' => 'Airy modern hospital sky blue with soft cyan highlights',
                 'primary' => '#0284c7',
                 'secondary' => '#38bdf8',
             ],
@@ -93,29 +76,17 @@ class ThemeService
                 'primary' => '#1e3a8a',
                 'secondary' => '#0284c7',
             ],
+            'clinical_teal' => [
+                'name' => 'Clinical Blue & Teal',
+                'description' => 'Trustworthy healthcare blue with calm clinical teal',
+                'primary' => '#0b63ce',
+                'secondary' => '#0ea5a4',
+            ],
             'emerald_care' => [
-                'name' => 'Emerald Family Care',
+                'name' => 'Wellness Emerald',
                 'description' => 'Natural healing green paired with light teal',
                 'primary' => '#16a34a',
                 'secondary' => '#0ea5a4',
-            ],
-            'lavender_calm' => [
-                'name' => 'Lavender Calm',
-                'description' => 'Modern purple & soft lavender wellness palette',
-                'primary' => '#7c3aed',
-                'secondary' => '#a78bfa',
-            ],
-            'rose_pediatric' => [
-                'name' => 'Rose & Pink Care',
-                'description' => 'Warm rose suited for maternity & pediatric care',
-                'primary' => '#e11d48',
-                'secondary' => '#ec4899',
-            ],
-            'warm_amber' => [
-                'name' => 'Warm Amber Clinic',
-                'description' => 'Approachable amber gold with energetic orange',
-                'primary' => '#d97706',
-                'secondary' => '#ea580c',
             ],
         ];
     }
@@ -151,38 +122,36 @@ class ThemeService
     }
 
     /**
-     * Resolve the active clinic's theme configuration cleanly (isolated per clinic instance).
+     * Resolve the active clinic's theme configuration cleanly from website_settings.
      *
      * @param  array<string, ?string>|null  $websiteSettings
      * @return array<string, string>
      */
     public static function resolveClinicTheme(?array $websiteSettings = null): array
     {
-        $clinicMap = ClinicSetting::allAsMap();
         $siteMap = $websiteSettings ?? WebsiteSetting::allAsMap();
 
         $primary = self::sanitizeHex(
-            $clinicMap['theme_primary_color'] ?? $siteMap['theme_primary_color'] ?? null,
+            $siteMap['theme_primary_color'] ?? null,
             self::DEFAULT_PRIMARY
         );
         $secondary = self::sanitizeHex(
-            $clinicMap['theme_secondary_color'] ?? $siteMap['theme_secondary_color'] ?? null,
+            $siteMap['theme_secondary_color'] ?? null,
             self::DEFAULT_SECONDARY
         );
-        $preset = (string) ($clinicMap['theme_preset'] ?? $siteMap['theme_preset'] ?? self::DEFAULT_PRESET);
+        $preset = (string) ($siteMap['theme_preset'] ?? self::DEFAULT_PRESET);
         $mode = self::sanitizeMode(
-            $clinicMap['theme_mode'] ?? $siteMap['theme_mode'] ?? null,
+            $siteMap['theme_mode'] ?? null,
             self::DEFAULT_MODE
         );
 
-        // When admin selects pure white or very pale yellow as primary, ensure readable dark borders/accent helpers exist
         $primaryOn = self::contrastTextHex($primary);
         $secondaryOn = self::contrastTextHex($secondary);
 
         return [
             'primary' => $primary,
             'primary_dark' => self::darkenHex($primary, 0.20),
-            'primary_light' => self::mixWithWhite($primary, 0.90),
+            'primary_light' => self::mixWithWhite($primary, 0.91),
             'primary_rgb' => self::hexToRgbString($primary),
             'on_primary' => $primaryOn,
             'primary_is_light' => $primaryOn === '#0f172a' ? '1' : '0',

@@ -17,7 +17,6 @@ class Doctor extends Model
      * @var list<string>
      */
     protected $fillable = [
-        'user_id',
         'department_id',
         'name',
         'slug',
@@ -26,7 +25,7 @@ class Doctor extends Model
         'specialization',
         'experience_years',
         'consultation_fee',
-        'salary',
+        'consultation_info',
         'available_days',
         'available_time',
         'description',
@@ -34,6 +33,7 @@ class Doctor extends Model
         'email',
         'is_featured',
         'is_active',
+        'sort_order',
     ];
 
     /**
@@ -45,15 +45,10 @@ class Doctor extends Model
             'available_days' => 'array',
             'experience_years' => 'integer',
             'consultation_fee' => 'decimal:2',
-            'salary' => 'decimal:2',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
+            'sort_order' => 'integer',
         ];
-    }
-
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
     }
 
     public function department(): BelongsTo
@@ -79,6 +74,11 @@ class Doctor extends Model
     public function scopeFeatured(Builder $query): Builder
     {
         return $query->where('is_featured', true);
+    }
+
+    public function scopeOrdered(Builder $query): Builder
+    {
+        return $query->orderBy('sort_order')->orderByDesc('is_featured')->orderBy('name');
     }
 
     public function getImageUrlAttribute(): string

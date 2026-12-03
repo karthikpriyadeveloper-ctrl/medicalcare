@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Department;
 use App\Models\Doctor;
-use App\Models\Nurse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -11,7 +11,9 @@ class DoctorController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Doctor::query()->active();
+        $query = Doctor::query()
+            ->active()
+            ->with('department:id,name,slug');
 
         if ($search = trim((string) $request->input('search'))) {
             $query->where(function ($q) use ($search): void {
@@ -25,22 +27,34 @@ class DoctorController extends Controller
             $query->where('specialization', $specialization);
         }
 
-        $doctors = $query->orderByDesc('is_featured')->orderBy('name')->paginate(9)->withQueryString();
-        $specializations = Doctor::query()->active()->distinct()->orderBy('specialization')->pluck('specialization');
-        $nurses = Nurse::query()->active()->orderBy('name')->get();
+        if ($departmentId = $request->integer('department_id')) {
+            $query->where('department_id', $departmentId);
+        }
 
-        return view('doctors.index', compact('doctors', 'specializations', 'nurses'));
+        $doctors = $query->ordered()->paginate(9)->withQueryString();
+        $specializations = Doctor::query()->active()->distinct()->orderBy('specialization')->pluck('specialization');
+        $departments = Department::query()->active()->ordered()->get(['id', 'name']);
+
+        return view('doctors.index', compact('doctors', 'specializations', 'departments'));
     }
 
     public function show(Doctor $doctor): View
     {
         abort_unless($doctor->is_active, 404);
 
-        $doctor->load(['schedules' => fn ($q) => $q->where('is_active', true)]);
+        $doctor->load('department:id,name,slug');
+
         $relatedDoctors = Doctor::query()
             ->active()
+            ->with('department:id,name,slug')
             ->where('id', '!=', $doctor->id)
-            ->where('specialization', $doctor->specialization)
+            ->where(function ($query) use ($doctor): void {
+                $query->where('specialization', $doctor->specialization);
+                if ($doctor->department_id !== null) {
+                    $query->orWhere('department_id', $doctor->department_id);
+                }
+            })
+            ->ordered()
             ->limit(3)
             ->get();
 

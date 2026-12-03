@@ -1,28 +1,39 @@
 @extends('layouts.app')
 
-@section('title', 'Privacy Policy - ' . ($clinicSettings['clinic_name'] ?? 'Medicare Clinic'))
+@section('title', $clinicSettings['seo_privacy_title'] ?? ('Privacy Policy - ' . ($clinicSettings['clinic_name'] ?? 'Medicare Clinic')))
+@section('meta_description', $clinicSettings['seo_privacy_description'] ?? ($clinicSettings['seo_default_description'] ?? ''))
 
 @section('content')
 <x-page-header
     title="Privacy Policy"
-    subtitle="How we safeguard your personal, clinical, and prescription information."
+    :subtitle="'How ' . ($clinicSettings['clinic_name'] ?? 'Medicare Clinic') . ' collects, uses, and protects your information.'"
     :breadcrumbs="['Privacy Policy' => null]"
 />
 
 <section class="mc-section-padding">
-    <div class="container" style="max-width: 900px;">
-        <div class="mc-card p-4 p-md-5">
-            <h4>1. Information We Collect</h4>
-            <p class="text-secondary">We collect only the information necessary to provide clinical consultations and fulfill medical product orders: your name, contact details, delivery addresses, appointment symptoms, and uploaded prescriptions where legally required.</p>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <div class="mc-card p-4 p-md-5">
+                    @php
+                        $rawContent = (string) ($clinicSettings['privacy_policy_content'] ?? '');
+                        $blocks = preg_split("/\r?\n\r?\n/", trim($rawContent)) ?: [];
+                    @endphp
 
-            <h4 class="mt-4">2. Protection of Medical & Prescription Data</h4>
-            <p class="text-secondary">Uploaded prescription files are stored in private non-public storage and are accessible strictly to the authenticated patient who submitted them and authorized clinic administrators/pharmacists. We never expose patient appointment or prescription records to unauthorized users.</p>
-
-            <h4 class="mt-4">3. Payment Security</h4>
-            <p class="text-secondary">Online payments are processed through Razorpay's encrypted checkout gateway. Medicare Clinic never collects, processes, or stores credit/debit card numbers or CVV codes in our database.</p>
-
-            <h4 class="mt-4">4. Contact Privacy Inquiries</h4>
-            <p class="text-secondary mb-0">For data access or deletion requests, please reach us at {{ $clinicSettings['clinic_email'] ?? 'care@medicareclinic.com' }}.</p>
+                    @foreach($blocks as $block)
+                        @php($trimmed = trim($block))
+                        @if(str_starts_with($trimmed, '## '))
+                            @php($lines = preg_split("/\r?\n/", $trimmed))
+                            <h4 class="mt-4 mb-2">{{ trim(substr((string) ($lines[0] ?? ''), 3)) }}</h4>
+                            @if(count($lines) > 1)
+                                <p class="text-secondary">{{ implode(' ', array_slice($lines, 1)) }}</p>
+                            @endif
+                        @elseif($trimmed !== '')
+                            <p class="text-secondary">{!! nl2br(e($trimmed)) !!}</p>
+                        @endif
+                    @endforeach
+                </div>
+            </div>
         </div>
     </div>
 </section>

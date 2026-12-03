@@ -10,6 +10,6 @@
             <i class="bi bi-heart-pulse-fill mc-spinner-icon"></i>
         </div>
         <div id="mc-loading-title" class="mc-loading-title">Processing request...</div>
-        <div id="mc-loading-subtitle" class="mc-loading-subtitle">Please wait while Medicare Clinic completes this action.</div>
+        <div id="mc-loading-subtitle" class="mc-loading-subtitle">Please wait while {{ $clinicSettings['clinic_name'] ?? 'Medicare Clinic' }} completes this action.</div>
     </div>
 </div>

@@ -8,7 +8,6 @@ use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\Service;
 use App\Services\AppointmentService;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -23,54 +22,24 @@ class AppointmentController extends Controller
 
     public function create(Request $request): View
     {
-        $doctors = Doctor::query()->active()->orderBy('name')->get();
-        $services = Service::query()->active()->orderByDesc('is_featured')->orderBy('title')->get();
-        $specializations = $doctors->pluck('specialization')->unique()->sort()->values();
+        $doctors = Doctor::query()
+            ->active()
+            ->with('department:id,name')
+            ->ordered()
+            ->get();
 
+        $services = Service::query()->active()->ordered()->get(['id', 'title', 'department']);
+        $timeOptions = AppointmentService::defaultTimeOptions();
         $selectedDoctorId = $request->integer('doctor_id') ?: null;
         $selectedServiceId = $request->integer('service_id') ?: null;
-        $selectedSpecialization = $request->string('specialization')->toString();
-
-        if ($selectedServiceId) {
-            $selectedService = $services->firstWhere('id', $selectedServiceId);
-            if ($selectedService && $selectedService->department && $selectedSpecialization === '') {
-                $selectedSpecialization = $selectedService->department;
-            }
-        }
-
-        if ($selectedDoctorId) {
-            $selectedDoctor = $doctors->firstWhere('id', $selectedDoctorId);
-            if ($selectedDoctor) {
-                $selectedSpecialization = $selectedDoctor->specialization;
-            }
-        }
 
         return view('appointments.create', compact(
             'doctors',
             'services',
-            'specializations',
+            'timeOptions',
             'selectedDoctorId',
-            'selectedServiceId',
-            'selectedSpecialization'
+            'selectedServiceId'
         ));
-    }
-
-    public function slots(Request $request): JsonResponse
-    {
-        $request->validate([
-            'doctor_id' => ['required', 'integer', 'exists:doctors,id'],
-            'date' => ['required', 'date'],
-        ]);
-
-        $doctor = Doctor::query()->active()->findOrFail($request->integer('doctor_id'));
-        $slots = $this->appointmentService->getSlotsForDate($doctor, $request->string('date')->toString());
-
-        return response()->json([
-            'doctor' => $doctor->name,
-            'specialization' => $doctor->specialization,
-            'fee' => $doctor->consultation_fee,
-            'slots' => $slots,
-        ]);
     }
 
     public function store(StoreAppointmentRequest $request): RedirectResponse
@@ -78,39 +47,36 @@ class AppointmentController extends Controller
         $doctor = Doctor::query()->active()->findOrFail($request->integer('doctor_id'));
 
         try {
-            $appointment = $this->appointmentService->bookAppointment(
-                $doctor,
-                $request->validated(),
-                $request->user()?->id
-            );
+            $appointment = $this->appointmentService->createRequest($doctor, $request->validated());
         } catch (InvalidArgumentException $e) {
             return back()
                 ->withInput()
-                ->withErrors(['appointment_time' => $e->getMessage()]);
+                ->withErrors(['doctor_id' => $e->getMessage()]);
         }
 
         $request->session()->put('last_appointment_number', $appointment->appointment_number);
 
-        try {
-            Mail::to($appointment->patient_email)->send(new AppointmentStatusMail($appointment->load('doctor'), true));
-        } catch (\Throwable $e) {
-            report($e);
+        if (filled($appointment->patient_email)) {
+            try {
+                Mail::to($appointment->patient_email)->send(new AppointmentStatusMail($appointment->load('doctor'), true));
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
 
         return redirect()
             ->route('appointments.confirmation', $appointment->appointment_number)
-            ->with('success', 'Your appointment has been booked successfully!');
+            ->with('success', 'Your appointment request has been submitted! Our clinic team will confirm shortly.');
     }
 
     public function confirmation(Request $request, string $appointmentNumber): View
     {
         $appointment = Appointment::query()
-            ->with('doctor')
+            ->with('doctor:id,name,qualification,specialization,available_time')
             ->where('appointment_number', $appointmentNumber)
             ->firstOrFail();
 
-        $isAuthorized = ($request->user()?->isAdmin())
-            || ($request->user() && $appointment->user_id === $request->user()->id)
+        $isAuthorized = ($request->user()?->canAccessAdminPanel() === true)
             || ($request->session()->get('last_appointment_number') === $appointment->appointment_number);
 
         abort_unless($isAuthorized, 403);

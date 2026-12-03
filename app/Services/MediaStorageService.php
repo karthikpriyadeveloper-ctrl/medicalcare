@@ -11,18 +11,18 @@ use Illuminate\Support\Str;
 
 class MediaStorageService
 {
-    private const MAX_IMAGE_DIMENSION = 900;
+    private const DEFAULT_MAX_IMAGE_DIMENSION = 1200;
 
     /**
      * Optimize and persist an uploaded image in the database so it survives ephemeral container redeployments.
      */
-    public function storeImage(UploadedFile $file, string $directory = 'uploads'): string
+    public function storeImage(UploadedFile $file, string $directory = 'uploads', int $maxDimension = self::DEFAULT_MAX_IMAGE_DIMENSION): string
     {
         if (! SchemaMemo::hasTable('media_assets')) {
             return $file->store($directory, 'public');
         }
 
-        $encoded = $this->encodeImageForStorage($file);
+        $encoded = $this->encodeImageForStorage($file, max(160, $maxDimension));
         if ($encoded === null) {
             return $file->store($directory, 'public');
         }
@@ -119,9 +119,50 @@ class MediaStorageService
     }
 
     /**
+     * Resolve an optional image setting to a URL, returning null when no image is configured.
+     */
+    public static function resolveOptionalUrl(?string $path): ?string
+    {
+        if (! is_string($path) || trim($path) === '') {
+            return null;
+        }
+
+        $normalized = trim($path);
+
+        if (
+            str_starts_with($normalized, 'data:image/')
+            || str_starts_with($normalized, 'http://')
+            || str_starts_with($normalized, 'https://')
+        ) {
+            return $normalized;
+        }
+
+        if (str_starts_with($normalized, 'media/')) {
+            $uuid = substr($normalized, 6);
+
+            return $uuid !== ''
+                ? (Route::has('media.show') ? route('media.show', ['uuid' => $uuid]) : url('/media/'.$uuid))
+                : null;
+        }
+
+        $trimmed = ltrim($normalized, '/');
+
+        if (str_starts_with($trimmed, 'images/') && is_file(public_path($trimmed))) {
+            return asset($trimmed);
+        }
+
+        $relative = str_starts_with($trimmed, 'storage/') ? substr($trimmed, 8) : $trimmed;
+        if ($relative !== '' && (Storage::disk('public')->exists($relative) || is_file(public_path('storage/'.$relative)))) {
+            return asset('storage/'.$relative);
+        }
+
+        return null;
+    }
+
+    /**
      * @return array{bytes: string, mime: string, width: ?int, height: ?int, size: int}|null
      */
-    private function encodeImageForStorage(UploadedFile $file): ?array
+    private function encodeImageForStorage(UploadedFile $file, int $maxDimension): ?array
     {
         $realPath = $file->getRealPath();
         if (! $realPath || ! is_file($realPath)) {
@@ -165,7 +206,7 @@ class MediaStorageService
             return null;
         }
 
-        $scale = min(1.0, self::MAX_IMAGE_DIMENSION / max($srcWidth, $srcHeight));
+        $scale = min(1.0, $maxDimension / max($srcWidth, $srcHeight));
         $targetWidth = max(1, (int) round($srcWidth * $scale));
         $targetHeight = max(1, (int) round($srcHeight * $scale));
 

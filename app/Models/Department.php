@@ -2,7 +2,8 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\Auditable;
+use App\Services\MediaStorageService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Department extends Model
 {
-    use Auditable, HasFactory;
+    use HasFactory;
 
     /**
      * @var list<string>
@@ -18,10 +19,14 @@ class Department extends Model
     protected $fillable = [
         'code',
         'name',
+        'slug',
         'specialization',
+        'icon',
+        'image',
         'head_doctor_id',
         'description',
         'is_active',
+        'sort_order',
     ];
 
     /**
@@ -31,6 +36,7 @@ class Department extends Model
     {
         return [
             'is_active' => 'boolean',
+            'sort_order' => 'integer',
         ];
     }
 
@@ -44,23 +50,23 @@ class Department extends Model
         return $this->hasMany(Doctor::class);
     }
 
-    public function rooms(): HasMany
-    {
-        return $this->hasMany(ClinicRoom::class);
-    }
-
-    public function nurses(): HasMany
-    {
-        return $this->hasMany(Nurse::class);
-    }
-
-    public function users(): HasMany
-    {
-        return $this->hasMany(User::class);
-    }
-
     public function specializations(): HasMany
     {
         return $this->hasMany(Specialization::class);
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('is_active', true);
+    }
+
+    public function scopeOrdered(Builder $query): Builder
+    {
+        return $query->orderBy('sort_order')->orderBy('name');
+    }
+
+    public function getImageUrlAttribute(): string
+    {
+        return MediaStorageService::resolveUrl($this->image, 'images/service-placeholder.svg');
     }
 }

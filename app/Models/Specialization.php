@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\Auditable;
+use App\Services\MediaStorageService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Specialization extends Model
 {
-    use Auditable, HasFactory;
+    use HasFactory;
 
     /**
      * @var list<string>
@@ -18,8 +18,11 @@ class Specialization extends Model
     protected $fillable = [
         'name',
         'department_id',
+        'icon',
+        'image',
         'description',
         'is_active',
+        'sort_order',
     ];
 
     /**
@@ -29,6 +32,7 @@ class Specialization extends Model
     {
         return [
             'is_active' => 'boolean',
+            'sort_order' => 'integer',
         ];
     }
 
@@ -40,5 +44,15 @@ class Specialization extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    public function scopeOrdered(Builder $query): Builder
+    {
+        return $query->orderBy('sort_order')->orderBy('name');
+    }
+
+    public function getImageUrlAttribute(): string
+    {
+        return MediaStorageService::resolveUrl($this->image, 'images/service-placeholder.svg');
     }
 }

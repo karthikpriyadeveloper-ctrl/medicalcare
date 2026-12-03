@@ -12,16 +12,16 @@ class EnsureUserIsAdmin
     {
         $user = $request->user();
 
-        if (! $user || (! $user->isAdmin() && ! $user->isSuperAdmin())) {
-            abort(403, 'Access denied. Administrator privileges required.');
+        if (! $user) {
+            return redirect()->route('login');
         }
 
-        if (! $user->is_active) {
+        if (! $user->canAccessAdminPanel()) {
             auth()->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->with('error', 'Your account has been deactivated.');
+            return redirect()->route('login')->with('error', 'Administrator access required.');
         }
 
         return $next($request);

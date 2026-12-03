@@ -5,14 +5,11 @@
 ])
 
 @php
-    $logoUrl = $clinicSettings['clinic_logo'] ?? null;
+    $logoUrl = \App\Services\MediaStorageService::resolveOptionalUrl($clinicSettings['clinic_logo'] ?? null);
     $clinicTitle = $clinicSettings['clinic_name'] ?? 'Medicare Clinic';
-    $hasCustomLogo = is_string($logoUrl)
-        && $logoUrl !== ''
-        && (str_starts_with($logoUrl, 'data:image/') || str_starts_with($logoUrl, 'https://') || str_starts_with($logoUrl, 'http://') || str_starts_with($logoUrl, '/'));
 @endphp
 
-@if($hasCustomLogo)
+@if($logoUrl)
     <span {{ $attributes->merge(['class' => 'd-inline-flex align-items-center justify-content-center bg-white rounded-3 overflow-hidden shadow-sm border border-light-subtle flex-shrink-0 ' . $class]) }}
           style="width: {{ (int) $size }}px; height: {{ (int) $size }}px; padding: 2px;">
         <img src="{{ $logoUrl }}"

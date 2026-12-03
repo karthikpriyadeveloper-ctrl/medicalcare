@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $service->title . ' - ' . ($clinicSettings['clinic_name'] ?? 'Medicare Clinic'))
+@section('meta_description', Str::limit($service->short_description, 160))
 
 @section('content')
 <x-page-header
@@ -11,72 +12,70 @@
 
 <section class="mc-section-padding">
     <div class="container">
-        <div class="row g-4">
+        <div class="row g-4 mb-5">
             <div class="col-lg-8">
-                <div class="mc-card p-4 p-md-5 mb-4">
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-3 border-bottom">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="mc-icon-box"><i class="bi {{ $service->icon ?: 'bi-heart-pulse' }}"></i></div>
-                            <div>
-                                <div class="small text-primary fw-bold">{{ $service->department ?? 'Clinical Department' }}</div>
-                                <h3 class="mb-0">{{ $service->title }}</h3>
-                            </div>
-                        </div>
-                        @if($service->price)
-                            <div class="text-end">
-                                <div class="small text-muted">Starting Fee</div>
-                                <div class="fs-4 fw-bold text-success">₹{{ number_format((float) $service->price, 2) }}</div>
-                            </div>
+                <div class="mc-card p-4 p-md-5">
+                    @if($service->image)
+                        <img src="{{ $service->image_url }}" alt="{{ $service->title }}" class="img-fluid rounded-4 mb-4 w-100" style="max-height: 360px; object-fit: cover;">
+                    @endif
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                        @if($service->department)
+                            <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill px-3 py-2">{{ $service->department }}</span>
+                        @endif
+                        @if($service->duration)
+                            <span class="badge bg-light text-dark border rounded-pill px-3 py-2"><i class="bi bi-clock me-1 text-primary"></i>{{ $service->duration }}</span>
                         @endif
                     </div>
-
-                    <div class="text-secondary mb-4" style="white-space: pre-line;">{{ $service->description }}</div>
-
-                    <div class="d-flex flex-wrap gap-3">
-                        <a href="{{ route('appointments.create', ['service_id' => $service->id, 'specialization' => $service->department]) }}" class="btn mc-btn-primary">
-                            <i class="bi bi-calendar2-check me-2"></i>Book This Treatment
-                        </a>
-                        <a href="{{ route('contact.index') }}" class="btn btn-outline-primary rounded-3">Ask a Specialist</a>
+                    <h3 class="mb-3">About This Service</h3>
+                    <div class="text-secondary">
+                        {!! nl2br(e($service->description)) !!}
                     </div>
                 </div>
-
-                @if($specialists->isNotEmpty())
-                    <h4 class="mb-3">Department Specialists</h4>
-                    <div class="row g-4">
-                        @foreach($specialists as $doctor)
-                            <div class="col-md-6">
-                                <x-doctor-card :doctor="$doctor" />
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
             </div>
 
             <div class="col-lg-4">
-                <div class="mc-card p-4 mb-4">
+                <div class="mc-card p-4 sticky-top" style="top: 96px;">
                     <h5 class="mb-3">Service Summary</h5>
-                    <ul class="list-unstyled small d-grid gap-2 mb-0">
-                        <li><i class="bi bi-building text-primary me-2"></i><strong>Department:</strong> {{ $service->department ?? 'General Clinic' }}</li>
-                        @if($service->duration)
-                            <li><i class="bi bi-stopwatch text-primary me-2"></i><strong>Typical Duration:</strong> {{ $service->duration }}</li>
+                    <div class="d-grid gap-2 small mb-4">
+                        @if($service->department)
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted">Department</span>
+                                <strong>{{ $service->department }}</strong>
+                            </div>
                         @endif
-                        <li><i class="bi bi-currency-rupee text-primary me-2"></i><strong>Consultation Fee:</strong> {{ $service->price ? '₹' . number_format((float) $service->price, 2) : 'On Consultation' }}</li>
-                    </ul>
-                </div>
-
-                <div class="mc-card p-4">
-                    <h5 class="mb-3">Other Services</h5>
-                    <div class="list-group list-group-flush">
-                        @foreach($otherServices as $other)
-                            <a href="{{ route('services.show', $other->slug) }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center">
-                                <span><i class="bi {{ $other->icon ?: 'bi-heart-pulse' }} text-primary me-2"></i>{{ $other->title }}</span>
-                                <i class="bi bi-chevron-right small text-muted"></i>
-                            </a>
-                        @endforeach
+                        @if($service->duration)
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted">Typical Duration</span>
+                                <strong>{{ $service->duration }}</strong>
+                            </div>
+                        @endif
+                        @if($service->price !== null)
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted">Indicative Fee</span>
+                                <strong class="text-primary">{{ $clinicSettings['currency_symbol'] ?? '₹' }}{{ number_format((float) $service->price, 0) }}</strong>
+                            </div>
+                        @endif
                     </div>
+                    <a href="{{ route('appointments.create', ['service_id' => $service->id]) }}" class="btn mc-btn-primary w-100 py-2 mb-2">
+                        <i class="bi bi-calendar2-check me-2"></i>Request Appointment
+                    </a>
+                    <a href="{{ route('contact.index') }}" class="btn btn-outline-primary w-100 rounded-3">
+                        Ask a Question
+                    </a>
                 </div>
             </div>
         </div>
+
+        @if($relatedServices->isNotEmpty())
+            <h4 class="mb-4">More Medical Services</h4>
+            <div class="row g-4">
+                @foreach($relatedServices as $related)
+                    <div class="col-md-4">
+                        <x-service-card :service="$related" />
+                    </div>
+                @endforeach
+            </div>
+        @endif
     </div>
 </section>
 @endsection

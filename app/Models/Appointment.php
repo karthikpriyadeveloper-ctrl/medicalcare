@@ -6,7 +6,6 @@ use App\Enums\AppointmentStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Appointment extends Model
 {
@@ -18,12 +17,12 @@ class Appointment extends Model
     protected $fillable = [
         'appointment_number',
         'user_id',
-        'patient_id',
         'doctor_id',
         'service_id',
         'specialization',
         'appointment_date',
         'appointment_time',
+        'preferred_time_label',
         'patient_name',
         'patient_email',
         'patient_phone',
@@ -48,16 +47,6 @@ class Appointment extends Model
         ];
     }
 
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
-    }
-
-    public function patient(): BelongsTo
-    {
-        return $this->belongsTo(Patient::class);
-    }
-
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(Doctor::class);
@@ -68,8 +57,20 @@ class Appointment extends Model
         return $this->belongsTo(Service::class);
     }
 
-    public function visit(): HasOne
+    public function getDisplayTimeAttribute(): string
     {
-        return $this->hasOne(PatientVisit::class);
+        if (filled($this->preferred_time_label)) {
+            return (string) $this->preferred_time_label;
+        }
+
+        if (filled($this->appointment_time)) {
+            try {
+                return \Carbon\Carbon::parse((string) $this->appointment_time)->format('h:i A');
+            } catch (\Throwable) {
+                return (string) $this->appointment_time;
+            }
+        }
+
+        return 'Flexible';
     }
 }

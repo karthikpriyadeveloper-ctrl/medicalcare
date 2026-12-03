@@ -1,12 +1,7 @@
 <?php
 
-use App\Http\Middleware\EnsureApplicationMode;
-use App\Http\Middleware\EnsureUserHasPermission;
-use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\EnsureUserIsAdmin;
-use App\Http\Middleware\EnsureUserIsDoctor;
-use App\Http\Middleware\EnsureUserIsNurse;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -28,12 +23,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
-            'doctor' => EnsureUserIsDoctor::class,
-            'nurse' => EnsureUserIsNurse::class,
             'active' => EnsureUserIsActive::class,
-            'role' => EnsureUserHasRole::class,
-            'permission' => EnsureUserHasPermission::class,
-            'app.mode' => EnsureApplicationMode::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

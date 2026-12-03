@@ -3,12 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\AppointmentStatus;
-use App\Enums\PaymentStatus;
-use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
-use App\Models\Order;
-use App\Models\Product;
+use App\Models\ContactMessage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -16,45 +13,36 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
-        $today = now()->toDateString();
-        $tomorrow = now()->addDay()->toDateString();
-
         $kpi = DB::selectOne(
             'SELECT
-                (SELECT COUNT(*) FROM users WHERE role = ?) AS total_patients,
+                (SELECT COUNT(*) FROM doctors WHERE is_active = 1) AS active_doctors,
                 (SELECT COUNT(*) FROM doctors) AS total_doctors,
+                (SELECT COUNT(*) FROM departments WHERE is_active = 1) AS active_departments,
+                (SELECT COUNT(*) FROM specializations WHERE is_active = 1) AS active_specializations,
+                (SELECT COUNT(*) FROM services WHERE is_active = 1) AS active_services,
+                (SELECT COUNT(*) FROM facilities WHERE is_active = 1) AS active_facilities,
+                (SELECT COUNT(*) FROM gallery_items WHERE is_active = 1) AS active_gallery,
+                (SELECT COUNT(*) FROM testimonials WHERE is_active = 1) AS active_testimonials,
                 (SELECT COUNT(*) FROM appointments) AS total_appointments,
                 (SELECT COUNT(*) FROM appointments WHERE status = ?) AS pending_appointments,
-                (SELECT COUNT(*) FROM products) AS total_products,
-                (SELECT COUNT(*) FROM orders) AS total_orders,
-                (SELECT COUNT(*) FROM patient_visits WHERE visit_date >= ? AND visit_date < ?) AS today_visits,
-                (SELECT COALESCE(SUM(total_bill), 0) FROM patient_visits WHERE payment_status = ?) AS clinic_revenue,
-                (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status = ?) AS online_revenue,
                 (SELECT COUNT(*) FROM contact_messages WHERE status = ?) AS unread_messages',
             [
-                UserRole::Patient->value,
                 AppointmentStatus::Pending->value,
-                $today,
-                $tomorrow,
-                'paid',
-                PaymentStatus::Paid->value,
                 'unread',
             ]
         );
 
-        $clinicRevenue = (float) ($kpi->clinic_revenue ?? 0);
-        $onlineRevenue = (float) ($kpi->online_revenue ?? 0);
-
         $stats = [
-            'total_patients' => (int) ($kpi->total_patients ?? 0),
+            'active_doctors' => (int) ($kpi->active_doctors ?? 0),
             'total_doctors' => (int) ($kpi->total_doctors ?? 0),
+            'active_departments' => (int) ($kpi->active_departments ?? 0),
+            'active_specializations' => (int) ($kpi->active_specializations ?? 0),
+            'active_services' => (int) ($kpi->active_services ?? 0),
+            'active_facilities' => (int) ($kpi->active_facilities ?? 0),
+            'active_gallery' => (int) ($kpi->active_gallery ?? 0),
+            'active_testimonials' => (int) ($kpi->active_testimonials ?? 0),
             'total_appointments' => (int) ($kpi->total_appointments ?? 0),
             'pending_appointments' => (int) ($kpi->pending_appointments ?? 0),
-            'total_products' => (int) ($kpi->total_products ?? 0),
-            'total_orders' => (int) ($kpi->total_orders ?? 0),
-            'today_visits' => (int) ($kpi->today_visits ?? 0),
-            'clinic_revenue' => $clinicRevenue,
-            'total_revenue' => $onlineRevenue + $clinicRevenue,
             'unread_messages' => (int) ($kpi->unread_messages ?? 0),
         ];
 
@@ -64,22 +52,11 @@ class DashboardController extends Controller
             ->limit(6)
             ->get();
 
-        $recentOrders = Order::query()
+        $recentMessages = ContactMessage::query()
             ->latest()
-            ->limit(6)
-            ->get();
-
-        $lowStockProducts = Product::query()
-            ->where('stock_quantity', '<=', 15)
-            ->orderBy('stock_quantity')
             ->limit(5)
             ->get();
 
-        return view('admin.dashboard', compact(
-            'stats',
-            'recentAppointments',
-            'recentOrders',
-            'lowStockProducts'
-        ));
+        return view('admin.dashboard', compact('stats', 'recentAppointments', 'recentMessages'));
     }
 }

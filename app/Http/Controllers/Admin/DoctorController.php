@@ -2,21 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\UserRole;
 use App\Http\Controllers\Admin\Concerns\HandlesPublicUploads;
 use App\Http\Controllers\Controller;
 use App\Models\Department;
 use App\Models\Doctor;
-use App\Models\DoctorSchedule;
 use App\Models\Specialization;
-use App\Models\User;
-use App\Support\SchemaMemo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class DoctorController extends Controller
@@ -30,7 +23,7 @@ class DoctorController extends Controller
 
     public function index(Request $request): View
     {
-        $query = Doctor::query()->with(['department', 'user']);
+        $query = Doctor::query()->with('department:id,name');
 
         if ($search = trim((string) $request->input('search'))) {
             $query->where(function ($q) use ($search): void {
@@ -40,161 +33,109 @@ class DoctorController extends Controller
             });
         }
 
-        $doctors = $query->latest()->paginate(10)->withQueryString();
+        if ($departmentId = $request->integer('department_id')) {
+            $query->where('department_id', $departmentId);
+        }
 
-        return view('admin.doctors.index', compact('doctors'));
-    }
+        $doctors = $query->ordered()->paginate(12)->withQueryString();
+        $departments = Department::query()->ordered()->get(['id', 'name']);
 
-    public function schedules(): View
-    {
-        $doctors = Doctor::query()
-            ->with(['department', 'schedules'])
-            ->orderBy('name')
-            ->get();
-
-        return view('admin.doctors.schedules', [
-            'doctors' => $doctors,
-            'days' => self::DAYS,
-        ]);
-    }
-
-    public function updateSchedule(Request $request, Doctor $doctor): RedirectResponse
-    {
-        $validated = $request->validate([
-            'available_days' => ['required', 'array', 'min:1'],
-            'available_days.*' => ['string', 'distinct', 'in:'.implode(',', self::DAYS)],
-            'available_time' => ['required', 'string', 'max:100'],
-            'schedule_start' => ['required', 'date_format:H:i'],
-            'schedule_end' => ['required', 'date_format:H:i', 'after:schedule_start'],
-            'slot_duration_minutes' => ['required', 'integer', 'min:10', 'max:120'],
-        ]);
-
-        DB::transaction(function () use ($doctor, $validated): void {
-            $doctor->update([
-                'available_days' => array_values($validated['available_days']),
-                'available_time' => $validated['available_time'],
-            ]);
-
-            $this->syncSchedules(
-                $doctor,
-                array_values($validated['available_days']),
-                $validated['schedule_start'],
-                $validated['schedule_end'],
-                (int) $validated['slot_duration_minutes']
-            );
-        });
-
-        return back()->with('success', "Schedule updated for {$doctor->name}.");
+        return view('admin.doctors.index', compact('doctors', 'departments'));
     }
 
     public function create(): View
     {
         return view('admin.doctors.form', array_merge([
-            'doctor' => new Doctor(['is_active' => true, 'available_time' => '09:00 AM - 05:00 PM']),
+            'doctor' => new Doctor([
+                'is_active' => true,
+                'sort_order' => 0,
+                'available_time' => 'Mon - Sat, 09:00 AM - 05:00 PM',
+                'available_days' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+            ]),
             'days' => self::DAYS,
-            'scheduleStart' => '09:00',
-            'scheduleEnd' => '17:00',
-            'slotDuration' => 30,
         ], $this->formOptions()));
     }
 
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateDoctor($request);
-        $isActive = $request->has('is_active') ? $request->boolean('is_active') : true;
+        $imagePath = $this->replacePublicImage($request->file('profile_image'), null, 'doctors', 900);
 
-        DB::transaction(function () use ($request, $validated, $isActive): void {
-            $imagePath = $this->replacePublicImage($request->file('profile_image'), null, 'doctors');
-            $slug = $this->generateUniqueSlug($validated['name']);
-            $linkedUserId = $this->resolveDoctorUser($validated, null, $isActive);
-
-            $doctor = Doctor::query()->create([
-                'user_id' => $linkedUserId,
-                'name' => $validated['name'],
-                'slug' => $slug,
-                'department_id' => $validated['department_id'] ?? null,
-                'profile_image' => $imagePath,
-                'qualification' => $validated['qualification'],
-                'specialization' => $validated['specialization'],
-                'experience_years' => $validated['experience_years'],
-                'consultation_fee' => $validated['consultation_fee'],
-                'salary' => $validated['salary'] ?? null,
-                'available_days' => array_values($validated['available_days']),
-                'available_time' => $validated['available_time'],
-                'description' => $validated['description'] ?? null,
-                'phone' => $validated['phone'] ?? null,
-                'email' => $validated['email'] ?? null,
-                'is_featured' => $request->boolean('is_featured'),
-                'is_active' => $isActive,
-            ]);
-
-            $this->syncSchedules(
-                $doctor,
-                array_values($validated['available_days']),
-                $validated['schedule_start'],
-                $validated['schedule_end'],
-                (int) $validated['slot_duration_minutes']
-            );
-        });
+        Doctor::query()->create([
+            'name' => trim($validated['name']),
+            'slug' => $this->generateUniqueSlug($validated['name']),
+            'department_id' => $validated['department_id'] ?? null,
+            'profile_image' => $imagePath,
+            'qualification' => trim($validated['qualification']),
+            'specialization' => trim($validated['specialization']),
+            'experience_years' => (int) $validated['experience_years'],
+            'consultation_fee' => $validated['consultation_fee'] ?? 0,
+            'consultation_info' => trim((string) ($validated['consultation_info'] ?? '')) ?: null,
+            'available_days' => array_values($validated['available_days'] ?? []),
+            'available_time' => trim($validated['available_time']),
+            'description' => trim((string) ($validated['description'] ?? '')) ?: null,
+            'phone' => trim((string) ($validated['phone'] ?? '')) ?: null,
+            'email' => trim((string) ($validated['email'] ?? '')) ?: null,
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+            'is_featured' => $request->boolean('is_featured'),
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
+        ]);
 
         return redirect()->route('admin.doctors.index')->with('success', 'Doctor added successfully.');
     }
 
     public function edit(Doctor $doctor): View
     {
-        $firstSchedule = $doctor->schedules()->first();
-
         return view('admin.doctors.form', array_merge([
             'doctor' => $doctor,
             'days' => self::DAYS,
-            'scheduleStart' => $firstSchedule ? substr($firstSchedule->start_time, 0, 5) : '09:00',
-            'scheduleEnd' => $firstSchedule ? substr($firstSchedule->end_time, 0, 5) : '17:00',
-            'slotDuration' => $firstSchedule?->slot_duration_minutes ?? 30,
         ], $this->formOptions($doctor)));
     }
 
     public function update(Request $request, Doctor $doctor): RedirectResponse
     {
-        $validated = $this->validateDoctor($request, $doctor);
-        $isActive = $request->boolean('is_active');
+        $validated = $this->validateDoctor($request);
+        $imagePath = $doctor->profile_image;
 
-        DB::transaction(function () use ($request, $doctor, $validated, $isActive): void {
-            $imagePath = $this->replacePublicImage($request->file('profile_image'), $doctor->profile_image, 'doctors');
-            $slug = $doctor->name !== $validated['name']
-                ? $this->generateUniqueSlug($validated['name'], $doctor->id)
-                : $doctor->slug;
-            $linkedUserId = $this->resolveDoctorUser($validated, $doctor, $isActive);
+        if ($request->hasFile('profile_image')) {
+            $imagePath = $this->replacePublicImage($request->file('profile_image'), $doctor->profile_image, 'doctors', 900);
+        } elseif ($request->boolean('remove_profile_image')) {
+            $this->deletePublicImage($doctor->profile_image);
+            $imagePath = null;
+        }
 
-            $doctor->update([
-                'user_id' => $linkedUserId,
-                'name' => $validated['name'],
-                'slug' => $slug,
-                'department_id' => $validated['department_id'] ?? null,
-                'profile_image' => $imagePath,
-                'qualification' => $validated['qualification'],
-                'specialization' => $validated['specialization'],
-                'experience_years' => $validated['experience_years'],
-                'consultation_fee' => $validated['consultation_fee'],
-                'salary' => $validated['salary'] ?? null,
-                'available_days' => array_values($validated['available_days']),
-                'available_time' => $validated['available_time'],
-                'description' => $validated['description'] ?? null,
-                'phone' => $validated['phone'] ?? null,
-                'email' => $validated['email'] ?? null,
-                'is_featured' => $request->boolean('is_featured'),
-                'is_active' => $isActive,
-            ]);
+        $slug = $doctor->name !== trim($validated['name'])
+            ? $this->generateUniqueSlug($validated['name'], $doctor->id)
+            : $doctor->slug;
 
-            $this->syncSchedules(
-                $doctor,
-                array_values($validated['available_days']),
-                $validated['schedule_start'],
-                $validated['schedule_end'],
-                (int) $validated['slot_duration_minutes']
-            );
-        });
+        $doctor->update([
+            'name' => trim($validated['name']),
+            'slug' => $slug,
+            'department_id' => $validated['department_id'] ?? null,
+            'profile_image' => $imagePath,
+            'qualification' => trim($validated['qualification']),
+            'specialization' => trim($validated['specialization']),
+            'experience_years' => (int) $validated['experience_years'],
+            'consultation_fee' => $validated['consultation_fee'] ?? 0,
+            'consultation_info' => trim((string) ($validated['consultation_info'] ?? '')) ?: null,
+            'available_days' => array_values($validated['available_days'] ?? []),
+            'available_time' => trim($validated['available_time']),
+            'description' => trim((string) ($validated['description'] ?? '')) ?: null,
+            'phone' => trim((string) ($validated['phone'] ?? '')) ?: null,
+            'email' => trim((string) ($validated['email'] ?? '')) ?: null,
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+            'is_featured' => $request->boolean('is_featured'),
+            'is_active' => $request->boolean('is_active'),
+        ]);
 
         return redirect()->route('admin.doctors.index')->with('success', 'Doctor updated successfully.');
+    }
+
+    public function toggleStatus(Doctor $doctor): RedirectResponse
+    {
+        $doctor->update(['is_active' => ! $doctor->is_active]);
+
+        return back()->with('success', "{$doctor->name} is now ".($doctor->is_active ? 'active on the public website' : 'hidden from the public website').'.');
     }
 
     public function destroy(Doctor $doctor): RedirectResponse
@@ -202,87 +143,38 @@ class DoctorController extends Controller
         if ($doctor->appointments()->exists()) {
             return redirect()
                 ->route('admin.doctors.index')
-                ->with('error', 'Cannot delete a doctor who has appointment history. Deactivate the doctor instead to preserve records.');
+                ->with('error', 'Cannot delete a doctor who has existing appointment requests. Hide/deactivate the doctor instead to preserve records.');
         }
 
         $this->deletePublicImage($doctor->profile_image);
         $doctor->delete();
 
-        return redirect()->route('admin.doctors.index')->with('success', 'Doctor removed.');
+        return redirect()->route('admin.doctors.index')->with('success', 'Doctor deleted successfully.');
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function validateDoctor(Request $request, ?Doctor $doctor = null): array
+    private function validateDoctor(Request $request): array
     {
-        $rules = [
+        return $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'user_id' => [
-                'nullable',
-                'integer',
-                Rule::exists('users', 'id')->where('role', UserRole::Doctor->value),
-            ],
             'department_id' => ['nullable', 'integer', 'exists:departments,id'],
             'profile_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'remove_profile_image' => ['nullable', 'boolean'],
             'qualification' => ['required', 'string', 'max:180'],
             'specialization' => ['required', 'string', 'max:120'],
             'experience_years' => ['required', 'integer', 'min:0', 'max:80'],
-            'consultation_fee' => ['required', 'numeric', 'min:0'],
-            'salary' => ['nullable', 'numeric', 'min:0'],
-            'available_days' => ['required', 'array', 'min:1'],
+            'consultation_fee' => ['nullable', 'numeric', 'min:0'],
+            'consultation_info' => ['nullable', 'string', 'max:255'],
+            'available_days' => ['nullable', 'array'],
             'available_days.*' => ['string', 'distinct', 'in:'.implode(',', self::DAYS)],
-            'available_time' => ['required', 'string', 'max:100'],
-            'schedule_start' => ['required', 'date_format:H:i'],
-            'schedule_end' => ['required', 'date_format:H:i', 'after:schedule_start'],
-            'slot_duration_minutes' => ['required', 'integer', 'min:10', 'max:120'],
+            'available_time' => ['required', 'string', 'max:140'],
             'description' => ['nullable', 'string', 'max:3000'],
             'phone' => ['nullable', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:150'],
-            'login_password' => ['nullable', 'string', 'min:8'],
-        ];
-
-        if ($request->filled('login_password') && ! $request->filled('user_id') && $doctor?->user_id === null) {
-            $rules['email'] = ['required', 'email', 'max:150', 'unique:users,email'];
-        }
-
-        return $request->validate($rules);
-    }
-
-    /**
-     * @param  array<string, mixed>  $validated
-     */
-    private function resolveDoctorUser(array $validated, ?Doctor $doctor, bool $isActive): ?int
-    {
-        if (! empty($validated['user_id'])) {
-            return (int) $validated['user_id'];
-        }
-
-        if ($doctor?->user_id !== null) {
-            return $doctor->user_id;
-        }
-
-        if (! empty($validated['login_password']) && ! empty($validated['email'])) {
-            $user = User::query()->create([
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'phone' => $validated['phone'] ?? null,
-                'department_id' => $validated['department_id'] ?? null,
-                'qualification' => $validated['qualification'],
-                'experience_years' => $validated['experience_years'],
-                'salary' => $validated['salary'] ?? null,
-                'password' => Hash::make((string) $validated['login_password']),
-                'role' => UserRole::Doctor,
-                'is_active' => $isActive,
-                'email_verified_at' => now(),
-            ]);
-
-            $user->syncPrimaryRole(UserRole::Doctor);
-
-            return $user->id;
-        }
-
-        return null;
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
+        ]);
     }
 
     /**
@@ -297,50 +189,17 @@ class DoctorController extends Controller
                     $query->orWhere('id', $doctor->department_id);
                 }
             })
-            ->orderBy('name')
+            ->ordered()
             ->get();
 
-        $specializations = SchemaMemo::hasTable('specializations')
-            ? Specialization::query()->active()->orderBy('name')->get()
-            : collect();
+        $specializations = Specialization::query()->active()->ordered()->get();
 
-        $linkedUserIds = Doctor::query()
-            ->whereNotNull('user_id')
-            ->when($doctor?->exists, fn ($q) => $q->where('id', '!=', $doctor->id))
-            ->pluck('user_id')
-            ->all();
-
-        $doctorUsers = User::query()
-            ->where('role', UserRole::Doctor->value)
-            ->when($linkedUserIds !== [], fn ($q) => $q->whereNotIn('id', $linkedUserIds))
-            ->orderBy('name')
-            ->get();
-
-        return compact('departments', 'specializations', 'doctorUsers');
-    }
-
-    /**
-     * @param  list<string>  $days
-     */
-    private function syncSchedules(Doctor $doctor, array $days, string $start, string $end, int $duration): void
-    {
-        $doctor->schedules()->delete();
-
-        foreach ($days as $day) {
-            DoctorSchedule::query()->create([
-                'doctor_id' => $doctor->id,
-                'day_of_week' => $day,
-                'start_time' => $start.':00',
-                'end_time' => $end.':00',
-                'slot_duration_minutes' => $duration,
-                'is_active' => true,
-            ]);
-        }
+        return compact('departments', 'specializations');
     }
 
     private function generateUniqueSlug(string $name, ?int $ignoreId = null): string
     {
-        $base = Str::slug($name);
+        $base = Str::slug($name) ?: 'doctor';
         $slug = $base;
         $counter = 1;
 

@@ -7,7 +7,6 @@ use App\Models\ContactMessage;
 use App\Models\Department;
 use App\Models\Doctor;
 use App\Models\Facility;
-use App\Models\GalleryItem;
 use App\Models\Service;
 use App\Models\Specialization;
 use App\Models\Testimonial;
@@ -50,7 +49,6 @@ class AdminContentManagementTest extends TestCase
             route('admin.services.create'),
             route('admin.facilities.index'),
             route('admin.facilities.create'),
-            route('admin.gallery.index'),
             route('admin.testimonials.index'),
             route('admin.appointments.index'),
             route('admin.messages.index'),
@@ -77,6 +75,7 @@ class AdminContentManagementTest extends TestCase
             '/admin/contact-info',
             '/admin/settings',
             '/admin/seo',
+            '/admin/gallery',
         ];
 
         foreach ($removedAdminPaths as $path) {
@@ -173,21 +172,6 @@ class AdminContentManagementTest extends TestCase
         $facility = Facility::query()->where('title', 'Digital Dental X-Ray Suite')->firstOrFail();
         $this->get('/facilities')->assertOk()->assertSee('Digital Dental X-Ray Suite');
 
-        // Gallery CRUD + Media Persistence
-        $this->post(route('admin.gallery.store'), [
-            'title' => 'Dental Wing Reception',
-            'category' => 'Clinic Interior',
-            'caption' => 'Bright and hygienic patient reception.',
-            'sort_order' => 1,
-            'is_active' => '1',
-            'image' => UploadedFile::fake()->image('gallery.jpg', 1400, 900),
-        ])->assertRedirect();
-
-        $galleryItem = GalleryItem::query()->where('title', 'Dental Wing Reception')->firstOrFail();
-        $this->assertStringStartsWith('media/', $galleryItem->image);
-        $this->get('/'.$galleryItem->image)->assertOk();
-        $this->get('/gallery')->assertOk()->assertSee('Dental Wing Reception');
-
         // Testimonial CRUD
         $this->post(route('admin.testimonials.store'), [
             'patient_name' => 'Kavita Rao',
@@ -239,7 +223,6 @@ class AdminContentManagementTest extends TestCase
 
         // Cleanup deletions
         $this->delete(route('admin.testimonials.destroy', $testimonial))->assertRedirect();
-        $this->delete(route('admin.gallery.destroy', $galleryItem))->assertRedirect();
         $this->delete(route('admin.facilities.destroy', $facility))->assertRedirect();
         $this->delete(route('admin.services.destroy', $service))->assertRedirect();
         $this->delete(route('admin.doctors.destroy', $doctor))->assertRedirect();

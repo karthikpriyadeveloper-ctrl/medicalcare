@@ -261,41 +261,9 @@
 </section>
 @endif
 
-<!-- Gallery Preview (Database Records) -->
-@if($galleryItems->isNotEmpty())
-<section class="mc-section-padding">
-    <div class="container">
-        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
-            <div>
-                <span class="text-primary fw-bold text-uppercase small">Photo Tour</span>
-                <h2 class="h3 mt-1 mb-0">Inside Our Clinic</h2>
-            </div>
-            <a href="{{ route('gallery.index') }}" class="btn btn-outline-primary btn-sm rounded-3 fw-semibold">
-                Open Gallery <i class="bi bi-arrow-right ms-1"></i>
-            </a>
-        </div>
-        <div class="row g-3">
-            @foreach($galleryItems as $item)
-                <div class="col-6 col-md-4">
-                    <a href="{{ route('gallery.index') }}" class="mc-card mc-card-hover d-block overflow-hidden text-decoration-none">
-                        <img src="{{ $item->image_url }}" alt="{{ $item->alt_text ?: $item->title }}" loading="lazy" style="width: 100%; height: 190px; object-fit: cover;">
-                        <div class="p-3">
-                            <div class="fw-semibold small mc-text-heading text-truncate">{{ $item->title }}</div>
-                            @if($item->category)
-                                <div class="small text-muted">{{ $item->category }}</div>
-                            @endif
-                        </div>
-                    </a>
-                </div>
-            @endforeach
-        </div>
-    </div>
-</section>
-@endif
-
 <!-- Patient Testimonials (Database Records) -->
 @if($testimonials->isNotEmpty())
-<section class="mc-section-padding bg-white border-top">
+<section class="mc-section-padding">
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
             <div>

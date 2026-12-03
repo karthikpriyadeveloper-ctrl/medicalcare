@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Department;
 use App\Models\Doctor;
 use App\Models\Facility;
-use App\Models\GalleryItem;
 use App\Models\Service;
 use App\Models\Testimonial;
 use Illuminate\View\View;
@@ -40,12 +39,6 @@ class HomeController extends Controller
             ->limit(4)
             ->get();
 
-        $galleryItems = GalleryItem::query()
-            ->active()
-            ->ordered()
-            ->limit(6)
-            ->get();
-
         $testimonials = Testimonial::query()
             ->active()
             ->ordered()
@@ -57,7 +50,6 @@ class HomeController extends Controller
             'services',
             'doctors',
             'facilities',
-            'galleryItems',
             'testimonials'
         ));
     }

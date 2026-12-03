@@ -80,14 +80,13 @@
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('doctors.*') ? 'active' : '' }}" href="{{ route('doctors.index') }}">Doctors</a></li>
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('services.*') ? 'active' : '' }}" href="{{ route('services.index') }}">Services</a></li>
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {{ request()->routeIs('departments.*', 'specializations.*', 'facilities.*', 'gallery.*', 'testimonials.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <a class="nav-link dropdown-toggle {{ request()->routeIs('departments.*', 'specializations.*', 'facilities.*', 'testimonials.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             Clinic Care
                         </a>
                         <ul class="dropdown-menu border-0 shadow rounded-3 mt-1">
                             <li><a class="dropdown-item py-2" href="{{ route('departments.index') }}"><i class="bi bi-diagram-3 text-primary me-2"></i>Departments</a></li>
                             <li><a class="dropdown-item py-2" href="{{ route('specializations.index') }}"><i class="bi bi-bookmark-star text-primary me-2"></i>Specializations</a></li>
                             <li><a class="dropdown-item py-2" href="{{ route('facilities.index') }}"><i class="bi bi-building-check text-primary me-2"></i>Facilities</a></li>
-                            <li><a class="dropdown-item py-2" href="{{ route('gallery.index') }}"><i class="bi bi-images text-primary me-2"></i>Gallery</a></li>
                             <li><a class="dropdown-item py-2" href="{{ route('testimonials.index') }}"><i class="bi bi-chat-quote text-primary me-2"></i>Testimonials</a></li>
                         </ul>
                     </li>
@@ -163,7 +162,6 @@
                     <ul class="list-unstyled d-grid gap-2 small">
                         <li><a href="{{ route('services.index') }}">Medical Services</a></li>
                         <li><a href="{{ route('facilities.index') }}">Clinic Facilities</a></li>
-                        <li><a href="{{ route('gallery.index') }}">Photo Gallery</a></li>
                         <li><a href="{{ route('testimonials.index') }}">Patient Testimonials</a></li>
                         <li><a href="{{ route('appointments.create') }}">Appointment Request</a></li>
                     </ul>

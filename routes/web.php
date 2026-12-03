@@ -6,7 +6,6 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DepartmentController as AdminDepartmentController;
 use App\Http\Controllers\Admin\DoctorController as AdminDoctorController;
 use App\Http\Controllers\Admin\FacilityController as AdminFacilityController;
-use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Admin\SpecializationController as AdminSpecializationController;
@@ -18,7 +17,6 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\FacilityController;
-use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PageController;
@@ -43,7 +41,6 @@ Route::get('/specializations', [SpecializationController::class, 'index'])->name
 Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
 Route::get('/services/{service:slug}', [ServiceController::class, 'show'])->name('services.show');
 Route::get('/facilities', [FacilityController::class, 'index'])->name('facilities.index');
-Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
 Route::get('/testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');
 
 // Appointment Request
@@ -102,13 +99,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     // Facilities CRUD
     Route::resource('facilities', AdminFacilityController::class)->except(['show']);
     Route::patch('/facilities/{facility}/toggle', [AdminFacilityController::class, 'toggleStatus'])->name('facilities.toggle');
-
-    // Gallery CRUD
-    Route::get('/gallery', [AdminGalleryController::class, 'index'])->name('gallery.index');
-    Route::post('/gallery', [AdminGalleryController::class, 'store'])->name('gallery.store');
-    Route::put('/gallery/{galleryItem}', [AdminGalleryController::class, 'update'])->name('gallery.update');
-    Route::patch('/gallery/{galleryItem}/toggle', [AdminGalleryController::class, 'toggleStatus'])->name('gallery.toggle');
-    Route::delete('/gallery/{galleryItem}', [AdminGalleryController::class, 'destroy'])->name('gallery.destroy');
 
     // Testimonials CRUD
     Route::get('/testimonials', [AdminTestimonialController::class, 'index'])->name('testimonials.index');

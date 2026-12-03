@@ -57,7 +57,7 @@
 
 <!-- Quick Record Summary Strip -->
 <div class="row g-3 mb-4">
-    <div class="col-6 col-md-3">
+    <div class="col-md-4">
         <a href="{{ route('admin.departments.index') }}" class="mc-card mc-card-hover p-3 d-flex align-items-center justify-content-between text-decoration-none">
             <div>
                 <div class="small text-muted">Departments</div>
@@ -66,7 +66,7 @@
             <i class="bi bi-diagram-3 fs-4 text-primary"></i>
         </a>
     </div>
-    <div class="col-6 col-md-3">
+    <div class="col-md-4">
         <a href="{{ route('admin.specializations.index') }}" class="mc-card mc-card-hover p-3 d-flex align-items-center justify-content-between text-decoration-none">
             <div>
                 <div class="small text-muted">Specializations</div>
@@ -75,16 +75,7 @@
             <i class="bi bi-bookmark-star fs-4 text-primary"></i>
         </a>
     </div>
-    <div class="col-6 col-md-3">
-        <a href="{{ route('admin.gallery.index') }}" class="mc-card mc-card-hover p-3 d-flex align-items-center justify-content-between text-decoration-none">
-            <div>
-                <div class="small text-muted">Gallery Photos</div>
-                <div class="fs-5 fw-bold mc-text-heading">{{ $stats['active_gallery'] }}</div>
-            </div>
-            <i class="bi bi-images fs-4 text-primary"></i>
-        </a>
-    </div>
-    <div class="col-6 col-md-3">
+    <div class="col-md-4">
         <a href="{{ route('admin.testimonials.index') }}" class="mc-card mc-card-hover p-3 d-flex align-items-center justify-content-between text-decoration-none">
             <div>
                 <div class="small text-muted">Testimonials</div>
@@ -161,8 +152,8 @@
                 <a href="{{ route('admin.facilities.create') }}" class="btn btn-outline-primary btn-sm text-start rounded-3">
                     <i class="bi bi-building-add me-2"></i>Add Clinic Facility
                 </a>
-                <a href="{{ route('admin.gallery.index') }}" class="btn btn-outline-primary btn-sm text-start rounded-3">
-                    <i class="bi bi-images me-2"></i>Upload Gallery Photo
+                <a href="{{ route('admin.testimonials.index') }}" class="btn btn-outline-primary btn-sm text-start rounded-3">
+                    <i class="bi bi-chat-quote me-2"></i>Manage Testimonials
                 </a>
             </div>
         </div>

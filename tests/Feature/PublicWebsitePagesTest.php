@@ -26,7 +26,6 @@ class PublicWebsitePagesTest extends TestCase
             '/specializations',
             '/services',
             '/facilities',
-            '/gallery',
             '/testimonials',
             '/book-appointment',
             '/contact-us',
@@ -41,11 +40,12 @@ class PublicWebsitePagesTest extends TestCase
             $response->assertSee('Medicare Clinic');
         }
 
-        // Public homepage hides admin panel/login links and omits fee & experience from doctor cards
+        // Public homepage hides admin panel/login links, Inside Our Clinic section, and omits fee & experience from doctor cards
         $this->get('/')
             ->assertOk()
             ->assertDontSee('Admin Panel')
             ->assertDontSee('Admin Login')
+            ->assertDontSee('Inside Our Clinic')
             ->assertDontSee('Years Experience')
             ->assertDontSee('₹900');
     }
@@ -118,6 +118,8 @@ class PublicWebsitePagesTest extends TestCase
             '/admin/contact-info',
             '/admin/settings',
             '/admin/seo',
+            '/admin/gallery',
+            '/gallery',
         ];
 
         foreach ($removedPaths as $path) {

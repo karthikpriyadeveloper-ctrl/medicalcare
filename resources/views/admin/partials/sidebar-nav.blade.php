@@ -19,9 +19,6 @@
     <a class="nav-link {{ request()->routeIs('admin.facilities.*') ? 'active' : '' }}" href="{{ route('admin.facilities.index') }}">
         <i class="bi bi-building-check"></i> Facilities Management
     </a>
-    <a class="nav-link {{ request()->routeIs('admin.gallery.*') ? 'active' : '' }}" href="{{ route('admin.gallery.index') }}">
-        <i class="bi bi-images"></i> Gallery Management
-    </a>
     <a class="nav-link {{ request()->routeIs('admin.testimonials.*') ? 'active' : '' }}" href="{{ route('admin.testimonials.index') }}">
         <i class="bi bi-chat-quote"></i> Testimonials Management
     </a>
